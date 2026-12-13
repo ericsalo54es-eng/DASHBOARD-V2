@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a7C II Settings Simulator</title>
+<meta name="claude:search" content="Interactive mirrorless camera settings simulator in the style of a compact full-frame body (a7C II). Turn the dials, browse the menu and Fn quick menu, pick from many E-mount lenses, and shoot photos or video while the live view reacts to aperture, shutter, ISO, white balance, focus, Creative Looks and S-Log3, including a scene made from a real RAW portrait. Captured shots appear in a memory card strip where two can be compared side by side or with a slider. Taglish explanations and practice lessons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, hands-on like a camera shop demo unit
+   IDEA the camera itself on a counter: top plate + back, with a manual page beside it
+   PICTURE the body with a working LCD (live view, menus, playback) as the big picture
+   COLOUR warm stone counter, matte black body, menu orange #e2561f as the one accent
+   TYPE Barlow Condensed (camera lettering) + Barlow for reading
+   LAYOUT laptop: camera left, guide column right (sticky); phone: LCD full width, control pad, guide below */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6e0,#121212);--panel:light-dark(#fff,#1c1c1c);--ink:light-dark(#1a1917,#ecebe7);--mute:light-dark(#5f5a53,#a29d96);--line:light-dark(#d8d3ca,#34312d);--acc:#e2561f;--ok:light-dark(#21804a,#5cc489);--warn:light-dark(#b8361c,#ff8f72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:22px max(16px,3vw) 6px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between;max-width:1480px;margin:0 auto}
+.top h1{font-size:clamp(32px,4vw,46px);font-weight:700}
+.top p{margin:4px 0 0;color:var(--mute);max-width:62ch}
+.hint{font-size:14px;color:var(--mute)}
+</style>
+<header class="top">
+  <div>
+    <h1>a7C II Settings Simulator</h1>
+    <p>Pihitin ang mga dial, buksan ang MENU at Fn, at kumuha ng litrato. Makikita mo agad sa LCD kung ano ang epekto ng bawat setting.</p>
+  </div>
+  <div class="hint" id="kbdHint">Keyboard: Space = shutter · M = MENU · F = Fn · arrows = wheel</div>
+</header>
+
+<style>
+.app{display:flex;flex-direction:column;gap:16px;padding:12px max(16px,3vw) 40px;max-width:1480px;margin:0 auto}
+.col{display:contents}
+#stageWrap{order:1}#explain{order:2}#sceneBar{order:3}#expo{order:4}#gallery{order:5}#lessons{order:6}#keys{order:7}
+@media (min-width:1180px){.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:start}.col{display:flex;flex-direction:column;gap:16px}.side{position:sticky;top:12px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h2{font-size:24px;font-weight:700;margin-bottom:8px}
+</style>
+<main class="app">
+<div class="col">
+
+<style>
+#stageWrap{position:relative;width:100%}
+#stage{position:absolute;left:0;top:0;width:980px;height:690px;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+.deco{position:absolute;pointer-events:none}
+.plate{left:20px;top:6px;width:940px;height:152px;border-radius:34px 34px 12px 12px;background:linear-gradient(180deg,#323232,#1b1b1b 60%,#151515);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 #4a4a4a}
+.body{left:20px;top:168px;width:940px;height:514px;border-radius:14px 14px 34px 34px;background:linear-gradient(180deg,#262626,#171717 30%,#121212);box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 1px 0 #3c3c3c}
+.grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.5;border-radius:inherit}
+.thumb{left:690px;top:178px;width:262px;height:96px;border-radius:12px 12px 12px 40px;background:#141414}
+.evf{left:44px;top:182px;width:164px;height:60px;border-radius:12px;background:linear-gradient(#0c0c0c,#1d1d1d);box-shadow:inset 0 0 0 3px #0a0a0a,0 0 0 2px #2c2c2c}
+.evf::after{content:'';position:absolute;left:28px;top:13px;width:108px;height:34px;border-radius:6px;background:radial-gradient(ellipse at 35% 30%,#2b3540,#05070a 70%)}
+.shoe{left:332px;top:38px;width:118px;height:80px;border-radius:6px;background:#0f0f0f;box-shadow:inset 0 0 0 3px #3a3a3a}
+.shoe::after{content:'';position:absolute;inset:16px 22px;border:3px solid #555;border-top:0;border-bottom:0}
+.mic{top:66px;width:30px;height:26px;background:radial-gradient(circle,#050505 1.6px,transparent 2px) 0 0/7px 7px}
+.evftop{left:42px;top:112px;width:170px;height:42px;border-radius:10px 10px 0 0;background:linear-gradient(#2a2a2a,#1a1a1a)}
+.lbl{position:absolute;font:600 12px/1 'Barlow Condensed',sans-serif;color:#9a9a9a;pointer-events:none;letter-spacing:.02em}
+.ctl{position:absolute;touch-action:none}
+.btn{border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 40% 32%,#404040,#1b1b1b 68%);box-shadow:0 2px 0 #050505,inset 0 1px 0 #555,0 0 0 2px #0b0b0b;color:#dedede;font:600 13px/1 'Barlow Condensed',sans-serif;display:grid;place-items:center;cursor:pointer}
+.btn:active,.btn.pr{transform:translateY(1px);box-shadow:0 1px 0 #050505,inset 0 1px 4px #000,0 0 0 2px #0b0b0b}
+.btn:focus-visible,.ctl:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#menuBtn{left:224px;top:192px;width:42px;height:42px;font-size:12px}
+#fnBtn{left:730px;top:282px;width:48px;height:48px;font-size:16px}
+#afon{left:838px;top:192px;width:56px;height:56px;font-size:14px}
+#playBtn{left:708px;top:598px;width:46px;height:46px}
+#c2{left:890px;top:598px;width:46px;height:46px}
+#c1{left:776px;top:106px;width:34px;height:34px}
+#recBtn{left:730px;top:46px;width:38px;height:38px;box-shadow:0 2px 0 #050505,inset 0 1px 0 #555,0 0 0 3px #b3261e}
+#recBtn i{width:12px;height:12px;border-radius:50%;background:#e0352b}
+#lcdWrap{left:50px;top:262px;width:600px;height:400px;background:#000;border-radius:6px;box-shadow:0 0 0 7px #0b0b0b,0 0 0 8px #2e2e2e}
+/* wheel */
+#wheel{left:722px;top:352px;width:200px;height:200px;border-radius:50%;cursor:grab}
+.wring{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#2c2c2c 0 4deg,#161616 4deg 8deg);box-shadow:0 3px 0 #050505,0 0 0 2px #0b0b0b}
+.wpad{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#2e2e2e,#141414 70%);box-shadow:inset 0 1px 0 #444}
+.wl{position:absolute;font:600 15px/1 'Barlow Condensed',sans-serif;color:#cfcfcf;pointer-events:none}
+.wl.t{top:12px;left:50%;transform:translateX(-50%)}.wl.r{right:10px;top:50%;transform:translateY(-50%)}.wl.l{left:12px;top:50%;transform:translateY(-50%)}
+.wc{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#3d3d3d,#191919 70%);box-shadow:0 2px 0 #050505,inset 0 1px 0 #555}
+#wheel.pr-c .wc{transform:translateY(1px)}
+/* dials */
+#frontDial{left:812px;top:0;width:118px;height:24px;border-radius:6px;background:repeating-linear-gradient(90deg,#3a3a3a 0 3px,#151515 3px 6px);box-shadow:0 2px 0 #050505,inset 0 -4px 6px rgba(0,0,0,.6);cursor:ew-resize}
+#rearDial{left:906px;top:98px;width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(#383838 0 6deg,#141414 6deg 12deg);box-shadow:0 2px 0 #050505,0 0 0 2px #0b0b0b;cursor:ew-resize}
+#rearDial::after{content:'';position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#2e2e2e,#141414)}
+#modeDial{left:590px;top:24px;width:112px;height:112px;border-radius:50%;cursor:pointer}
+.mring{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#363636 0 5deg,#151515 5deg 10deg);box-shadow:0 3px 0 #050505,0 0 0 2px #0b0b0b;transition:transform .25s}
+.mface{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 42% 30%,#2f2f2f,#141414 72%)}
+.mlab{position:absolute;left:50%;top:50%;width:40px;height:20px;margin:-10px 0 0 -20px;text-align:center;font:700 13px/20px 'Barlow Condensed',sans-serif;color:#d8d8d8;cursor:pointer}
+#mlabs{position:absolute;inset:0;transition:transform .25s}
+.mmark{position:absolute;left:50%;top:-9px;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-top:8px solid #e8e8e8}
+#modeSwitch{left:520px;top:28px;width:58px;height:104px;border-radius:10px;background:#0e0e0e;box-shadow:inset 0 0 0 2px #333;display:flex;flex-direction:column;padding:3px}
+#modeSwitch button{flex:1;border:0;background:transparent;color:#888;border-radius:7px;cursor:pointer;display:grid;place-items:center;font:700 13px/1 'Barlow Condensed',sans-serif}
+#modeSwitch button.on{background:#3b3b3b;color:#fff;box-shadow:inset 0 1px 0 #5a5a5a}
+#modeSwitch svg{width:22px;height:22px}
+#shutterGrp{left:816px;top:22px;width:100px;height:126px}
+.pring{position:absolute;left:4px;top:0;width:92px;height:92px;border-radius:50%;background:linear-gradient(145deg,#3a3a3a,#141414);box-shadow:0 3px 0 #050505,0 0 0 2px #0b0b0b}
+.plever{position:absolute;left:-14px;top:30px;width:30px;height:20px;border-radius:6px 2px 2px 6px;background:#2d2d2d;border:0;box-shadow:0 2px 0 #050505;cursor:pointer;transform-origin:64px 16px;transition:transform .2s;color:#bbb;font:700 10px/20px 'Barlow Condensed',sans-serif;padding:0}
+.pring.off .plever{transform:rotate(-28deg)}
+.sbtn{position:absolute;left:21px;top:17px;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 30%,#4a4a4a,#1d1d1d 70%);box-shadow:0 3px 0 #050505,inset 0 1px 0 #666}
+.sbtn.half{transform:translateY(1px);box-shadow:0 2px 0 #050505,inset 0 0 0 3px #2f8f4e}
+.sbtn.full{transform:translateY(3px)}
+.halfb{position:absolute;left:14px;top:100px;width:72px;height:24px;border-radius:12px;border:1.5px dashed #777;background:#1a1a1a;color:#ccc;font:600 13px/1 'Barlow Condensed',sans-serif;cursor:pointer}
+.halfb.on{border-color:#5cc489;color:#5cc489}
+.cap{display:none}
+/* compact */
+.compact #stage{position:relative;width:auto;height:auto;transform:none!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 8px;padding:14px 12px 34px;background:#171717;border-radius:22px}
+.compact .deco,.compact .lbl{display:none}
+.compact .ctl{position:relative;left:auto!important;top:auto!important;justify-self:center;align-self:center}
+.compact #lcdWrap{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;justify-self:stretch}
+.compact #modeDial{grid-area:2/1}.compact #modeSwitch{grid-area:2/2}.compact #shutterGrp{grid-area:2/3}
+.compact #frontDial{grid-area:3/1}.compact #rearDial{grid-area:3/2}.compact #recBtn{grid-area:3/3}
+.compact #menuBtn{grid-area:4/1}.compact #fnBtn{grid-area:4/2}.compact #afon{grid-area:4/3}
+.compact #wheel{grid-area:5/1/8/3}.compact #c1{grid-area:5/3}.compact #playBtn{grid-area:6/3}.compact #c2{grid-area:7/3}
+.compact .cap{display:block;position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:600 13px/1 'Barlow Condensed',sans-serif;color:#aaa;pointer-events:none}
+</style>
+<div id="stageWrap">
+<div id="stage">
+  <div class="deco plate"><div class="deco grain" style="inset:0"></div></div>
+  <div class="deco evftop"></div>
+  <div class="deco shoe"></div>
+  <div class="deco mic" style="left:290px"></div><div class="deco mic" style="left:462px"></div>
+  <span class="lbl" style="left:338px;top:124px">hot shoe</span>
+  <div class="deco body"><div class="deco grain" style="inset:0"></div></div>
+  <div class="deco thumb"><div class="deco grain" style="inset:0"></div></div>
+  <div class="deco evf"></div>
+
+  <div class="ctl" id="modeDial" tabindex="0" role="slider" aria-label="Mode dial" data-help="modeDial">
+    <div class="mring" id="mring"></div><div class="mface"></div><div class="mmark"></div>
+    <div id="mlabs"></div>
+    <span class="cap">Mode dial</span>
+  </div>
+  <div class="ctl" id="modeSwitch" data-help="modeSwitch" role="radiogroup" aria-label="Still Movie S&amp;Q switch">
+    <button type="button" data-sw="photo" aria-label="Still"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+    <button type="button" data-sw="movie" aria-label="Movie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3z"/></svg></button>
+    <button type="button" data-sw="sq" aria-label="Slow and Quick">S&amp;Q</button>
+    <span class="cap">Still / Movie / S&amp;Q</span>
+  </div>
+  <button class="ctl btn" id="recBtn" data-help="rec" aria-label="REC"><i></i><span class="cap">REC</span></button>
+  <span class="lbl" style="left:736px;top:90px">REC</span>
+  <button class="ctl btn" id="c1" data-help="c1">C1<span class="cap">C1</span></button>
+  <div class="ctl" id="shutterGrp" data-help="shutter">
+    <div class="pring" id="pring"><button class="plever" id="plever" data-help="power" aria-label="Power">ON</button></div>
+    <button class="sbtn" id="sbtn" aria-label="Shutter button"></button>
+    <button class="halfb" id="halfb" data-help="half">½ press</button>
+  </div>
+  <div class="ctl" id="frontDial" tabindex="0" role="slider" aria-label="Front dial" data-help="front"><span class="cap">Front dial</span></div>
+  <span class="lbl" style="left:756px;top:8px">front dial</span>
+  <div class="ctl" id="rearDial" tabindex="0" role="slider" aria-label="Rear dial" data-help="rear"><span class="cap">Rear dial</span></div>
+
+  <button class="ctl btn" id="menuBtn" data-help="menu">MENU<span class="cap">MENU</span></button>
+  <div class="ctl" id="lcdWrap" data-help="lcd"><div id="lcd"></div></div>
+  <button class="ctl btn" id="afon" data-help="afon">AF-ON<span class="cap">AF-ON</span></button>
+  <span class="lbl" style="left:806px;top:206px">⊕</span>
+  <button class="ctl btn" id="fnBtn" data-help="fn">Fn<span class="cap">Fn</span></button>
+  <div class="ctl" id="wheel" data-help="wheel" tabindex="0" aria-label="Control wheel">
+    <div class="wring" id="wring"></div>
+    <div class="wpad"><span class="wl t">DISP</span><span class="wl r">ISO</span><span class="wl l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cfcfcf" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><div class="wc"></div></div>
+    <span class="cap">Control wheel (i-drag para pihitin)</span>
+  </div>
+  <button class="ctl btn" id="playBtn" data-help="play" aria-label="Playback"><svg width="18" height="18" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="#ddd" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="#ddd"/></svg><span class="cap">Playback</span></button>
+  <button class="ctl btn" id="c2" data-help="c2" aria-label="C2 / Delete"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="cap">C2 / Delete</span></button>
+  <span class="lbl" style="left:902px;top:650px">C2</span>
+</div>
+</div>
+
+<style>
+#sceneBar{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 22px}
+.fld label,.fld .fl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.fld small{color:var(--mute);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 15px/1 Barlow,sans-serif;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+input[type=range]:disabled{opacity:.4}
+select{font:600 15px/1.2 Barlow,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.linfo{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:6px}
+.tog{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+<section id="sceneBar" class="card" aria-label="Eksena at lente">
+  <div class="fld"><span class="fl">Eksena</span><div class="seg" id="segScene"></div></div>
+  <div class="fld"><label for="lensSel">Lente</label><select id="lensSel"></select><small class="linfo" id="lensInfo"></small><div id="manBox" hidden><label for="manAp" style="margin-top:8px">Max aperture (Manual)</label><select id="manAp"></select></div></div>
+  <div class="fld"><label for="zoom">Zoom / focal length <small id="zoomV">28mm</small></label><input type="range" id="zoom" min="0" max="1000" step="1" value="0"></div>
+  <div class="fld"><label for="wind">Hangin sa pinwheel <small id="windV"></small></label><input type="range" id="wind" min="0" max="100" step="1" value="55"></div>
+  <div class="fld"><label for="ring">Focus ring (MF/DMF) <small id="ringV"></small></label><input type="range" id="ring" min="0" max="100" step="0.5" value="40"></div>
+  <div class="fld"><span class="fl">Suporta</span><label class="tog"><input type="checkbox" id="tripod"> Naka-tripod (walang alog)</label></div>
+</section>
+
+<style>
+#gallery h2 span{color:var(--mute);font-size:18px;font-weight:500}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gsub{margin:-2px 0 10px;color:var(--mute);font-size:15px}
+.shot{position:relative;flex:none;width:168px;scroll-snap-align:start;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.shot.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pick{display:block;width:100%;border:0;background:transparent;color:var(--ink);padding:0;cursor:pointer;text-align:left;font:inherit}
+.pick:focus-visible,.tolcd:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.shot img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#000}
+.shot .cap2{font-size:13px;padding:6px 8px;line-height:1.3;color:var(--mute)}
+.shot b{color:var(--ink);font-weight:600}
+.tag{position:absolute;left:6px;top:6px;min-width:26px;text-align:center;background:var(--acc);color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif;padding:5px 7px;border-radius:6px;pointer-events:none}
+.tolcd{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;cursor:pointer;display:grid;place-items:center}
+.empty{color:var(--mute);margin:0}
+#cmp{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#cmp:empty{display:none}
+.cmph{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cmph h3{font-size:24px;font-weight:700}
+.cmph .seg button{min-height:40px;padding:8px 12px}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cg figure{margin:0;min-width:0}
+.cg img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#000;border-radius:8px}
+.cg figcaption{font-size:14px;color:var(--mute);margin-top:5px;line-height:1.35}
+.cg figcaption b,.wl2 b{font:700 17px/1 'Barlow Condensed',sans-serif;color:#fff;background:var(--acc);padding:2px 6px;border-radius:4px;margin-right:4px}
+.cg .ph{aspect-ratio:3/2;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mute);text-align:center;padding:12px;font-size:15px}
+.scroll{overflow-x:auto}
+.wipe{position:relative;aspect-ratio:3/2;background:#000;border-radius:8px;overflow:hidden;--p:50%;touch-action:pan-y}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.wipe .wa{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.wipe .bar{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);pointer-events:none}
+.wipe .bar::after{content:'◀ ▶';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font:700 12px/1 Barlow,sans-serif;padding:7px 8px;border-radius:16px;white-space:nowrap}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.wl2{position:absolute;top:8px;pointer-events:none}.wl2.l{left:8px}.wl2.r{right:8px}
+.ctab{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.ctab th,.ctab td{text-align:left;padding:6px 6px;border-top:1px solid var(--line);vertical-align:top}
+.ctab th{color:var(--mute);font-weight:600;width:30%}
+.ctab thead th{border-top:0;color:var(--ink);font:700 17px/1 'Barlow Condensed',sans-serif}
+.ctab td.df{color:var(--acc);font-weight:700}
+.cnotes{margin:10px 0 0;padding-left:18px;font-size:15px}
+.cnotes li{margin-bottom:5px}
+</style>
+<section id="gallery" class="card">
+  <h2>Memory card <span id="galN"></span></h2>
+  <p class="gsub" id="galSub"></p>
+  <div class="strip" id="strip"></div>
+  <div id="cmp"></div>
+</section>
+<style>
+#lessons ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));column-gap:22px}
+#lessons li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+
+#lessons .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:2px;display:grid;place-items:center}
+#lessons li.done .ck{background:var(--ok);border-color:var(--ok)}
+#lessons li.done .ck::after{content:'';width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+#lessons b{font-weight:600}
+#lessons small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+#lessons h2 span{font-size:18px;color:var(--mute);font-weight:500}
+</style>
+<section id="lessons" class="card"><h2>Mga pagsasanay <span id="lesN"></span></h2><ul id="lesL"></ul></section>
+</div>
+
+<div class="col side">
+<style>
+#explain .k{font-size:14px;color:var(--acc);font-weight:600}
+#explain h2{font-size:30px;margin:2px 0 8px}
+#exB p{margin:0 0 10px}
+#exB .tip{border-left:3px solid var(--acc);padding:6px 10px;background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:0 8px 8px 0}
+#exB .opts{font-size:14px;color:var(--mute)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid currentColor;margin:0 6px 8px 0}
+.badge.sim{color:var(--ok)}.badge.info{color:var(--mute)}
+#exB ol{padding-left:20px;margin:0}
+#exB li{margin-bottom:6px}
+</style>
+<section id="explain" class="card" aria-live="polite">
+  <div class="k" id="exK">Gabay</div>
+  <h2 id="exT">Paano gamitin</h2>
+  <div id="exB"></div>
+</section>
+
+<style>
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.trio div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.trio span{display:block;font-size:13px;color:var(--mute)}
+.trio b{font:600 26px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.mtr{position:relative;height:42px;margin:6px 4px 2px}
+.mtr .bar{position:absolute;left:0;right:0;top:16px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1b2a4a,#5c6f8f 35%,#9ac49a 50%,#e8c26a 65%,#f4f1ea)}
+.mtr .tk{position:absolute;top:28px;font-size:12px;color:var(--mute);transform:translateX(-50%)}
+.mtr .pin{position:absolute;top:6px;width:4px;height:28px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .2s}
+#eVerdict{font-weight:600;margin:4px 0 8px}
+#eNotes{margin:0;padding-left:18px;font-size:15px}
+#eNotes li{margin-bottom:5px}
+#eNotes .w{color:var(--warn)}
+.mchip{display:inline-block;font:700 18px/1 'Barlow Condensed',sans-serif;background:var(--ink);color:var(--bg);padding:4px 8px;border-radius:6px;margin-right:6px}
+#eMode{font-size:15px}
+</style>
+<section id="expo" class="card">
+  <h2>Exposure ngayon</h2>
+  <div id="eMode"></div>
+  <div class="trio"><div><span>Shutter</span><b id="eTv">–</b></div><div><span>Aperture</span><b id="eAv">–</b></div><div><span>ISO</span><b id="eIso">–</b></div></div>
+  <div class="mtr" aria-hidden="true"><div class="bar"></div><div class="pin" id="ePin"></div>
+    <span class="tk" style="left:0%">−3</span><span class="tk" style="left:16.66%">−2</span><span class="tk" style="left:33.33%">−1</span><span class="tk" style="left:50%">0</span><span class="tk" style="left:66.66%">+1</span><span class="tk" style="left:83.33%">+2</span><span class="tk" style="left:100%">+3</span></div>
+  <p id="eVerdict"></p>
+  <ul id="eNotes"></ul>
+</section>
+
+
+
+<style>
+#keys summary{font:700 22px/1.2 'Barlow Condensed',sans-serif;cursor:pointer;min-height:32px}
+#keys table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+#keys td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+#keys td:first-child{white-space:nowrap;font-weight:600;width:7.5em}
+kbd{font:600 13px/1 'Barlow Condensed',sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 5px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section id="keys" class="card">
+  <details><summary>Keyboard at mouse</summary>
+  <table>
+    <tr><td><kbd>Space</kbd></td><td>Hawak = half-press (focus), bitaw = kuha. <kbd>H</kbd> = half-press lang</td></tr>
+    <tr><td><kbd>←↑→↓</kbd> <kbd>Enter</kbd></td><td>Control wheel (kaliwa/taas/kanan/baba) at gitnang button</td></tr>
+    <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>Pihitin ang control wheel</td></tr>
+    <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>Front dial</td></tr>
+    <tr><td><kbd>Z</kbd> <kbd>C</kbd></td><td>Rear dial</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Mode dial · <kbd>V</kbd> = Still/Movie/S&amp;Q</td></tr>
+    <tr><td><kbd>M</kbd> <kbd>F</kbd> <kbd>P</kbd></td><td>MENU · Fn · Playback</td></tr>
+    <tr><td><kbd>A</kbd> <kbd>1</kbd> <kbd>⌫</kbd> <kbd>R</kbd></td><td>AF-ON · C1 · C2/Delete · REC</td></tr>
+    <tr><td>Mouse</td><td>I-scroll o i-drag ang mga dial at wheel. I-tap ang LCD para mag-focus o pumili sa menu.</td></tr>
+  </table></details>
+  <p class="note">Hindi ito opisyal na app ng Sony. Pinasimpleng simulator ito para sa pag-aaral; hindi kasama ang lahat ng menu page at maaaring iba nang kaunti ang mga opsyon depende sa firmware. Para sa eksaktong detalye, tingnan ang Help Guide ng a7C II.</p>
+</section>
+</div>
+</main>
+
+<style>
+#lcd{position:absolute;left:0;top:0;width:600px;height:400px;overflow:hidden;background:#000;color:#fff;font-family:'Barlow Condensed',sans-serif;transform-origin:0 0;transform:scale(var(--ls,1));border-radius:4px;cursor:crosshair}
+#lvBox{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .18s}
+#lvBox canvas{position:absolute;left:0;top:0;width:600px;height:400px}
+.ov{position:absolute;inset:0;pointer-events:none}
+.ts{text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.6)}
+.i-row{position:absolute;display:flex;gap:10px;align-items:center;font-size:19px;font-weight:500}
+.i-mode{background:#fff;color:#000;font-weight:700;padding:0 6px;border-radius:3px;font-size:20px;line-height:24px;text-shadow:none}
+.i-left{position:absolute;left:10px;top:44px;display:flex;flex-direction:column;gap:5px;font-size:16px;font-weight:600}
+.i-left span,.i-right span{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:3px;width:max-content}
+.i-right{position:absolute;right:10px;top:44px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;font-size:16px;font-weight:600}
+.i-bot{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:26px;font-size:28px;font-weight:600;align-items:flex-end}
+.i-bot .v{padding:0 6px;border-radius:4px}
+.i-bot .v.hl{background:#d24f1d}
+.i-bot .blink{animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{opacity:.15}}
+.i-bot small{font-size:16px;font-weight:500;margin-right:3px}
+.mm{display:flex;flex-direction:column;align-items:center;font-size:15px}
+.mm .sc{position:relative;width:130px;height:12px;border-bottom:2px solid #fff}
+.mm .sc i{position:absolute;bottom:-2px;width:2px;height:8px;background:#fff}
+.mm .sc b{position:absolute;bottom:2px;width:0;height:0;border:6px solid transparent;border-top:8px solid #ffb02e;margin-left:-6px}
+.ff{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ff.g{border-color:#3ee26b}.ff.r{border-color:#ff3b30}
+.ff.c::before,.ff.c::after{content:'';position:absolute;inset:-2px;border:2px solid transparent}
+#hist{position:absolute;right:12px;bottom:50px;width:150px;height:70px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5)}
+.lvl{position:absolute;left:150px;right:150px;top:199px;height:2px;background:#3ee26b;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.lvl::before,.lvl::after{content:'';position:absolute;top:-8px;width:2px;height:18px;background:#3ee26b}
+.lvl::after{right:0}
+.am{position:absolute;left:12px;bottom:52px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.am div{display:flex;align-items:center;gap:4px}
+.am s{display:block;height:7px;width:120px;background:rgba(255,255,255,.2);position:relative;text-decoration:none}
+.am s i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3ee26b 70%,#ffd23a 85%,#ff3b30)}
+.scrT,.scrB{position:absolute;left:0;right:0;pointer-events:none}.scrT{top:0;height:72px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0))}.scrB{bottom:0;height:84px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45))}
+#info.side .tr{display:none}
+.recdot{color:#ff3b30}
+.recframe{position:absolute;inset:0;border:4px solid #e0352b;pointer-events:none}
+.mask{position:absolute;background:#000;opacity:.82}
+#toast{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(0,0,0,.82);border:1px solid #555;border-radius:6px;padding:6px 14px;font-size:19px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;max-width:560px;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+#review{position:absolute;inset:0;background:#000;display:none}
+#review img{width:100%;height:100%;object-fit:contain}
+#review.on{display:block}
+/* menu */
+.mn{position:absolute;inset:0;background:#141414;display:grid;grid-template-rows:42px minmax(0,1fr) 34px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:22px;font-weight:500;white-space:nowrap;overflow:hidden}
+.mh span:first-child{overflow:hidden;text-overflow:ellipsis}
+.mb{display:grid;grid-template-columns:56px 150px minmax(0,1fr);min-height:0}
+.mb.dash{grid-template-columns:56px minmax(0,1fr)}
+.mtabs{display:flex;flex-direction:column}
+.mt{flex:1;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 40%,#151515);cursor:pointer;opacity:.72}
+.mt.on{background:var(--c);opacity:1}
+.mt.cur{box-shadow:inset 0 0 0 3px #f06a2c}
+.mt svg{width:26px;height:26px}
+.mg{background:#1d1d1d;overflow:hidden;padding-top:4px}
+.gi{display:flex;gap:7px;align-items:center;height:40px;padding:0 8px;font-size:18px;color:#b9b9b9;white-space:nowrap;overflow:hidden;cursor:pointer}
+.gi b{background:#4a3c10;color:#d8c27a;font-size:15px;min-width:26px;text-align:center;padding:1px 3px;font-weight:600}
+.gi.on{color:#fff}.gi.on b{background:#d9c23a;color:#111}
+.gi.cur{box-shadow:inset 0 0 0 3px #f06a2c}
+.gi em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.ml{background:#262626;overflow:hidden;padding:6px 8px}
+.mi{display:flex;justify-content:space-between;gap:10px;align-items:center;height:44px;border-bottom:1px solid #3a3a3a;font-size:20px;padding:0 10px;cursor:pointer}
+.mi span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi span:last-child{color:#f08a3c;white-space:nowrap;flex:none}
+.mi.cur{background:#b5401a;border-radius:4px;border-color:transparent}
+.mi.cur span:last-child{color:#fff}
+.mi.na{color:#777}
+.mf{display:flex;justify-content:flex-end;gap:10px;align-items:center;padding:0 10px;font-size:16px;color:#ddd}
+.mf span{border:1.5px solid #555;border-radius:5px;padding:1px 8px;cursor:pointer}
+.dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;padding:6px;background:#202020}
+.dt{border:1.5px solid #3c3c3c;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;text-align:center;padding:2px}
+.dt small{font-size:14px;color:#aaa}
+.dt b{font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dt.cur{background:#b5401a;border-color:#f06a2c}
+.dt.na b{color:#888}
+.hp{position:absolute;left:70px;right:20px;bottom:44px;background:#2d2d2d;border:1px solid #666;border-radius:6px;padding:10px 14px;font:500 16px/1.3 Barlow,sans-serif;color:#eee}
+/* options */
+.op{position:absolute;top:0;right:0;bottom:0;width:280px;background:rgba(12,12,12,.95);display:flex;flex-direction:column}
+.op.full{left:0;width:auto;background:#141414}
+.op h3{margin:0;padding:10px 14px;font:600 21px/1.1 'Barlow Condensed',sans-serif;border-bottom:1px solid #3a3a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol{flex:1;overflow:hidden;padding:4px 8px}
+.op.full .ol{padding:6px 80px}
+.oi{height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;font-size:20px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.oi::before{content:'';width:9px;height:9px;border-radius:50%;flex:none}
+.oi.sel::before{background:#f08a3c}
+.oi.cur{background:#b5401a}
+.on-num{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:64px;font-weight:600}
+.on-num small{font-size:18px;color:#aaa}
+.of{padding:6px 12px;font-size:15px;color:#bbb;border-top:1px solid #333}
+/* fn */
+.fn{position:absolute;left:0;right:0;bottom:0;background:rgba(10,10,10,.84);padding:6px 8px 8px}
+.fh{font-size:19px;height:28px;display:flex;justify-content:space-between;padding:0 4px;white-space:nowrap;overflow:hidden}
+.fg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ft{height:58px;border:1.5px solid #474747;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:14px;color:#aaa;text-align:center;line-height:1.05;cursor:pointer;padding:0 2px}
+.ft b{font-size:18px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:3px}
+.ft.cur{border-color:#f06a2c;background:rgba(181,64,26,.55)}
+/* playback */
+.pb{position:absolute;inset:0;background:#000}
+.pb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pbi{position:absolute;left:10px;top:8px;right:10px;display:flex;justify-content:space-between;font-size:20px}
+.pbb{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:18px;font-size:21px;flex-wrap:wrap}
+.pbc{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:#aaa}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:330px;background:#1d1d1d;border:1px solid #666;border-radius:8px;padding:14px}
+.dlg p{margin:0 0 10px;font-size:20px;text-align:center}
+.dlg div{height:40px;display:grid;place-items:center;font-size:21px;border-radius:4px;cursor:pointer}
+.dlg div.cur{background:#b5401a}
+.big{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:700;text-shadow:0 2px 10px #000}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);font-size:26px;text-align:center}
+.offs{position:absolute;inset:0;background:#000;display:grid;place-items:center;color:#333;font-size:22px}
+</style>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, log2=Math.log2;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- constants ---------------- */
+const TV=[30,25,20,15,13,10,8,6,5,4,3.2,2.5,2,1.6,1.3,1,.8,.6,.5,.4,.3,1/4,1/5,1/6,1/8,1/10,1/13,1/15,1/20,1/25,1/30,1/40,1/50,1/60,1/80,1/100,1/125,1/160,1/200,1/250,1/320,1/400,1/500,1/640,1/800,1/1000,1/1250,1/1600,1/2000,1/2500,1/3200,1/4000];
+const AV=[1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22,25,29,32];
+const ISO_B=[100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600,32000,40000,51200];
+const ISO_P=[50,64,80].concat(ISO_B,[64000,80000,102400,128000,160000,204800]);
+const fmtTv=t=>t>=0.299?(Math.round(t*10)/10)+'"':'1/'+Math.round(1/t);
+const fmtAv=n=>'F'+(n<10?n.toFixed(1):Math.round(n));
+const fmtEv=v=>{const r=Math.round(v*10)/10;return r===0?'±0.0':(r>0?'+':'')+r.toFixed(1)};
+const nearest=(arr,v)=>{let bi=0,bd=1e9;for(let i=0;i<arr.length;i++){const d=Math.abs(Math.log(arr[i]/v));if(d<bd){bd=d;bi=i}}return bi};
+const LENS_RAW=[
+ ['manual','Manual','Manual (ikaw ang magtatakda)',12,600,[2.8,2.8],22,0],
+ ['kit','Sony','Sony FE 28-60mm F4-5.6 (kit ng a7C II)',28,60,[4,5.6],22,0],
+ ['gm2470','Sony','Sony FE 24-70mm F2.8 GM II',24,70,[2.8,2.8],22,0],
+ ['gm1635','Sony','Sony FE 16-35mm F2.8 GM II',16,35,[2.8,2.8],22,0],
+ ['gm70200','Sony','Sony FE 70-200mm F2.8 GM OSS II',70,200,[2.8,2.8],22,1],
+ ['g2450','Sony','Sony FE 24-50mm F2.8 G',24,50,[2.8,2.8],22,0],
+ ['g1625','Sony','Sony FE 16-25mm F2.8 G',16,25,[2.8,2.8],22,0],
+ ['g2070','Sony','Sony FE 20-70mm F4 G',20,70,[4,4],22,0],
+ ['g24105','Sony','Sony FE 24-105mm F4 G OSS',24,105,[4,4],22,1],
+ ['g70200f4','Sony','Sony FE 70-200mm F4 Macro G OSS II',70,200,[4,4],22,1],
+ ['s2870','Sony','Sony FE 28-70mm F3.5-5.6 OSS',28,70,[3.5,5.6],22,1],
+ ['gm100400','Sony','Sony FE 100-400mm F4.5-5.6 GM OSS',100,400,[4.5,5.6],32,1],
+ ['gm24','Sony','Sony FE 24mm F1.4 GM',24,24,[1.4,1.4],16,0],
+ ['gm35','Sony','Sony FE 35mm F1.4 GM',35,35,[1.4,1.4],16,0],
+ ['gm5012','Sony','Sony FE 50mm F1.2 GM',50,50,[1.2,1.2],16,0],
+ ['gm5014','Sony','Sony FE 50mm F1.4 GM',50,50,[1.4,1.4],16,0],
+ ['f50','Sony','Sony FE 50mm F1.8',50,50,[1.8,1.8],22,0],
+ ['f85','Sony','Sony FE 85mm F1.8',85,85,[1.8,1.8],22,0],
+ ['gm8514','Sony','Sony FE 85mm F1.4 GM II',85,85,[1.4,1.4],16,0],
+ ['g90m','Sony','Sony FE 90mm F2.8 Macro G OSS',90,90,[2.8,2.8],22,1],
+ ['gm135','Sony','Sony FE 135mm F1.8 GM',135,135,[1.8,1.8],16,0],
+ ['sg2470','Sigma','Sigma 24-70mm F2.8 DG DN II Art',24,70,[2.8,2.8],22,0],
+ ['sg2845','Sigma','Sigma 28-45mm F1.8 DG DN Art',28,45,[1.8,1.8],16,0],
+ ['sg2870','Sigma','Sigma 28-70mm F2.8 DG DN Contemporary',28,70,[2.8,2.8],22,0],
+ ['sg70200','Sigma','Sigma 70-200mm F2.8 DG DN OS Sports',70,200,[2.8,2.8],22,1],
+ ['sg35','Sigma','Sigma 35mm F1.4 DG DN Art',35,35,[1.4,1.4],16,0],
+ ['sg50','Sigma','Sigma 50mm F1.2 DG DN Art',50,50,[1.2,1.2],16,0],
+ ['sg85','Sigma','Sigma 85mm F1.4 DG DN Art',85,85,[1.4,1.4],16,0],
+ ['tm2875','Tamron','Tamron 28-75mm F/2.8 Di III VXD G2',28,75,[2.8,2.8],22,0],
+ ['tm1728','Tamron','Tamron 17-28mm F/2.8 Di III RXD',17,28,[2.8,2.8],22,0],
+ ['tm70180','Tamron','Tamron 70-180mm F/2.8 Di III VXD G2',70,180,[2.8,2.8],22,1],
+ ['tm35150','Tamron','Tamron 35-150mm F/2-2.8 Di III VXD',35,150,[2,2.8],16,0],
+ ['tm28200','Tamron','Tamron 28-200mm F/2.8-5.6 Di III RXD',28,200,[2.8,5.6],22,0],
+ ['tm50400','Tamron','Tamron 50-400mm F/4.5-6.3 Di III VC VXD',50,400,[4.5,6.3],22,1],
+ ['vx16','Viltrox','Viltrox AF 16mm F1.8 FE',16,16,[1.8,1.8],16,0],
+ ['vx20','Viltrox','Viltrox AF 20mm F2.8 FE',20,20,[2.8,2.8],22,0],
+ ['vx24','Viltrox','Viltrox AF 24mm F1.8 FE',24,24,[1.8,1.8],16,0],
+ ['vx28','Viltrox','Viltrox AF 28mm F1.8 FE',28,28,[1.8,1.8],16,0],
+ ['vx28p','Viltrox','Viltrox AF 28mm F4.5 FE (pancake)',28,28,[4.5,4.5],22,0],
+ ['vx35','Viltrox','Viltrox AF 35mm F1.8 FE',35,35,[1.8,1.8],16,0],
+ ['vx3512','Viltrox','Viltrox AF 35mm F1.2 LAB FE',35,35,[1.2,1.2],16,0],
+ ['vx40','Viltrox','Viltrox AF 40mm F2.5 FE',40,40,[2.5,2.5],16,0],
+ ['vx50','Viltrox','Viltrox AF 50mm F1.8 FE',50,50,[1.8,1.8],16,0],
+ ['vx5014','Viltrox','Viltrox AF 50mm F1.4 Pro FE',50,50,[1.4,1.4],16,0],
+ ['vx85','Viltrox','Viltrox AF 85mm F1.8 FE II',85,85,[1.8,1.8],16,0],
+ ['vx135','Viltrox','Viltrox AF 135mm F1.8 LAB FE',135,135,[1.8,1.8],16,0],
+ ['vx13','Viltrox APS-C','Viltrox AF 13mm F1.4 E (APS-C)',13,13,[1.4,1.4],16,0,1],
+ ['vx23','Viltrox APS-C','Viltrox AF 23mm F1.4 E (APS-C)',23,23,[1.4,1.4],16,0,1],
+ ['vx27','Viltrox APS-C','Viltrox AF 27mm F1.2 Pro E (APS-C)',27,27,[1.2,1.2],16,0,1],
+ ['vx33','Viltrox APS-C','Viltrox AF 33mm F1.4 E (APS-C)',33,33,[1.4,1.4],16,0,1],
+ ['vx56','Viltrox APS-C','Viltrox AF 56mm F1.4 E (APS-C)',56,56,[1.4,1.4],16,0,1],
+ ['vx75','Viltrox APS-C','Viltrox AF 75mm F1.2 Pro E (APS-C)',75,75,[1.2,1.2],16,0,1]];
+const LENSES={};
+LENS_RAW.forEach(([k,b,n,fmin,fmax,ap,mn,oss,apsc])=>{LENSES[k]={k,b,n,fmin,fmax,ap,mn,oss:!!oss,apsc:!!apsc,zoom:fmax>fmin,
+ maxAp(f){let w=this.ap[0],t=this.ap[1];if(this.k==='manual')w=t=S.manAp||2.8;if(!this.zoom||w===t)return snapUp(w);const u=Math.log(clamp(f,this.fmin,this.fmax)/this.fmin)/Math.log(this.fmax/this.fmin);return snapUp(w*Math.pow(t/w,u))}}});
+function snapUp(n){for(const a of AV)if(a>=n-0.06)return a;return AV[AV.length-1]}
+const lensF=()=>{const L=LENSES[S.lens];return L.zoom?clamp(Math.round(S.focal),L.fmin,L.fmax):L.fmin};
+const subjDist=f=>2000*Math.sqrt(f/50);
+const SCENES={
+  sun:{n:'Labas, maaraw',avg:14,subj:13.2,high:15.8,K:5600,bg:30000},
+  shade:{n:'Lilim / maulap',avg:11.5,subj:11.3,high:12.8,K:7000,bg:25000},
+  indoor:{n:'Loob ng bahay',avg:7,subj:7,high:9.2,K:3200,bg:5000},
+  night:{n:'Gabi sa kalye',avg:4,subj:4.4,high:8,K:3600,bg:20000},
+  photo:{n:'Litrato mo (RAW)',avg:4.08,subj:3.67,high:5.7,K:4600,bg:1700,photo:true,sd:1250,f0:63,N0:2.8,ev0:5.29,iso0:6400,lmin:-11,lmax:1.85,
+   face:{x:331,y:187,w:190,h:227},eyes:[[283,148],[360,165]],shot:'Sigma 24-70mm F2.8 DG DN II Art · 63mm · F2.8 · 1/320 · ISO 6400 · M mode'}};
+const isPhoto=()=>!!SCENES[S.scene].photo;
+function faceOf(){const sc=SCENES[S.scene];return sc.photo?sc.face:{x:300,y:165,w:84,h:100}}
+function eyesOf(){const sc=SCENES[S.scene];return sc.photo?sc.eyes:[[286,170],[314,170]]}
+const MODES=['AUTO','P','A','S','M','MR'];
+
+/* ---------------- settings ---------------- */
+const DEF={mode:'A',sw:'photo',power:true,tv:1/125,av:2.8,iso:'AUTO',expComp:0,ps:0,mem:null,
+fileFormat:'RAW & JPEG',rawType:'Lossless Comp',jpegQuality:'Fine',jpegSize:'L: 33M',aspect:'3:2',apsc:'Auto',longNR:'On',isoNR:'Normal',colorSpace:'sRGB',
+vFormat:'XAVC S 4K',vFps:'24p',vRec:'100M 4:2:2 10bit',sqFps:'120fps',proxy:'Off',folderName:'Standard Form',copyright:'Off',
+drive:'Single Shooting',bracketOrder:'0 → − → +',silent:'Off',shutterType:'Auto',efc:'On',antiFlicker:'Off',relNoCard:'Enable',ss:'On',ssMovie:'Standard',
+distComp:'Auto',shadingComp:'Auto',breathing:'Off',grid:'Off',gridType:'Rule of 3rds Grid',liveView:'Setting Effect ON',autoReview:'2 Sec.',marker:'Off',
+audioRec:'On',audioLevel:26,windNR:'Auto',audioDisp:'On',tcDisp:'Counter',
+isoMin:100,isoMax:12800,isoMinSS:'Standard',meter:'Multi',facePri:'On',aelShutter:'Auto',flash:'Fill-flash',wb:'Auto',wbK:5500,awbPri:'Standard',awbLock:'Off',
+dro:'Off',look:'ST',pp:'Off',gammaAssist:'Off',zebra:'Off',zebraLv:'95',
+focusMode:'AF-C',afsPri:'Balanced Emphasis',afcPri:'Balanced Emphasis',afIllum:'Auto',afTrans:5,afShift:5,focusArea:'Wide',frameColor:'White',circFocus:'Off',
+subjRecog:'On',recogTarget:'Human',eyeSel:'Auto',recogFrame:'On',peaking:'On',peakLv:'Mid',peakColor:'Red',mfAssist:'On',
+bt:'On',airplane:'Off',wifiBand:'2.4GHz',recShutter:'Off',dialRev:'Normal',touch:'On',touchFunc:'Touch Focus',monBright:'±0',finderSel:'Auto',
+autoPowerOff:'Standard',powerSave:'1 Min.',volume:7,ch4:'CH1/CH2',beepShoot:'On',beepRec:'On',usbMode:'Select When Connect',hdmiRes:'Auto',hdmiInfo:'On',
+lens:'kit',focal:28,manAp:2.8,scene:'sun',wind:55,tripod:false,ring:40};
+const KEY='a7c2sim.v1';
+let S=Object.assign({},DEF);
+let done={};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){Object.assign(S,j.S||{});done=j.done||{}}}catch(e){}
+S.power=true;
+if(typeof S.lens!=='string')S.lens='kit';
+let saveT=0;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({S,done}))}catch(e){}},300)}
+
+/* ---------------- menu items ---------------- */
+const IT={};
+function it(k,n,o,d,x){IT[k]=Object.assign({k,n,o,d},x||{});return k}
+// pseudo items (dashboard)
+it('tv','Shutter Speed','fn','Shutter speed: gaano katagal nakabukas ang shutter. Mabilis (1/1000) = nafi-freeze ang galaw. Mabagal (1/15 pababa) = may motion blur, at pwedeng lumabo dahil sa alog ng kamay. Bawat doble ng oras = 1 stop na dagdag liwanag.',{sim:1,t:'Handheld na panuntunan: huwag bumagal sa 1/(focal length). Sa 50mm → 1/50 o mas mabilis, maliban kung naka-SteadyShot.'});
+it('av','Aperture','fn','Aperture (F-number): laki ng butas ng lens. Maliit na numero (F1.8) = maraming liwanag at malabong background (bokeh). Malaking numero (F8–F11) = mas malalim ang matalas na bahagi, maganda sa landscape at group photo.',{sim:1,t:'Ang kit lens ay F4–5.6 lang. Para sa malakas na bokeh, piliin ang 50mm o 85mm F1.8 sa "Lente" sa ibaba.'});
+// SHOOTING
+it('fileFormat','File Format',['RAW','RAW & JPEG','RAW & HEIF','JPEG','HEIF'],'Kung anong file ang ise-save sa bawat kuha. Ang RAW ay hilaw na data ng sensor: pinakamaraming detalye at pinakamadaling i-edit (Lightroom, Capture One). Ang JPEG ay tapos na at handang i-share. Ang HEIF ay 10-bit at mas maliit kaysa JPEG, pero hindi lahat ng app at device ay sumusuporta.',{m:'p',sim:1,t:'Nag-aaral mag-edit? RAW & JPEG: may RAW ka para sa editing at JPEG para sa mabilis na pag-share. (Nagbabago ang bilang ng natitirang shots sa LCD.)'});
+it('rawType','RAW File Type',['Lossless Comp','Compressed','Uncompressed'],'Paano ise-save ang RAW. Lossless Comp: mas maliit na file pero walang nawawalang kalidad. Compressed: pinakamaliit, may kaunting compression. Uncompressed: pinakamalaki at pinakamabagal isulat sa card.',{m:'p',sim:1,t:'Lossless Comp ang magandang default para sa karamihan.'});
+it('jpegQuality','JPEG Quality',['X.Fine','Fine','Standard','Light'],'Gaano kalakas ang compression ng JPEG. Mas mataas na kalidad = mas malaking file.',{m:'p',sim:1,t:'Fine o X.Fine para sa ipi-print.'});
+it('jpegSize','JPEG Image Size',['L: 33M','M: 14M','S: 8.2M'],'Resolution ng JPEG/HEIF. L ang buong 33 megapixels ng sensor; ang M at S ay mas maliit na larawan.',{m:'p',sim:1,t:'Hayaan sa L maliban kung kailangan mo talaga ng maliit na file.'});
+it('aspect','Aspect Ratio',['3:2','4:3','16:9','1:1'],'Hugis ng larawan. 3:2 ang natural na hugis ng sensor; ang iba ay naka-crop. Makikita mo ang itim na bahagi sa live view.',{m:'p',sim:1,t:'Kung RAW, mag-shoot sa 3:2 para malaya ka pang mag-crop sa editing.'});
+it('apsc','APS-C/Super 35mm',['Auto','On','Off'],'Kapag On, gitnang bahagi lang ng sensor ang gagamitin (1.5× crop). Parang mas mahabang lens (50mm → parang 75mm) pero mas mababa ang resolution (mga 14MP).',{sim:1,t:'Auto: kusang magka-crop kapag APS-C lens ang nakakabit.'});
+it('longNR','Long Exposure NR',['On','Off'],'Para sa shutter na 1 segundo pataas: kumukuha ang camera ng pangalawang "dark frame" na kasinghaba ng exposure para tanggalin ang noise. Kaya parang doble ang hihintayin mo.',{m:'p',sim:1,t:'I-off kapag sunod-sunod na long exposure (hal. star trails) at sa editing mo na lang aayusin.'});
+it('isoNR','High ISO NR',['Normal','Low','Off'],'Pagbabawas ng noise sa JPEG kapag mataas ang ISO. Mas malakas = mas malinis pero nawawala ang pinong detalye. Walang epekto sa RAW.',{m:'p',sim:1,t:'Low ang magandang balanse.'});
+it('colorSpace','Color Space',['sRGB','AdobeRGB'],'Saklaw ng kulay ng JPEG. sRGB ang pamantayan para sa web at phone. Mas malawak ang AdobeRGB pero kailangan ng tamang software at monitor.',{m:'p',t:'Kung hindi sigurado, sRGB.'});
+it('vFormat','File Format',['XAVC HS 4K','XAVC S 4K','XAVC S HD','XAVC S-I 4K','XAVC S-I HD'],'Codec ng video. XAVC S: H.264, pinaka-compatible. XAVC HS: H.265, mas maliit na file sa parehong kalidad pero mas mabigat sa computer. XAVC S-I: All-Intra, napakalaki ng file pero pinakamagaan i-edit.',{m:'v',sim:1,t:'XAVC S 4K ang pinakaligtas para sa karamihan ng editing apps at phones.'});
+it('vFps','Rec Frame Rate',['24p','30p','60p','120p'],'Ilang frame bawat segundo. 24p = cinematic. 30p = karaniwang video. 60p/120p = mas makinis at pwedeng gawing slow motion. Sa a7C II, naka-Super 35mm crop ang 4K 60p, at HD lang ang 120p.',{m:'v',sim:1,t:'180° rule: shutter ≈ 1/(2 × frame rate). 24p → 1/50, 30p → 1/60, 60p → 1/125.'});
+it('vRec','Record Setting','fn','Bitrate at kalidad ng kulay. Mas mataas na bitrate (hal. 100M) = mas detalyado. Ang 4:2:2 10bit ay mas maraming impormasyon ng kulay, kailangan para sa S-Log3 at color grading. Ang 4:2:0 8bit ay mas maliit na file. (Halimbawang listahan; maaaring iba nang kaunti sa firmware mo.)',{m:'v',sim:1,t:'Para sa S-Log3 o HLG, laging 10bit.'});
+it('sqFps','S&Q Frame Rate',['1fps','2fps','4fps','8fps','15fps','30fps','60fps','120fps'],'Para sa S&Q (Slow & Quick) mode. Kapag mas mataas ang S&Q frame rate kaysa Rec Frame Rate, slow motion ang resulta (hal. 120fps sa 24p = 5× slow). Kapag mas mababa, fast motion.',{m:'v',sim:1,t:'Para sa slow-mo: 120fps (HD) o 60fps.'});
+it('proxy','Proxy Recording',['Off','On'],'Sabay na magre-record ng maliit na HD na kopya para mabilis i-edit sa mahinang computer o sa phone.',{m:'v'});
+it('format','Format','action','Buburahin ang LAHAT ng laman ng memory card at ihahanda ito para sa camera. Gawin sa bagong card, at pagkatapos mong i-backup ang mga file.',{sim:1,t:'Mas mabuting mag-format sa camera kaysa mag-delete sa computer.'});
+it('media','Rec. Media Info','info','Isang SD card slot (UHS-II) lang ang a7C II. Para sa 4K at XAVC S-I, gumamit ng mabilis na card (V60/V90).');
+it('folderName','Folder Name',['Standard Form','Date Form'],'Paano papangalanan ang mga folder sa card. Date Form: naka-ayos ayon sa petsa ng kuha.');
+it('copyright','Copyright Info',['Off','On'],'Isusulat ang pangalan mo bilang copyright sa metadata ng bawat larawan.');
+it('drive','Drive Mode',['Single Shooting','Cont. Shooting: Hi+','Cont. Shooting: Hi','Cont. Shooting: Mid','Cont. Shooting: Lo','Self-timer: 10s','Self-timer: 5s','Self-timer: 2s','Cont. Bracket'],'Kung ilang kuha bawat pindot. Single: isa. Continuous: sunod-sunod habang nakapindot (Hi+ hanggang 10 fps). Self-timer: may countdown. Bracket: 3 kuha na magkakaiba ang exposure (−1, 0, +1 EV).',{m:'p',sim:1,t:'Sa Continuous, pindutin nang matagal ang shutter. Gamitin ang 2s self-timer sa tripod para walang alog mula sa daliri.'});
+it('bracketOrder','Bracket Order',['0 → − → +','− → 0 → +'],'Pagkakasunod ng tatlong kuha sa bracketing.',{m:'p',sim:1});
+it('interval','Interval Shoot Func.','info','Awtomatikong kukuha bawat ilang segundo para sa timelapse. (Hindi kasama sa simulator.)',{m:'p'});
+it('silent','Silent Mode',['Off','On'],'Walang tunog ng shutter at walang beep; electronic shutter ang gagamitin. Maganda sa simbahan, kasal, o tulog na baby.',{m:'p',sim:1,t:'Mag-ingat sa mabilis na galaw at ilaw na LED/fluorescent: pwedeng magka-distortion o banding.'});
+it('shutterType','Shutter Type',['Auto','Mechanical Shutter','Electronic Shutter'],'Mechanical: totoong shutter curtain, pinakaligtas sa mabilis na galaw at artificial na ilaw. Electronic: tahimik at walang wear, pero pwedeng mag-"rolling shutter" (baluktot ang mabilis na gumagalaw) at magka-banding.',{m:'p',sim:1,t:'Ayos ang Auto para sa karamihan.'});
+it('efc','e-Front Curtain Shut.',['On','Off'],'Electronic ang unang curtain para bawasan ang vibration at shutter lag. Minsan nagdudulot ng hindi pantay na bokeh sa napakabilis na shutter na may malaking aperture.',{m:'p'});
+it('antiFlicker','Anti-flicker Shoot.',['Off','On'],'Nade-detect ang kurap ng fluorescent/LED na ilaw at tinitiyempo ang kuha para pantay ang exposure.',{m:'p'});
+it('relNoCard','Release w/o Card',['Enable','Disable'],'Kapag Disable, hindi ka makakakuha kung walang SD card, para hindi ka makapag-shoot nang walang nasi-save.',{t:'Magandang i-Disable para iwas-disgrasya.'});
+it('ss','SteadyShot',['On','Off'],'In-body stabilization (5-axis; hanggang 7 stops ayon sa Sony). Binabawasan ang blur dahil sa alog ng kamay sa mabagal na shutter. Hindi nito napipigilan ang blur ng gumagalaw na subject.',{m:'p',sim:1,t:'Karaniwang ini-off kapag naka-tripod. Sa simulator, mga 5 stops ang tulong nito.'});
+it('ssMovie','SteadyShot',['Active','Standard','Off'],'Para sa video. Standard: in-body stabilization. Active: mas malakas para sa paglalakad habang nagre-record, pero may kaunting crop ng frame.',{m:'v',sim:1,t:'Active para sa vlog habang naglalakad.'});
+it('distComp','Distortion Comp.',['Auto','Off'],'Itinutuwid ang pagkabaluktot (barrel/pincushion) ng lens.');
+it('shadingComp','Shading Comp.',['Auto','Low','Off'],'Binabawasan ang pagdilim sa mga sulok ng frame (vignetting).');
+it('breathing','Breathing Comp.',['Off','On'],'Kapag nagpapalit ng focus, minsan parang nagzo-zoom ang frame ("focus breathing"). Kino-compensate ito ng camera gamit ang kaunting crop. Sa compatible na lens lang.',{m:'v'});
+it('grid','Grid Line Display',['Off','On'],'Mga guhit sa screen para sa composition at pagtuwid ng horizon. Hindi ito lumalabas sa larawan.',{sim:1,t:'Rule of thirds: ilagay ang mata o ang subject sa mga intersection.'});
+it('gridType','Grid Line Type',['Rule of 3rds Grid','Square Grid','Diag. + Square Grid'],'Uri ng grid na ipapakita.',{sim:1});
+it('liveView','Live View Display',['Setting Effect ON','Setting Effect OFF'],'ON: makikita sa screen ang epekto ng exposure settings. OFF: laging maliwanag ang screen kahit ano ang settings, para sa studio flash.',{m:'p',sim:1,t:'Laging ON habang nag-aaral para kita mo agad ang resulta.'});
+it('autoReview','Auto Review',['Off','2 Sec.','5 Sec.','10 Sec.'],'Ipinapakita sandali ang kuha pagkatapos mong kumuha.',{m:'p',sim:1,t:'Sa simulator, dito mo makikita ang motion blur at alog na hindi lumalabas sa live view.'});
+it('marker','Marker Display',['Off','On'],'Gabay na guhit sa video: center marker at 2.35:1 na cinema lines. Hindi ito nare-record.',{m:'v',sim:1});
+it('audioRec','Audio Recording',['On','Off'],'Kung magre-record ng tunog kasama ng video.',{m:'v',sim:1});
+it('audioLevel','Audio Rec Level','num','Lakas ng recording ng mikropono. Bantayan ang audio meter: dapat nasa bandang −12 dB ang karaniwang boses at hindi umaabot sa pula (clipping).',{m:'v',sim:1,min:0,max:31,step:1,t:'Mas mabuting medyo mahina kaysa sobrang lakas; hindi na maaayos ang clipped audio.'});
+it('windNR','Wind Noise Reduct.',['Auto','On','Off'],'Binabawasan ang ugong ng hangin sa built-in na mic.',{m:'v'});
+it('audioDisp','Audio Level Display',['On','Off'],'Ipakita ang audio meter sa screen.',{m:'v',sim:1});
+it('tcDisp','TC/UB Disp. Switch',['Counter','TC','UB'],'Ano ang ipapakita habang nagre-record: simpleng counter, timecode (oras:minuto:segundo:frame), o user bit.',{m:'v',sim:1});
+// EXPOSURE / COLOR
+it('camMem','Camera Set. Memory','action','Ise-save ang kasalukuyang settings (mode, aperture, shutter, ISO, WB, atbp.) para ma-recall sa MR na posisyon ng mode dial.',{sim:1,t:'Halimbawa: i-save ang settings mo para sa event, tapos i-ikot lang sa MR kapag kailangan.'});
+it('iso','ISO','fn','Gaano ka-sensitive sa liwanag ang sensor. Mababang ISO (100) = pinakamalinis. Mataas na ISO = mas maliwanag sa madilim na lugar pero mas maraming noise (butil). AUTO: ang camera ang pipili. Sa a7C II, 100–51200 ang normal na range (50–204800 kapag expanded, para sa litrato).',{sim:1,t:'Unahin ang aperture at shutter; saka taasan ang ISO kapag kulang pa ang liwanag.'});
+it('isoMin','ISO AUTO Min.','fn','Pinakamababang ISO na pwedeng piliin ng ISO AUTO.',{sim:1});
+it('isoMax','ISO AUTO Max.','fn','Pinakamataas na ISO na pwedeng piliin ng ISO AUTO. Itakda sa pinakamataas na noise na katanggap-tanggap sa iyo.',{sim:1,t:'Marami ang naglalagay ng 6400 o 12800.'});
+it('isoMinSS','ISO AUTO Min. SS',['Slower','Slow','Standard','Fast','Faster','1/250','1/125','1/60','1/30'],'Ang shutter speed kung saan magsisimulang taasan ng camera ang ISO (P at A mode, naka-ISO AUTO). Standard ≈ 1/(focal length). Fast/Faster = mas mabilis na shutter (iwas-blur) kapalit ng mas mataas na ISO.',{m:'p',sim:1,t:'Fast o 1/250 para sa mga batang gumagalaw.'});
+it('expComp','Exposure Comp.','fn','Sinasabi mo sa camera na gawing mas maliwanag (+) o mas madilim (−) kaysa sa sinukat nito. Gumagana sa P, A, S, at sa M kapag naka-ISO AUTO.',{sim:1,t:'Puting damit, buhangin, o backlit na tao: +0.7 hanggang +1.3. Madilim na background: −0.7.'});
+it('expStd','Exposure Std. Adjust','info','Para i-fine-tune ang default na metering ng camera. Bihirang kailangang galawin.');
+it('meter','Metering Mode',['Multi','Center','Spot: Standard','Spot: Large','Entire Screen Avg.','Highlight'],'Paano sinusukat ng camera ang liwanag. Multi: buong frame, matalino. Center: diin sa gitna. Spot: maliit na bahagi sa gitna lang. Entire Screen Avg.: average ng buong frame. Highlight: inuunang hindi ma-blow out ang pinakamaliwanag.',{sim:1,t:'Subukan sa "Labas, maaraw": ihambing ang Multi at Spot. Tingnan ang mukha ng subject.'});
+it('facePri','Face Prty in Multi Mtr',['On','Off'],'Kapag may nakitang mukha, mas binibigyang-diin ito ng Multi metering para tama ang liwanag ng mukha.',{sim:1});
+it('aelShutter','AEL w/ Shutter',['Auto','On','Off'],'Kung ila-lock ang exposure habang naka-half-press ang shutter.',{m:'p'});
+it('flash','Flash Mode',['Fill-flash','Slow Sync.','Rear Sync.','Wireless'],'Walang built-in flash ang a7C II, kailangan ng external flash sa hot shoe. Fill-flash: karaniwan. Slow Sync: mabagal na shutter para lumabas ang background sa gabi. Rear Sync: sa dulo ng exposure magfa-flash.',{m:'p',t:'Ang flash sync speed ay nasa 1/160 s; kapag mas mabilis pa, kailangan ng HSS.'});
+it('wb','White Balance',['Auto','Daylight','Shade','Cloudy','Incandescent','Fluor.: Cool White','Flash','Underwater Auto','C.Temp./Filter','Custom 1'],'Itinutuwid ang kulay ng ilaw para maging puti ang puti. Kulay-kahel ang ilaw ng bombilya; bughaw ang lilim. Kapag mali ang WB, sobrang kahel o sobrang asul ang larawan.',{sim:1,t:'Subukan: eksenang "Loob ng bahay" + Daylight = kahel. Palitan ng Incandescent o Auto.'});
+it('wbK','C.Temp. (Kelvin)','num','Ginagamit kapag C.Temp./Filter ang WB. Itugma sa ilaw: ~3200K bombilya, ~5500K araw, ~7000K lilim. Kapag mas mataas ang itinakda mo kaysa sa totoong ilaw, mas magiging warm (kahel) ang larawan.',{sim:1,min:2500,max:9900,step:100,u:'K'});
+it('awbPri','Priority Set in AWB',['Standard','Ambience','White'],'Paano kikilos ang Auto WB sa ilaw na kulay-kahel. Ambience: pinapanatili ang warm na pakiramdam. White: ginagawang totoong puti. Standard: nasa gitna.',{sim:1});
+it('awbLock','Shutter AWB Lock',['Off','Half press','Continuous'],'Ila-lock ang Auto WB habang naka-half-press, para hindi magbago ang kulay sa sunod-sunod na kuha.',{m:'p'});
+it('dro','DRO/Auto HDR',['Off','DRO: Auto','DRO: Lv1','DRO: Lv3','DRO: Lv5','Auto HDR'],'Dynamic Range Optimizer: pinapaliwanag ang madidilim na bahagi habang iniingatan ang highlights. Auto HDR: 3 exposures na pinagsasama (JPEG lang).',{m:'p',sim:1,t:'Maganda sa backlit na eksena. Walang epekto sa RAW data.'});
+it('look','Creative Look',['ST','PT','NT','VV','VV2','FL','IN','SH','BW','SE'],'Itsura at kulay ng JPEG at video. ST: Standard. PT: malambot na skin tones. NT: neutral, mababa ang saturation (para i-edit). VV: matingkad. VV2: maliwanag at matingkad. FL: kalmadong kulay, matapang na contrast, parang pelikula. IN: matte at mahina ang contrast. SH: maliwanag at malambot. BW: black & white. SE: sepia.',{sim:1,t:'Pwedeng i-adjust ang bawat Look (contrast, highlights, shadows, fade, saturation, sharpness). Hindi ito gumagana kapag naka-Picture Profile.'});
+it('pp','Picture Profile',['Off','PP1','PP2','PP3','PP4','PP5','PP6','PP7','PP8','PP9','PP10','PP11'],'Pangunahing para sa video. PP8/PP9: S-Log3, napaka-flat at kupas ang itsura pero pinakamalawak ang dynamic range, kailangang i-color grade. PP10: HLG para sa HDR. PP11: S-Cinetone, cinematic na kulay agad nang walang grading. PP1–PP7: iba\'t ibang standard na gamma.',{sim:1,lab:v=>({PP8:'PP8 S-Log3 (Cine)',PP9:'PP9 S-Log3',PP10:'PP10 HLG',PP11:'PP11 S-Cinetone'})[v]||v,t:'Sa S-Log3, ISO 800 ang pinakamababa at karaniwang +1 hanggang +2 ang exposure. I-on ang Gamma Disp. Assist para normal ang tingin sa screen.'});
+it('gammaAssist','Gamma Disp. Assist',['Off','On'],'Habang naka-S-Log3 o HLG, ipinapakita ang live view na parang normal na kulay para mas madaling mag-focus at mag-expose. S-Log3 pa rin ang nare-record.',{m:'v',sim:1});
+it('zebra','Zebra Display',['Off','On'],'Guhit-guhit (zebra) sa mga bahaging sobrang liwanag: babala na malapit nang mawalan ng detalye (blown highlights).',{sim:1,t:'Sa video, 70–75 para sa skin tones, o 95–100+ para bantayan ang highlights.'});
+it('zebraLv','Zebra Level',['70','75','80','85','90','95','100','100+'],'Ang liwanag kung saan lalabas ang zebra.',{sim:1});
+// FOCUS
+it('focusMode','Focus Mode',['AF-S','AF-A','AF-C','DMF','MF'],'AF-S: nagfo-focus at nagla-lock sa half-press, para sa nakatigil na subject. AF-C: patuloy na nagfo-focus habang gumagalaw ang subject. AF-A: kusang lumilipat sa dalawa. DMF: AF muna, tapos pwede mong ayusin nang manual. MF: ikaw ang magfo-focus gamit ang focus ring.',{sim:1,lab:v=>({'AF-S':'AF-S (Single-shot)','AF-A':'AF-A (Automatic)','AF-C':'AF-C (Continuous)','DMF':'DMF (Direct Manual)','MF':'MF (Manual)'})[v]||v,t:'Pinakamadali ang AF-C + Subject Recognition para sa tao at hayop. Sa simulator: gamitin ang "Focus ring" slider kapag MF/DMF.'});
+it('afsPri','Priority Set in AF-S',['AF','Release','Balanced Emphasis'],'AF: hindi kukuha hangga\'t hindi naka-focus. Release: kukuha agad kahit hindi pa sigurado ang focus. Balanced: nasa gitna.',{m:'p'});
+it('afcPri','Priority Set in AF-C',['AF','Release','Balanced Emphasis'],'Kaparehong pagpili para sa AF-C: focus muna, o kuha muna.',{m:'p'});
+it('afIllum','AF Illuminator',['Auto','Off'],'Ilaw na tumutulong mag-focus sa dilim. I-off sa event para hindi makaistorbo.',{m:'p'});
+it('afTrans','AF Transition Speed','num','Bilis ng paglipat ng focus sa video. Mababa = mabagal at cinematic na focus pull.',{m:'v',min:1,max:7,step:1});
+it('afShift','AF Subj. Shift Sens.','num','Gaano kabilis lilipat ang focus sa ibang subject sa video. Mababa = mas "nakadikit" sa kasalukuyang subject.',{m:'v',min:1,max:5,step:1});
+it('focusArea','Focus Area',['Wide','Zone','Center Fix','Spot: L','Spot: M','Spot: S','Expand Spot','Tracking: Wide','Tracking: Spot M'],'Saan maghahanap ng focus ang camera. Wide: buong frame. Zone: isang bahagi. Center Fix: gitna lang. Spot: maliit na puntong ikaw ang maglilipat. Tracking: susundan ang subject habang gumagalaw (AF-C).',{sim:1,t:'Sa simulator: i-tap ang LCD para ilipat ang focus point. Subukang i-tap ang background!'});
+it('frameColor','Focus Frame Color',['White','Red'],'Kulay ng focus area frame.',{sim:1});
+it('circFocus','Circ. of Focus Point',['Off','On'],'Kapag nasa dulo na ang focus point, lilipat ito sa kabilang dulo.');
+it('subjRecog','Subject Recog in AF',['On','Off'],'Gumagamit ng AI para makita ang mukha at mata ng subject at doon mag-focus.',{sim:1});
+it('recogTarget','Recognition Target',['Human','Animal/Bird','Animal','Bird','Insect','Car/Train','Airplane'],'Anong klase ng subject ang hahanapin. Itugma ito: kapag "Animal" ang target, hindi nito hahanapin ang mata ng tao.',{sim:1});
+it('eyeSel','Right/Left Eye Select',['Auto','Right Eye','Left Eye'],'Kung aling mata ng subject ang uunahin.',{sim:1});
+it('recogFrame','Subj. Recog Frame Disp',['On','Off'],'Ipakita ang frame sa mukha o matang nakita.',{sim:1});
+it('peaking','Peaking Display',['On','Off'],'Sa MF/DMF, kinukulayan ang mga gilid na naka-focus para tulong sa manual focus.',{sim:1});
+it('peakLv','Peaking Level',['High','Mid','Low'],'Gaano kakapal ang peaking.',{sim:1});
+it('peakColor','Peaking Color',['Red','Yellow','Blue','White'],'Kulay ng peaking. Piliin ang kulay na kaiba sa eksena.',{sim:1});
+it('focusMag','Focus Magnifier','action','Pinalalaki ang live view para masiguradong matalas ang focus. Pindutin ulit ang gitnang button para bumalik.',{sim:1});
+it('mfAssist','MF Assist',['On','Off'],'Kusang pinalalaki ang screen kapag pinihit mo ang focus ring sa MF.',{sim:1});
+// PLAYBACK
+it('delAll','Delete All','action','Buburahin ang lahat ng kuha (sa simulator: ang mga kuha mo sa session na ito).',{sim:1});
+it('protect','Protect','info','Pinoprotektahan ang larawan laban sa aksidenteng pagbura. Mabubura pa rin ito kapag nag-format.');
+it('rating','Rating','info','Bigyan ng 1–5 stars ang mga kuha; makikita ito sa Lightroom at ibang app.');
+// NETWORK
+it('smartphone','Smartphone Connect','info','I-connect ang camera sa phone gamit ang Creators\' App para mag-transfer ng larawan o gawing remote ang phone.');
+it('bt','Bluetooth',['On','Off'],'Para sa mabilis na koneksyon sa phone at sa location info (GPS mula sa phone).');
+it('airplane','Airplane Mode',['Off','On'],'Pinapatay ang lahat ng wireless: sa eroplano, o para makatipid sa battery.');
+it('wifiBand','Wi-Fi Frequency Band',['2.4GHz','5GHz'],'5GHz: mas mabilis pero mas maikli ang abot.');
+// SETUP
+it('language','Language','info','Wika ng menu ng camera. Naka-English ang simulator para tugma sa karaniwang setting.');
+it('dateTime','Area/Date/Time Setting','info','Itakda ang tamang oras at time zone (Manila, GMT+8) para tama ang petsa sa metadata ng mga larawan.');
+it('reset','Setting Reset','action','Ibabalik sa default ang lahat ng settings.',{sim:1});
+it('saveLoad','Save/Load Settings','info','I-save ang settings sa SD card at i-load ulit: magandang backup.');
+it('customKey','Custom Key/Dial Set.','info','Pwedeng palitan ang function ng halos lahat ng button at dial. Sa simulator: C1 = White Balance, C2 = Focus Mode, at walang naka-assign sa ibaba ng control wheel.');
+it('fnSet','Fn Menu Settings','info','Piliin kung anong 12 settings ang nasa Fn menu, magkahiwalay para sa litrato at video.');
+it('recShutter','REC w/ Shutter',['Off','On'],'Sa movie mode, ang shutter button na rin ang magsisimula at hihinto ng recording.',{m:'v',sim:1});
+it('dialRev','Av/Tv Rotate',['Normal','Reverse'],'Binabaligtad ang direksyon ng mga dial para sa aperture at shutter.',{sim:1});
+it('touch','Touch Operation',['On','Off'],'Gamitin ang touchscreen.',{sim:1});
+it('touchFunc','Touch Func. in Shooting',['Touch Focus','Touch Tracking','Touch Shutter','Off'],'Ano ang mangyayari kapag tinap ang screen habang nagso-shoot. Touch Focus: doon magfo-focus. Touch Tracking: susundan ang tinap na subject. Touch Shutter: magfo-focus at kukuha agad.',{sim:1});
+it('monBright','Monitor Brightness',['-2','-1','±0','+1','+2','Sunny Weather'],'Liwanag ng LCD. Hindi nito binabago ang larawan, kaya baka akalain mong madilim o maliwanag ang kuha kahit hindi naman. Gamitin ang histogram (DISP).',{sim:1});
+it('finderSel','FINDER/MONITOR',['Auto','Viewfinder (Manual)','Monitor (Manual)'],'Auto: lilipat sa viewfinder kapag inilapit mo ang mata.');
+it('autoPowerOff','Auto Power OFF Temp.',['Standard','High'],'High: hahayaan ng camera na mas uminit bago kusang mamatay, para sa mahabang 4K recording. Mag-ingat dahil iinit ang katawan ng camera.');
+it('powerSave','Power Save Start Time',['30 Min.','5 Min.','2 Min.','1 Min.','10 Sec.'],'Ilang minuto bago mag-sleep ang camera kapag hindi ginagalaw.');
+it('volume','Volume Settings','num','Lakas ng tunog sa playback ng video at sa headphones. (Sa simulator, ito rin ang lakas ng beep.)',{sim:1,min:0,max:15,step:1});
+it('ch4','4ch Audio Monitoring',['CH1/CH2','CH3/CH4','CH1+2/CH3+4','CH1/CH3','CH2/CH4'],'Para lang kapag may 4-channel audio accessory (hal. XLR adapter): kung aling channels ang maririnig mo sa headphones.');
+it('beepShoot','Audio Signal(Shooting)',['On','Off'],'Ang "pi-pi" kapag naka-focus at ang beep ng self-timer. I-Off para tahimik, hal. sa simbahan o kasal.',{sim:1});
+it('beepRec','Audio Signal(Start/End)',['On','Off'],'Beep kapag nagsimula at huminto ang video recording. Maraming nag-o-off nito para hindi marinig ang beep sa simula ng clip.',{sim:1});
+it('usbMode','USB Connection Mode',['Select When Connect','Mass Storage','MTP','PC Remote'],'Kung paano makikita ng computer ang camera kapag naka-USB-C.');
+it('hdmiRes','HDMI Resolution',['Auto','2160p','1080p','1080i'],'Resolution ng HDMI output papunta sa TV, monitor o external recorder.');
+it('hdmiInfo','HDMI Info. Display',['On','Off'],'Kung ipapakita ang shooting info sa HDMI output. I-off kapag nagre-record sa external recorder.');
+it('version','Version','info','Simulator lang ito, hindi totoong firmware. I-update ang camera mo sa pinakabagong firmware mula sa website ng Sony.');
+
+const ICON={
+star:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+home:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>',
+cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+ev:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 21L21 3M6 8h5M8.5 5.5v5M13 16h5"/></svg>',
+af:'<svg viewBox="0 0 24 24" fill="#fff"><text x="1" y="11" font-size="10" font-family="sans-serif" font-weight="700">AF</text><text x="9" y="22" font-size="10" font-family="sans-serif" font-weight="700">MF</text></svg>',
+play:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',
+globe:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+tool:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18M8 12v3M16 12v3"/></svg>'};
+const TABS=[
+ {n:'My Menu',ic:'star',c:'#5d5d5d',g:[{n:'My Menu 1',i:['beepShoot','beepRec','format','grid','fileFormat','zebra']}]},
+ {n:'Main',ic:'home',c:'#6e6e6e',dash:1},
+ {n:'Shooting',ic:'cam',c:'#8c1d2c',g:[
+  {n:'Image Quality',i:['fileFormat','rawType','jpegQuality','jpegSize','aspect','apsc','longNR','isoNR','colorSpace','vFormat','vFps','vRec','sqFps','proxy']},
+  {n:'Media',i:['format','media']},
+  {n:'File',i:['folderName','copyright']},
+  {n:'Drive Mode',i:['drive','bracketOrder','interval']},
+  {n:'Shutter/Silent',i:['silent','shutterType','efc','antiFlicker','relNoCard']},
+  {n:'Image Stabilization',i:['ss','ssMovie']},
+  {n:'Lens Comp.',i:['distComp','shadingComp','breathing']},
+  {n:'Shooting Display',i:['grid','gridType','liveView','autoReview','marker']},
+  {n:'Audio Recording',i:['audioRec','audioLevel','windNR','audioDisp']},
+  {n:'TC/UB',i:['tcDisp']}]},
+ {n:'Exposure/Color',ic:'ev',c:'#86226f',g:[
+  {n:'Shooting Mode',i:['camMem']},
+  {n:'Exposure',i:['iso','isoMin','isoMax','isoMinSS','expComp','expStd']},
+  {n:'Metering',i:['meter','facePri','aelShutter']},
+  {n:'Flash',i:['flash']},
+  {n:'White Balance',i:['wb','wbK','awbPri','awbLock']},
+  {n:'Color/Tone',i:['dro','look','pp','gammaAssist']},
+  {n:'Zebra Display',i:['zebra','zebraLv']}]},
+ {n:'Focus',ic:'af',c:'#5a2e93',g:[
+  {n:'AF/MF',i:['focusMode','afsPri','afcPri','afIllum','afTrans','afShift']},
+  {n:'Focus Area',i:['focusArea','frameColor','circFocus']},
+  {n:'Subject Recognition',i:['subjRecog','recogTarget','eyeSel','recogFrame']},
+  {n:'Peaking Display',i:['peaking','peakLv','peakColor']},
+  {n:'Focus Assist',i:['focusMag','mfAssist']}]},
+ {n:'Playback',ic:'play',c:'#1c5596',g:[{n:'Delete',i:['delAll']},{n:'Protection',i:['protect']},{n:'Rating',i:['rating']}]},
+ {n:'Network',ic:'globe',c:'#27713c',g:[{n:'Smartphone',i:['smartphone']},{n:'Wireless',i:['bt','airplane','wifiBand']}]},
+ {n:'Setup',ic:'tool',c:'#8a7714',g:[
+  {n:'Area/Date',i:['language','dateTime']},
+  {n:'Reset/Save Settings',i:['reset','saveLoad']},
+  {n:'Operation Customize',i:['customKey','fnSet','recShutter','dialRev']},
+  {n:'Touch Operation',i:['touch','touchFunc']},
+  {n:'Finder/Monitor',i:['monBright','finderSel']},
+  {n:'Power Setting Option',i:['autoPowerOff','powerSave']},
+  {n:'Sound Option',i:['volume','ch4','beepShoot','beepRec']},
+  {n:'USB',i:['usbMode']},
+  {n:'External Output',i:['hdmiRes','hdmiInfo']},
+  {n:'Setup Option',i:['version']}]}];
+const FN_P=['drive','focusMode','focusArea','expComp','iso','meter','wb','dro','look','recogTarget','silent','fileFormat'];
+const FN_V=['vFps','focusMode','focusArea','expComp','iso','ssMovie','wb','pp','gammaAssist','vFormat','vRec','audioLevel'];
+const DASH_P=['tv','av','iso','expComp','wb','look','fileFormat','drive','focusMode','focusArea','meter','ss'];
+const DASH_V=['vFps','tv','av','iso','wb','pp','vFormat','vRec','gammaAssist','focusMode','audioLevel','ssMovie'];
+
+const CTRL={
+ modeDial:['Mode dial','Piliin ang shooting mode: AUTO (camera ang bahala sa lahat), P (Program), A (Aperture priority), S (Shutter priority), M (Manual), at MR (Memory recall). I-click ang label sa dial, o i-scroll.'],
+ modeSwitch:['Still / Movie / S&Q switch','Lumipat sa litrato (still), video (movie), o slow & quick motion (S&Q). Magkaiba ang menu items at Fn menu sa bawat isa, at ginagamit pa rin ng video ang P/A/S/M ng mode dial.'],
+ shutter:['Shutter button','Half-press (pindot nang bahagya) para mag-focus; pindot nang buo para kumuha. Sa simulator: pindutin nang matagal = half-press, bitawan = kuha. Keyboard: Space. Ang half-press ay pambalik din agad sa shooting mula sa menu o playback.'],
+ half:['½ press (pang-simulator)','Hawak ang half-press para makita ang focus nang hindi kumukuha. Pindutin ulit para bitawan. Keyboard: H.'],
+ power:['Power switch','ON/OFF ng camera. Nakapalibot ito sa shutter button.'],
+ rec:['REC (movie) button','Simulan at ihinto ang video recording. Ilipat muna ang switch sa Movie o S&Q. Keyboard: R.'],
+ c1:['C1 (Custom 1)','Custom button na pwedeng i-assign sa paboritong setting. Sa simulator: White Balance. Keyboard: 1.'],
+ c2:['C2 / Delete','Sa shooting: custom button (sa simulator: Focus Mode). Sa playback: delete. Sa menu: help ng napiling item. Keyboard: Backspace.'],
+ front:['Front dial','Nasa harap ng grip, pinipihit ng hintuturo. P: program shift · A at M: aperture · S: shutter speed. Sa menu at Fn: palit ng value. I-drag, i-scroll, o i-click ang kaliwa/kanan. Keyboard: Q / E.'],
+ rear:['Rear dial','Nasa itaas sa likod, pinipihit ng hinlalaki. P/A/S: exposure compensation · M: shutter speed. Keyboard: Z / C.'],
+ wheel:['Control wheel','Pihitin (i-drag paikot o i-scroll) para sa ISO habang nagso-shoot, o para mag-scroll sa menu. Pindutin ang taas (DISP), kanan (ISO), kaliwa (Drive mode / self-timer), at gitna (OK). Keyboard: arrow keys, Enter, at , / .'],
+ menu:['MENU button','Buksan o isara ang main menu. Naaalala ng camera kung saan ka huling tumigil. Keyboard: M.'],
+ fn:['Fn (Function) button','Quick menu ng 12 madalas gamiting settings, nakapatong sa live view para kita mo agad ang epekto. Pihitin ang front dial o ang wheel para baguhin ang napili. Keyboard: F.'],
+ afon:['AF-ON','Mag-focus nang hindi pinipindot ang shutter ("back-button focus"). Sa playback: zoom. Keyboard: A.'],
+ play:['Playback button','Tingnan ang mga kuha. Wheel kaliwa/kanan para lumipat, DISP para sa info at histogram, C2 para mag-delete. Keyboard: P.'],
+ lcd:['LCD (touchscreen)','Vari-angle na touchscreen. I-tap ang live view para mag-focus sa puntong iyon, o i-tap ang mga item sa menu.']};
+const MODE_INFO={AUTO:'Intelligent Auto: ang camera ang bahala sa lahat.',P:'Program: camera ang pipili ng aperture at shutter. Pwede mong i-shift gamit ang front dial, at i-adjust ang exposure comp sa rear dial.',A:'Aperture priority: ikaw ang pipili ng aperture (lalim ng focus at bokeh), camera ang pipili ng shutter.',S:'Shutter priority: ikaw ang pipili ng shutter speed (freeze o blur ng galaw), camera ang pipili ng aperture.',M:'Manual: ikaw ang pipili ng aperture, shutter, at ISO. Gamitin ang M.M. meter bilang gabay.'};
+
+/* ---------------- runtime ---------------- */
+const R={screen:'live',m:{tab:2,g:0,i:0,col:2,help:false},fn:0,opt:null,play:0,del:null,half:false,halfLock:false,afShow:0,afTarget:'subj',fd:2000,touch:null,
+ disp:0,mag:false,rec:null,timer:null,burst:null,busy:null,review:null,hl:null,hlT:0,caps:[],batt:100,ang:0,wheelA:0,rearA:0,frontX:0,ex:null,consumed:false,mfT:0};
+const isMovie=()=>S.sw!=='photo';
+const effMode=()=>S.mode==='MR'?((S.mem&&S.mem.mode)||'P'):S.mode;
+const fpsNum=()=>parseInt(S.vFps);
+const is4K=()=>S.vFormat.indexOf('4K')>=0;
+
+function recOpts(){
+ const f=S.vFormat,p=fpsNum();
+ if(f==='XAVC HS 4K')return p>=60?['150M 4:2:2 10bit','75M 4:2:0 10bit']:['100M 4:2:2 10bit','50M 4:2:0 10bit'];
+ if(f==='XAVC S 4K')return p>=60?['200M 4:2:2 10bit','150M 4:2:0 8bit']:['100M 4:2:2 10bit','100M 4:2:0 8bit','60M 4:2:0 8bit'];
+ if(f==='XAVC S HD')return p>=120?['100M 4:2:2 10bit','60M 4:2:0 8bit']:['50M 4:2:2 10bit','50M 4:2:0 8bit'];
+ if(f==='XAVC S-I 4K')return [({24:'240M',30:'300M',60:'600M'}[p]||'300M')+' 4:2:2 10bit'];
+ return [({24:'89M',30:'111M',60:'222M',120:'222M'}[p]||'111M')+' 4:2:2 10bit'];
+}
+function optList(k){
+ const item=IT[k];
+ if(k==='tv'){const l=isMovie()?TV.filter(t=>t<=0.2501):TV;return l.map(v=>({v,l:fmtTv(v)}))}
+ if(k==='av'){const o=optics(),L=LENSES[S.lens],mx=L.maxAp(o.f);return AV.filter(a=>a>=mx-0.01&&a<=L.mn+0.01).map(v=>({v,l:fmtAv(v)}))}
+ if(k==='iso'){const base=isMovie()?ISO_B:ISO_P;return [{v:'AUTO',l:'ISO AUTO'}].concat(base.map(v=>({v,l:'ISO '+v+((v<100||v>51200)?' (ext)':'')})))}
+ if(k==='isoMin'||k==='isoMax')return ISO_B.map(v=>({v,l:String(v)}));
+ if(k==='expComp'){const n=isMovie()?6:15,a=[];for(let i=-n;i<=n;i++)a.push({v:Math.round(i/3*1000)/1000,l:fmtEv(i/3)});return a}
+ if(k==='vRec')return recOpts().map(v=>({v,l:v}));
+ if(Array.isArray(item.o))return item.o.map(v=>({v,l:item.lab?item.lab(v):v}));
+ return null;
+}
+function valLabel(k){
+ const ex=R.ex;
+ if(k==='tv')return fmtTv(ex.t);
+ if(k==='av')return fmtAv(ex.N);
+ if(k==='iso')return ex.autoIso?'AUTO '+ex.iso:String(ex.iso);
+ if(k==='expComp')return fmtEv(S.expComp);
+ const item=IT[k];
+ if(item.o==='action')return '';
+ if(item.o==='info')return '';
+ if(item.o==='num')return S[k]+(item.u||'');
+ const v=S[k];return item.lab?item.lab(v):String(v);
+}
+function shortVal(k){
+ const v=valLabel(k);
+ const map={'Single Shooting':'Single','Cont. Shooting: Hi+':'Cont Hi+','Cont. Shooting: Hi':'Cont Hi','Cont. Shooting: Mid':'Cont Mid','Cont. Shooting: Lo':'Cont Lo','Self-timer: 10s':'Timer 10s','Self-timer: 5s':'Timer 5s','Self-timer: 2s':'Timer 2s','Cont. Bracket':'Bracket','Entire Screen Avg.':'Avg','Spot: Standard':'Spot','Spot: Large':'Spot L','Fluor.: Cool White':'Fluor','Underwater Auto':'UW Auto','C.Temp./Filter':S.wbK+'K','Tracking: Wide':'Trk Wide','Tracking: Spot M':'Trk Spot','Expand Spot':'Exp Spot','Center Fix':'Center','Animal/Bird':'Ani/Bird','Car/Train':'Car/Train'};
+ if(k==='focusMode')return S.focusMode;
+ return map[v]||v;
+}
+function itemVisible(k){const m=IT[k].m;if(!m)return true;return m==='v'?isMovie():!isMovie()}
+function adjustable(k){
+ const em=effMode();
+ if(k==='tv')return em==='S'||em==='M';
+ if(k==='av')return em==='A'||em==='M';
+ if((k==='iso'||k==='expComp')&&em==='AUTO')return false;
+ return true;
+}
+
+/* ---------------- optics & exposure ---------------- */
+function optics(){
+ const f=lensF();
+ let crop=1;if(S.apsc==='On'||(S.apsc==='Auto'&&LENSES[S.lens].apsc))crop=1.5;
+ if(isMovie()&&is4K()&&fpsNum()>=60)crop=1.5;
+ let x=1;if(isMovie()&&S.ssMovie==='Active')x=1.1;
+ const vig=LENSES[S.lens].apsc&&crop===1;
+ if(isPhoto()){const sc=SCENES[S.scene],zr=f*crop/sc.f0;return {f,crop,z:clamp(zr,1,2.5)*x,feq:f*crop,sd:sc.sd,vig,zlow:zr<0.98,zcap:zr>2.5}}
+ return {f,crop,z:Math.sqrt(f*crop/28)*x,feq:f*crop,sd:subjDist(f*crop),vig};
+}
+function faceOn(){return S.subjRecog==='On'&&S.recogTarget==='Human'&&S.focusMode!=='MF'}
+function meterEV(sc,em){
+ const face=S.subjRecog==='On'&&S.recogTarget==='Human';
+ const m=em==='AUTO'?'Multi':S.meter;
+ if(m==='Multi')return (S.facePri==='On'&&face)?sc.avg*0.55+sc.subj*0.45:sc.avg;
+ if(m==='Center')return (sc.avg+sc.subj)/2;
+ if(m==='Spot: Standard')return sc.subj;
+ if(m==='Spot: Large')return sc.subj*0.8+sc.avg*0.2;
+ if(m==='Entire Screen Avg.')return sc.avg+(sc.high-sc.avg)*0.1;
+ return sc.high-2.2;
+}
+function minSS(feq){
+ if(isMovie())return 1/(2*fpsNum());
+ const m={Slower:4,Slow:2,Standard:1,Fast:0.5,Faster:0.25}[S.isoMinSS];
+ if(m)return m/feq;
+ return 1/parseInt(S.isoMinSS.split('/')[1]);
+}
+const snapAv=(N,mx)=>{const mn=LENSES[S.lens].mn,l=AV.filter(a=>a>=mx-0.01&&a<=mn+0.01);return l[nearest(l,clamp(N,mx,mn))]};
+function snapIso(v,list){return list[nearest(list,v)]}
+function computeExposure(){
+ const sc=SCENES[S.scene],o=optics(),mx=LENSES[S.lens].maxAp(o.f),mn=LENSES[S.lens].mn,movie=isMovie(),em=effMode();
+ const tl=movie?TV.filter(t=>t<=0.2501):TV,tMax=tl[0],tMin=tl[tl.length-1];
+ const slog=S.pp==='PP8'||S.pp==='PP9',floor=slog?800:(movie?100:50);
+ const autoIso=em==='AUTO'||S.iso==='AUTO';
+ const comp=em==='AUTO'?0:S.expComp;
+ const mEV=meterEV(sc,em),T=mEV-comp;
+ const mss=minSS(o.feq);
+ const lo=Math.max(S.isoMin,floor),hi=Math.max(S.isoMax,lo);
+ const isoL=movie?ISO_B:ISO_P;
+ let iso=autoIso?lo:Math.max(S.iso,floor);
+ const ev=i=>T+log2(i/100);
+ let N,t,tt,NN,blinkT=false,blinkN=false;
+ if(em==='AUTO'||em==='P'){
+  N=mx;tt=N*N/2**ev(iso);
+  if(autoIso&&tt>mss){iso=clamp(iso*tt/mss,lo,hi);tt=N*N/2**ev(iso)}
+  if(tt<mss){const ex=log2(mss/tt),cap=Math.max(0,2*log2(11/N));N=N*2**(Math.min(ex*0.5,cap)/2)}
+  if(em==='P'&&S.ps)N=clamp(N*2**(S.ps/2),mx,mn);
+  N=snapAv(N,mx);tt=N*N/2**ev(iso);
+  if(tt<tMin){N=snapAv(Math.sqrt(tMin*2**ev(iso)),mx);tt=N*N/2**ev(iso)}
+  blinkT=tt>tMax*1.06||tt<tMin/1.06;
+  t=tl[nearest(tl,clamp(tt,tMin,tMax))];
+ }else if(em==='A'){
+  N=snapAv(S.av,mx);tt=N*N/2**ev(iso);
+  if(autoIso&&tt>mss){iso=clamp(iso*tt/mss,lo,hi);tt=N*N/2**ev(iso)}
+  blinkT=tt>tMax*1.06||tt<tMin/1.06;
+  t=tl[nearest(tl,clamp(tt,tMin,tMax))];
+ }else if(em==='S'){
+  t=tl[nearest(tl,clamp(S.tv,tMin,tMax))];NN=Math.sqrt(t*2**ev(iso));
+  if(autoIso&&NN<mx){iso=clamp(iso*(mx/NN)**2,lo,hi);NN=Math.sqrt(t*2**ev(iso))}
+  blinkN=NN<mx*0.95||NN>mn*1.05;N=snapAv(NN,mx);
+ }else{
+  N=snapAv(S.av,mx);t=tl[nearest(tl,clamp(S.tv,tMin,tMax))];
+  if(autoIso)iso=clamp(100*2**(log2(N*N/t)-T),lo,hi);
+ }
+ if(autoIso)iso=snapIso(iso,ISO_B.filter(v=>v>=lo&&v<=hi));
+ const evSet=log2(N*N/t)-log2(iso/100);
+ return {N,t,iso,autoIso,em,comp,mEV,dMeter:mEV-evSet,dRender:sc.avg-evSet,blinkT,blinkN,mx,o,mss,slog};
+}
+function cocPx(f,N,fd,s,crop){if(fd<=f+1)fd=f+1;const c=(f*f)/(N*(fd-f))*Math.abs(s-fd)/s;return c*crop/(isPhoto()?24:36)*600}
+function dofRange(f,N,fd){const c=0.03,H=f*f/(N*c)+f;const near=fd*(H-f)/(H+fd-2*f);const far=fd<H?fd*(H-f)/(H-fd):Infinity;return [near,far]}
+function shakeOf(ex){
+ if(S.tripod)return 0;
+ const on=isMovie()?S.ssMovie!=='Off':S.ss==='On';
+ const st=log2(ex.t*ex.o.feq)-(on?(LENSES[S.lens].oss?6:5):0);
+ return st>0?Math.min(50,1.4*2**st):0;
+}
+function wbCast(){
+ const Ts=SCENES[S.scene].K;let Tc=Ts,res=0;
+ switch(S.wb){
+  case 'Auto':if(Ts<4200)res={Standard:0.1,Ambience:0.22,White:0.02}[S.awbPri];else if(Ts>6500)res=-0.03;break;
+  case 'Daylight':Tc=5500;break;case 'Shade':Tc=7000;break;case 'Cloudy':Tc=6000;break;case 'Incandescent':Tc=3200;break;
+  case 'Fluor.: Cool White':Tc=4100;break;case 'Flash':Tc=5500;break;case 'Underwater Auto':res=0.38;break;
+  case 'C.Temp./Filter':Tc=S.wbK;break;default:break;
+ }
+ return Math.log(Tc/Ts)+res;
+}
+
+/* ---------------- canvases & scene drawing ---------------- */
+const W=600,H=400;
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const rawC=mk(W,H),rawX=rawC.getContext('2d',{willReadFrequently:true});
+const capC=mk(W,H),capX=capC.getContext('2d',{willReadFrequently:true});
+const outC=mk(W,H),outX=outC.getContext('2d');
+const bgC=mk(W,H),bgX=bgC.getContext('2d',{willReadFrequently:true});
+const sbC=mk(W,H),sbX=sbC.getContext('2d',{willReadFrequently:true});
+const pinC=mk(200,200),pinX=pinC.getContext('2d');
+const pinS=mk(64,64),pinSX=pinS.getContext('2d');
+function rnd(seed){let s=seed;return ()=>(s=s*16807%2147483647)/2147483647}
+const PAL={
+ sun:{sky:['#3a8fdc','#c4e3f7'],hill:'#93b9c9',tree:['#3d7a37','#4b8a43','#2f6630','#5a9a48'],g:['#86b95c','#5f9142'],path:'#d8c48f',bk:['#fffbe2','#fff1bf'],ba:.55,bn:22},
+ shade:{sky:['#a8b7c3','#e3e9ee'],hill:'#a3b0ad',tree:['#2f5a36','#3a6a40','#284d2e','#46774a'],g:['#5f8250','#4a6b3e'],path:'#b9ae92',bk:['#f3f6ff'],ba:.3,bn:10}};
+const SCN={};
+function sceneData(id){
+ if(SCN[id])return SCN[id];
+ const r=rnd({sun:7,shade:7,indoor:11,night:23}[id]),d={trees:[],bokeh:[],bld:[],win:[]};
+ if(id==='sun'||id==='shade'){
+  for(let i=0;i<62;i++)d.trees.push({x:-340+r()*1280,y:170+r()*70,r:26+r()*34,c:(r()*4)|0});
+  const P=PAL[id];for(let i=0;i<P.bn*1.8;i++)d.bokeh.push({x:-250+r()*1100,y:120+r()*120,c:P.bk[(r()*P.bk.length)|0],a:P.ba*(.5+r()*.6),s:.7+r()*.6});
+ }else if(id==='indoor'){
+  for(let i=0;i<34;i++){const t=i/33;d.bokeh.push({x:-300+t*1200,y:22+Math.sin(t*Math.PI)*70+r()*8,c:['#ffd27a','#ffe3a6','#ffc560'][(r()*3)|0],a:.85,s:.8+r()*.4})}
+  for(let i=0;i<7;i++)d.bokeh.push({x:470+r()*120,y:150+r()*80,c:'#ffd99a',a:.35,s:.6+r()*.5});
+ }else{
+  let x=-360;while(x<980){const w=50+r()*80,h=120+r()*170;d.bld.push({x,w,h});for(let wy=400-h-150+14;wy<250;wy+=18)for(let wx=x+8;wx<x+w-10;wx+=14)if(r()<.45)d.win.push({x:wx,y:wy,a:.5+r()*.5});x+=w+4}
+  const cols=['#ffcc66','#ff8a5c','#fff1c9','#7fd6ff','#ff5d73','#ffd98a'];
+  for(let i=0;i<64;i++)d.bokeh.push({x:-260+r()*1120,y:90+r()*190,c:cols[(r()*cols.length)|0],a:.7,s:.6+r()*.8});
+ }
+ return SCN[id]=d;
+}
+function lg(ctx,y0,y1,a,b){const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function drawBG(ctx,id,peak){
+ const d=sceneData(id);
+ const fill=(path,st)=>{if(peak)ctx.stroke(path);else{ctx.fillStyle=st;ctx.fill(path)}};
+ if(id==='sun'||id==='shade'){
+  const P=PAL[id];
+  if(!peak){ctx.fillStyle=lg(ctx,0,250,P.sky[0],P.sky[1]);ctx.fillRect(-400,-300,1400,580);
+   if(id==='sun'){const g=ctx.createRadialGradient(520,20,10,520,20,260);g.addColorStop(0,'rgba(255,252,236,.95)');g.addColorStop(1,'rgba(255,252,236,0)');ctx.fillStyle=g;ctx.fillRect(-400,-300,1400,600)}}
+  const hill=new Path2D('M-420 236 C-300 214 -160 226 -50 240 C60 205 140 215 230 225 C330 236 420 200 520 210 C580 216 620 226 660 232 C780 246 900 214 1020 228 L1020 300 L-420 300 Z');fill(hill,P.hill);
+  for(const t of d.trees){const p=new Path2D();p.arc(t.x,t.y,t.r,0,Math.PI*2);fill(p,P.tree[t.c])}
+  if(!peak){ctx.fillStyle=lg(ctx,250,400,P.g[0],P.g[1]);ctx.fillRect(-420,250,1440,600)}
+  const path=new Path2D('M250 252 L350 252 L800 720 L-200 720 Z');fill(path,P.path);
+  const fence=new Path2D();for(let x=-414;x<1020;x+=34)fence.rect(x,232,6,24);fence.rect(-420,238,1440,4);fill(fence,id==='sun'?'#f2efe6':'#cfcbc2');
+ }else if(id==='indoor'){
+  if(!peak){ctx.fillStyle=lg(ctx,0,400,'#efe1c8','#d3bd98');ctx.fillRect(-420,-300,1440,1100)}
+  fill(new Path2D('M18 70 h160 v190 h-160 Z'),'#7d5d3f');
+  if(!peak){const g=ctx.createLinearGradient(30,80,170,250);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e8f2fb');ctx.fillStyle=g;ctx.fillRect(28,80,140,170)}
+  fill(new Path2D('M95 80 h6 v170 h-6 Z M28 162 h140 v6 h-140 Z'),'#7d5d3f');
+  fill(new Path2D('M0 60 C30 140 10 220 24 300 L0 300 Z M192 60 C170 140 196 220 180 300 L204 300 L204 60 Z'),'#b4533e');
+  fill(new Path2D('M440 60 h170 v260 h-170 Z'),'#6b4a32');
+  const cols=['#2f5f8a','#c0392b','#e0b13a','#3d7a4a','#ede6d6','#8e44ad','#d35400'];
+  for(let s=0;s<3;s++)for(let b=0;b<9;b++){const h=50+((b*37+s*13)%22);fill(new Path2D(`M${450+b*17} ${60+s*86+82-h} h14 v${h} h-14 Z`),cols[(b+s*3)%7])}
+  fill(new Path2D('M440 142 h170 v6 h-170 Z M440 228 h170 v6 h-170 Z'),'#4e3524');
+  fill(new Path2D('M-420 306 C-200 290 100 285 300 285 C500 285 800 290 1020 306 L1020 800 L-420 800 Z'),'#8a4f3c');
+  if(!peak){ctx.strokeStyle='rgba(60,40,20,.5)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-310,24);for(let x=-310;x<=910;x+=10)ctx.lineTo(x,26+Math.sin((x+300)/1200*Math.PI)*70);ctx.stroke()}
+ }else{
+  if(!peak){ctx.fillStyle=lg(ctx,0,280,'#070d24','#283358');ctx.fillRect(-420,-300,1440,620)}
+  for(const b of d.bld)fill(new Path2D(`M${b.x} ${250-b.h+150} h${b.w} v${b.h+60} h${-b.w} Z`),'#11162a');
+  if(!peak){for(const w of d.win){ctx.fillStyle=`rgba(245,197,107,${w.a})`;ctx.fillRect(w.x,w.y,7,9)}}
+  if(!peak){ctx.fillStyle=lg(ctx,270,400,'#1f2230','#0d0f16');ctx.fillRect(-420,268,1440,600);
+   ctx.fillStyle='rgba(255,190,110,.18)';for(let i=-3;i<10;i++)ctx.fillRect(40+i*100,280,16,220)}
+  fill(new Path2D('M88 120 h5 v160 h-5 Z M500 110 h5 v170 h-5 Z'),'#2a2e3d');
+ }
+}
+function drawBokeh(ctx,id,dpx,k){
+ const d=sceneData(id);if(!d.bokeh.length)return;
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(const b of d.bokeh){
+  const ro=Math.min(70,Math.max(1.3,dpx/2*b.s)),rb=ro/k,a=b.a*clamp(2.6/ro,0.16,1);
+  const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,rb);
+  g.addColorStop(0,hexA(b.c,a*.85));g.addColorStop(.82,hexA(b.c,a));g.addColorStop(1,hexA(b.c,0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,rb,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a.toFixed(3)})`}
+const SP={
+ torso:new Path2D('M146 760 C160 330 200 276 258 262 L342 262 C400 276 440 330 454 760 Z'),
+ shade:new Path2D('M300 262 L342 262 C400 276 440 330 454 760 L300 760 Z'),
+ neck:new Path2D('M282 200 L318 200 L322 266 L300 298 L278 266 Z'),
+ hair:new Path2D('M261 182 C246 118 280 108 300 108 C326 108 356 120 340 182 C338 160 334 146 322 140 C306 151 283 149 270 140 C265 152 262 166 261 182 Z'),
+ brows:new Path2D('M278 157 Q286 152 294 156 M306 156 Q314 152 322 157'),
+ nose:new Path2D('M301 171 Q305 183 298 186'),
+ mouth:new Path2D('M289 195 Q300 204 311 195'),
+ stick:new Path2D('M403 252 L409 128')};
+SP.head=new Path2D();SP.head.ellipse(300,165,36,44,0,0,Math.PI*2);
+SP.ears=new Path2D();SP.ears.ellipse(264,172,7,11,0,0,Math.PI*2);SP.ears.ellipse(336,172,7,11,0,0,Math.PI*2);
+SP.eyes=new Path2D();SP.eyes.ellipse(286,170,3.8,4.6,0,0,Math.PI*2);SP.eyes.ellipse(314,170,3.8,4.6,0,0,Math.PI*2);
+SP.hand=new Path2D();SP.hand.arc(404,242,13,0,Math.PI*2);
+function drawSubject(ctx,peak){
+ if(peak){
+  for(const p of [SP.torso,SP.head,SP.hair,SP.eyes,SP.hand,SP.ears])ctx.stroke(p);
+  ctx.stroke(SP.mouth);ctx.stroke(SP.brows);
+  ctx.beginPath();ctx.moveTo(392,282);ctx.lineTo(440,336);ctx.lineTo(406,248);ctx.stroke();return;
+ }
+ let g=ctx.createLinearGradient(170,0,430,0);g.addColorStop(0,'#e6b03a');g.addColorStop(1,'#bf8a1c');
+ ctx.fillStyle=g;ctx.fill(SP.torso);ctx.fillStyle='rgba(90,50,0,.16)';ctx.fill(SP.shade);
+ ctx.fillStyle='#b67852';ctx.fill(SP.neck);
+ ctx.fillStyle='#bd7f56';ctx.fill(SP.ears);
+ g=ctx.createRadialGradient(288,148,8,300,168,52);g.addColorStop(0,'#dca174');g.addColorStop(1,'#b8774f');
+ ctx.fillStyle=g;ctx.fill(SP.head);
+ ctx.fillStyle='#1d1512';ctx.fill(SP.hair);
+ ctx.fillStyle='rgba(220,90,80,.18)';ctx.beginPath();ctx.arc(281,184,7,0,7);ctx.arc(319,184,7,0,7);ctx.fill();
+ ctx.fillStyle='#24170f';ctx.fill(SP.eyes);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(287.3,168.3,1.3,0,7);ctx.arc(315.3,168.3,1.3,0,7);ctx.fill();
+ ctx.lineCap='round';ctx.strokeStyle='#2a1a12';ctx.lineWidth=2.4;ctx.stroke(SP.brows);
+ ctx.strokeStyle='#9a6040';ctx.lineWidth=1.8;ctx.stroke(SP.nose);
+ ctx.strokeStyle='#7a3b2e';ctx.lineWidth=2.4;ctx.stroke(SP.mouth);
+ ctx.strokeStyle='#d6b27a';ctx.lineWidth=4;ctx.stroke(SP.stick);
+ ctx.strokeStyle='#c9921f';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(392,282);ctx.lineTo(440,336);ctx.stroke();
+ ctx.strokeStyle='#c4865c';ctx.lineWidth=19;ctx.beginPath();ctx.moveTo(440,336);ctx.lineTo(406,250);ctx.stroke();
+ ctx.fillStyle='#c98a5f';ctx.fill(SP.hand);
+}
+function drawPinHead(ctx,R0){
+ const cols=['#e63b2e','#f2c230','#2f7fd6','#33a852'];
+ for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);
+  ctx.fillStyle=cols[i];ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R0*.12,-R0);ctx.quadraticCurveTo(R0*.75,-R0*.72,R0*.7,-R0*.12);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R0*.7,-R0*.12);ctx.lineTo(R0*.42,-R0*.42);ctx.closePath();ctx.fill();ctx.restore()}
+ ctx.fillStyle='#f4f4f4';ctx.beginPath();ctx.arc(0,0,R0*.13,0,7);ctx.fill();
+}
+
+/* ---------------- blur ---------------- */
+const tmpF=new Float32Array(W*H*4),accF=new Float32Array(W*H*4);
+function blurPass(s,d,len,count,stride,step,r){
+ const ia=1/(2*r+1);
+ for(let l=0;l<count;l++){const base=l*stride;
+  for(let c=0;c<4;c++){let sum=0;
+   for(let k=-r;k<=r;k++)sum+=s[base+clamp(k,0,len-1)*step+c];
+   for(let x=0;x<len;x++){d[base+x*step+c]=sum*ia;sum+=s[base+Math.min(x+r+1,len-1)*step+c]-s[base+Math.max(x-r,0)*step+c]}}}
+}
+function boxBlur(ctx,r,premul){
+ if(r<1)return;r=Math.min(r,60);
+ const img=ctx.getImageData(0,0,W,H),p=img.data,n=p.length;
+ for(let i=0;i<n;i+=4){const a=premul?p[i+3]/255:1;accF[i]=p[i]*a;accF[i+1]=p[i+1]*a;accF[i+2]=p[i+2]*a;accF[i+3]=p[i+3]}
+ for(let it=0;it<3;it++){blurPass(accF,tmpF,W,H,W*4,4,r);blurPass(tmpF,accF,H,W,4,W*4,r)}
+ for(let i=0;i<n;i+=4){const a=accF[i+3];if(premul){const m=a>0.5?255/a:0;p[i]=accF[i]*m;p[i+1]=accF[i+1]*m;p[i+2]=accF[i+2]*m}else{p[i]=accF[i];p[i+1]=accF[i+1];p[i+2]=accF[i+2]}p[i+3]=a}
+ ctx.putImageData(img,0,0);
+}
+
+/* ---------------- layers ---------------- */
+const LC={bg:'',sb:''};
+function geom(){
+ const o=optics(),k=o.z,fc=faceOf(),cx=k<=1?300:clamp(300+(fc.x-300)*(1-1/k),300/k,600-300/k),cy=k<=1?200:clamp(200+(fc.y-200)*(1-1/k),200/k,400-200/k);
+ return {o,k,cx,cy,ox:300-k*cx,oy:200-k*cy};
+}
+function layers(){
+ const G=geom(),sc=SCENES[S.scene],ex=R.ex;
+ const dB=cocPx(G.o.f,ex.N,R.fd,sc.bg,G.o.crop),dS=cocPx(G.o.f,ex.N,R.fd,G.o.sd,G.o.crop);
+ if(sc.photo)return photoLayers(G,sc,dB,dS);
+ const kb=S.scene+'|'+G.k.toFixed(3)+'|'+Math.round(dB*2);
+ if(kb!==LC.bg){LC.bg=kb;
+  bgX.setTransform(1,0,0,1,0,0);bgX.clearRect(0,0,W,H);bgX.setTransform(G.k,0,0,G.k,G.ox,G.oy);drawBG(bgX,S.scene,false);
+  bgX.setTransform(1,0,0,1,0,0);boxBlur(bgX,Math.round(dB*0.33),false);
+  bgX.setTransform(G.k,0,0,G.k,G.ox,G.oy);drawBokeh(bgX,S.scene,dB,G.k);bgX.setTransform(1,0,0,1,0,0)}
+ const ks=S.scene+'|'+G.k.toFixed(3)+'|'+Math.round(dS*2);
+ if(ks!==LC.sb){LC.sb=ks;
+  sbX.setTransform(1,0,0,1,0,0);sbX.clearRect(0,0,W,H);sbX.setTransform(G.k,0,0,G.k,G.ox,G.oy);drawSubject(sbX,false);
+  sbX.setTransform(1,0,0,1,0,0);tintSubject(sbX);boxBlur(sbX,Math.round(dS*0.33),true)}
+ return Object.assign(G,{dB,dS});
+}
+const PH={ready:false,loading:false,cv:null,mcv:null,aS:null,aB:null,md:null};
+const phT=mk(W,H),phTX=phT.getContext('2d',{willReadFrequently:true});
+function loadPhoto(){
+ if(PH.loading||PH.ready)return;PH.loading=true;
+ const a=new Image(),b=new Image();let n=0;
+ const done=()=>{if(++n<2)return;PH.ready=true;LC.bg=LC.sb='';dirty();renderInfo()};
+ a.onload=()=>{PH.cv=mk(a.naturalWidth,a.naturalHeight);PH.cv.getContext('2d').drawImage(a,0,0);done()};
+ b.onload=()=>{const w=b.naturalWidth,h=b.naturalHeight;PH.mcv=mk(w,h);const x=PH.mcv.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);const d=x.getImageData(0,0,w,h);PH.md=d.data;PH.mw=w;PH.mh=h;
+  const s1=x.createImageData(w,h),s2=x.createImageData(w,h);for(let i=0;i<d.data.length;i+=4){s1.data[i+3]=d.data[i];s2.data[i+3]=255-d.data[i]}
+  PH.aS=mk(w,h);PH.aS.getContext('2d').putImageData(s1,0,0);PH.aB=mk(w,h);PH.aB.getContext('2d').putImageData(s2,0,0);done()};
+ a.onerror=b.onerror=()=>{PH.loading=false;toast('Hindi ma-load ang litrato',2600)};
+ a.src='scene-photo.webp';b.src='scene-mask.png';
+}
+function photoSrc(G,cv){const s=cv.width/600,w=600/G.k,h=400/G.k;return [(G.cx-w/2)*s,(G.cy-h/2)*s,w*s,h*s]}
+function photoLayers(G,sc,dB,dS){
+ const d0=cocPx(sc.f0,sc.N0,sc.sd,sc.bg,1),addB=Math.sqrt(Math.max(0,dB*dB-d0*d0)),addS=dS;
+ Object.assign(G,{dB,dS,d0,addB});
+ if(!PH.ready){loadPhoto();bgX.setTransform(1,0,0,1,0,0);bgX.fillStyle='#202428';bgX.fillRect(0,0,W,H);sbX.clearRect(0,0,W,H);LC.bg=LC.sb='';return G}
+ const kk=G.k.toFixed(3)+'|'+G.cx.toFixed(1)+'|'+G.cy.toFixed(1);
+ const kb='photo|'+kk+'|'+Math.round(addB*2);
+ if(kb!==LC.bg){LC.bg=kb;const ps=photoSrc(G,PH.cv),ms=photoSrc(G,PH.mcv);
+  bgX.setTransform(1,0,0,1,0,0);bgX.globalCompositeOperation='source-over';bgX.imageSmoothingQuality='high';bgX.drawImage(PH.cv,...ps,0,0,W,H);
+  const r=Math.round(addB*0.33);
+  if(r>=1){phTX.globalCompositeOperation='source-over';phTX.clearRect(0,0,W,H);phTX.drawImage(PH.cv,...ps,0,0,W,H);phTX.globalCompositeOperation='destination-in';phTX.drawImage(PH.aB,...ms,0,0,W,H);phTX.globalCompositeOperation='source-over';
+   boxBlur(phTX,r,true);bgX.drawImage(phT,0,0)}}
+ const ksb='photo|'+kk+'|'+Math.round(addS*2);
+ if(ksb!==LC.sb){LC.sb=ksb;const ps=photoSrc(G,PH.cv),ms=photoSrc(G,PH.mcv);
+  sbX.setTransform(1,0,0,1,0,0);sbX.globalCompositeOperation='source-over';sbX.clearRect(0,0,W,H);sbX.imageSmoothingQuality='high';sbX.drawImage(PH.cv,...ps,0,0,W,H);
+  sbX.globalCompositeOperation='destination-in';sbX.drawImage(PH.aS,...ms,0,0,W,H);sbX.globalCompositeOperation='source-over';
+  boxBlur(sbX,Math.round(addS*0.33),true)}
+ return G;
+}
+function maskAt(bx,by){if(!PH.md)return 255;const x=clamp(Math.round(bx/600*PH.mw),0,PH.mw-1),y=clamp(Math.round(by/400*PH.mh),0,PH.mh-1);return PH.md[(y*PH.mw+x)*4]}
+function subjGain(){const sc=SCENES[S.scene];return 2**((sc.subj-sc.avg)/2.2)}
+function tintSubject(ctx){const f=subjGain();ctx.save();ctx.globalCompositeOperation='source-atop';
+ if(f<1){ctx.fillStyle=`rgba(0,0,0,${(1-f).toFixed(3)})`}else{ctx.fillStyle=`rgba(255,236,210,${((f-1)*0.6).toFixed(3)})`}ctx.fillRect(0,0,W,H);ctx.restore()}
+function pinPos(G){return [G.ox+G.k*409,G.oy+G.k*128]}
+function drawPin(ctx,G,ang,span){
+ const [px,py]=pinPos(G),Ro=30*G.k,sz=Math.ceil(Ro*2+8);
+ if(px<-Ro||px>W+Ro||py<-Ro||py>H+Ro)return;
+ if(pinC.width<sz){pinC.width=pinC.height=sz}
+ pinX.setTransform(1,0,0,1,0,0);pinX.clearRect(0,0,pinC.width,pinC.height);
+ const n=span>0.04?clamp(Math.ceil(span/0.05),2,60):1;
+ for(let j=0;j<n;j++){pinX.globalAlpha=1/(j+1);pinX.setTransform(1,0,0,1,sz/2,sz/2);pinX.rotate(ang+(n>1?span*j/(n-1):0));drawPinHead(pinX,Ro)}
+ pinX.globalAlpha=1;pinX.setTransform(1,0,0,1,0,0);
+ const f=subjGain();pinX.globalCompositeOperation='source-atop';pinX.fillStyle=f<1?`rgba(0,0,0,${(1-f).toFixed(3)})`:'rgba(0,0,0,0)';pinX.fillRect(0,0,sz,sz);pinX.globalCompositeOperation='source-over';
+ if(G.dS>2){const sf=clamp(1/(G.dS*0.45),0.06,1),ss=Math.max(4,Math.round(sz*sf));pinS.width=pinS.height=ss;pinSX.drawImage(pinC,0,0,sz,sz,0,0,ss,ss);ctx.imageSmoothingQuality='high';ctx.drawImage(pinS,0,0,ss,ss,px-sz/2,py-sz/2,sz,sz)}
+ else ctx.drawImage(pinC,0,0,sz,sz,px-sz/2,py-sz/2,sz,sz);
+}
+function compose(ctx,ang,span){
+ const G=layers();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+ ctx.drawImage(bgC,0,0);ctx.drawImage(sbC,0,0);if(!isPhoto())drawPin(ctx,G,ang,span);
+ if(G.o.vig){const g=ctx.createRadialGradient(300,200,215,300,200,300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,1)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ return G;
+}
+
+/* ---------------- tone processing ---------------- */
+const DEC=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;DEC[i]=c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4}
+const LOGDEC=new Float32Array(256);{const p=SCENES.photo;for(let i=0;i<256;i++)LOGDEC[i]=i===0?0:2**(p.lmin+i/255*(p.lmax-p.lmin))}
+const enc=x=>x<=0.0031308?12.92*x:1.055*x**(1/2.4)-0.055;
+const LOOKS={ST:{cv:'std',c:1,sat:1},PT:{cv:'soft',c:.94,sat:.88,warm:.025},NT:{cv:'soft',c:.86,sat:.72},VV:{cv:'std',c:1.14,sat:1.38},VV2:{cv:'std',c:1.06,sat:1.3,gain:1.08},
+ FL:{cv:'soft',c:1.1,sat:.72,lift:.03,warm:-.02},IN:{cv:'soft',c:.84,sat:.7,lift:.07,warm:.02},SH:{cv:'soft',c:.86,sat:.88,gain:1.18,lift:.03},BW:{cv:'std',c:1.06,sat:0,mono:[1,1,1]},SE:{cv:'std',c:1,sat:0,mono:[1.1,.97,.78]}};
+const PPP={PP1:{cv:'soft',c:.96,sat:.95},PP2:{cv:'std',c:1,sat:1},PP3:{cv:'soft',c:.97,sat:.95},PP4:{cv:'soft',c:.95,sat:.9},PP5:{cv:'soft',c:.9,sat:.9},PP6:{cv:'soft',c:.88,sat:.88},PP7:{cv:'soft',c:.85,sat:.85,lift:.03},
+ PP8:{cv:'slog',c:1,sat:.68},PP9:{cv:'slog',c:1,sat:.62},PP10:{cv:'hlg',c:1,sat:.92},PP11:{cv:'soft',c:.95,sat:.9,warm:.02}};
+const DROA={'Off':0,'DRO: Auto':.16,'DRO: Lv1':.07,'DRO: Lv3':.18,'DRO: Lv5':.32,'Auto HDR':.26};
+function toneY(x,cv){
+ if(x<0)x=0;
+ if(cv==='std')return enc(Math.min(x,1));
+ if(cv==='soft'){const kn=.72;const y=x<kn?x:kn+(1-kn)*(1-Math.exp(-(x-kn)/(1-kn)));return enc(y)}
+ if(cv==='slog')return x>=0.01125?(420+Math.log10((x+0.01)/0.19)*261.5)/1023:(x*(171.2102946929-95)/0.01125+95)/1023;
+ const e=Math.min(x*0.265,1);return e<=1/12?Math.sqrt(3*e):0.17883277*Math.log(12*e-0.28466892)+0.55991073;
+}
+function noiseAmp(iso){return 1+16*(clamp(log2(iso/100),0,12)/9)**1.7}
+const LUT=[new Float32Array(256),new Float32Array(256),new Float32Array(256)];
+function buildParams(ex,live,dOff){
+ let dR=ex.dRender+(dOff||0);
+ if(live&&!isMovie()&&S.liveView==='Setting Effect OFF')dR=0;
+ const L=S.pp!=='Off'?PPP[S.pp]:LOOKS[S.look];
+ let cv=L.cv,sat=L.sat;
+ if(live&&isMovie()&&S.gammaAssist==='On'&&(cv==='slog'||cv==='hlg')){cv='std';sat=.95}
+ const cast=wbCast()+(L.warm||0);
+ let g=[Math.exp(cast*.62),Math.exp(cast*.1),Math.exp(-cast*.62)];
+ const nl=.299*g[0]+.587*g[1]+.114*g[2];g=g.map(v=>v/nl);
+ const gain=2**dR*(L.gain||1),dro=(S.pp==='Off'&&!isMovie())?DROA[S.dro]:0,c=L.c,lift=L.lift||0;
+ const SRC=isPhoto()?LOGDEC:DEC;
+ for(let ch=0;ch<3;ch++){const T=LUT[ch];for(let v=0;v<256;v++){
+  let y=toneY(SRC[v]*gain*g[ch],cv);
+  if(dro)y=y+dro*y*(1-y)*(1-y)*1.6;
+  if(c!==1)y=0.46+(y-0.46)*c;
+  if(lift)y=lift+y*(1-lift);
+  T[v]=clamp(y,0,1)*255}}
+ const nr=isMovie()?.75:({Normal:.62,Low:.8,Off:1}[S.isoNR]);
+ let amp=noiseAmp(ex.iso);if(isPhoto())amp=Math.sqrt(Math.max(0,amp*amp-noiseAmp(SCENES.photo.iso0)**2));
+ return {sat,mono:L.mono||null,amp:amp*nr,zt:S.zebra==='On'?(S.zebraLv==='100+'?254:parseInt(S.zebraLv)/100*255):0};
+}
+const NOISE=new Float32Array(W*H+8192);for(let i=0;i<NOISE.length;i++)NOISE[i]=(Math.random()+Math.random()+Math.random()-1.5)*1.15;
+const hist=new Uint32Array(128);
+const zImg=new ImageData(150,100);
+function processImg(src,dst,P,stats){
+ const d=src.data,o=dst.data,LR=LUT[0],LG=LUT[1],LB=LUT[2],sat=P.sat,amp=P.amp,mono=P.mono,zt=stats?P.zt:0;
+ const off=(Math.random()*8000)|0;
+ if(stats){hist.fill(0);if(zt)zImg.data.fill(0)}
+ const zd=zImg.data;let i=0;
+ for(let y=0;y<H;y++){const zr=(y>>2)*150;const hy=stats&&(y&1)===0;
+  for(let x=0;x<W;x++,i+=4){
+   let r=LR[d[i]],g=LG[d[i+1]],b=LB[d[i+2]];
+   const l=.299*r+.587*g+.114*b;
+   if(mono){r=l*mono[0];g=l*mono[1];b=l*mono[2]}else if(sat!==1){r=l+(r-l)*sat;g=l+(g-l)*sat;b=l+(b-l)*sat}
+   if(amp>1.05){const p=(i>>2)+off,n=NOISE[p]*amp;r+=n+NOISE[p+3]*amp*.3;g+=n;b+=n+NOISE[p+5]*amp*.35}
+   o[i]=r;o[i+1]=g;o[i+2]=b;o[i+3]=255;
+   if(hy&&(x&1)===0){const yy=clamp(.299*r+.587*g+.114*b,0,255);hist[yy>>1]++;if(zt&&yy>=zt)zd[(zr+(x>>2))*4+3]=255}
+  }}
+}
+
+/* ---------------- LCD DOM ---------------- */
+const lcd=$('#lcd');
+lcd.innerHTML='<div id="lvBox"><canvas id="lv" width="600" height="400"></canvas><canvas id="peak" width="600" height="400"></canvas><canvas id="zeb" width="600" height="400"></canvas></div><div class="ov" id="mask"></div><svg class="ov" id="grid" viewBox="0 0 600 400"></svg><div class="ov" id="frames"></div><div class="ov ts" id="info"></div><div id="review"><img alt=""></div><div id="ui"></div><div id="toast"></div>';
+const lv=$('#lv'),lvX=lv.getContext('2d'),pk=$('#peak'),pkX=pk.getContext('2d'),zb=$('#zeb'),zbX=zb.getContext('2d');
+const zSmall=mk(150,100),zSX=zSmall.getContext('2d');
+const stripe=mk(16,16),stX=stripe.getContext('2d');stX.lineWidth=3;for(let k=-16;k<=32;k+=8){stX.strokeStyle='rgba(20,20,20,.75)';stX.beginPath();stX.moveTo(k,16);stX.lineTo(k+16,0);stX.stroke();stX.strokeStyle='rgba(255,255,255,.95)';stX.beginPath();stX.moveTo(k+4,16);stX.lineTo(k+20,0);stX.stroke()}
+const stripePat=zbX.createPattern(stripe,'repeat');
+const outImg=lvX.createImageData(W,H);
+let toastT=0;
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
+
+/* ---------------- dirty / refresh ---------------- */
+let dirtyF=false,P0=null;
+function dirty(){if(dirtyF)return;dirtyF=true;requestAnimationFrame(refresh)}
+function refresh(){
+ dirtyF=false;
+ if(R.afTarget==='subj'&&S.focusMode!=='MF')R.fd=optics().sd;
+ R.ex=computeExposure();
+ P0=buildParams(R.ex,true);
+ drawPeak();renderInfo();renderUI();updateGuide();syncControls();
+ lcd.style.filter=({'-2':'brightness(.68)','-1':'brightness(.84)','+1':'brightness(1.16)','+2':'brightness(1.32)','Sunny Weather':'brightness(1.5)'})[S.monBright]||'';
+ save();
+}
+function drawPeak(){
+ pkX.setTransform(1,0,0,1,0,0);pkX.clearRect(0,0,W,H);
+ const mf=S.focusMode==='MF'||S.focusMode==='DMF';
+ if(!mf||S.peaking!=='On'||R.screen==='play')return;
+ const G=geom(),sc=SCENES[S.scene],o=G.o;
+ const dB=cocPx(o.f,R.ex.N,R.fd,sc.bg,o.crop),dS=cocPx(o.f,R.ex.N,R.fd,o.sd,o.crop);
+ if(sc.photo){if(!PH.ready)return;const d0=cocPx(sc.f0,sc.N0,sc.sd,sc.bg,1),aS=clamp(1.6-dS*0.5,0,1),aB=clamp(1.6-Math.max(dB,d0)*0.35,0,1);if(aS<0.05&&aB<0.05)return;
+  const ms=photoSrc(G,PH.mcv);phTX.globalCompositeOperation='source-over';phTX.clearRect(0,0,W,H);phTX.drawImage(PH.mcv,...ms,0,0,W,H);
+  const im=phTX.getImageData(0,0,W,H),d=im.data,cc=({Red:[255,42,42],Yellow:[255,230,0],Blue:[47,139,255],White:[255,255,255]})[S.peakColor],th=({High:60,Mid:110,Low:160})[S.peakLv];
+  for(let i=0;i<d.length;i+=4){const e=d[i+1],m=d[i]/255;const a=e<th?0:(aS*m+aB*(1-m))*Math.min(1,(e-th)/60+0.4);d[i]=cc[0];d[i+1]=cc[1];d[i+2]=cc[2];d[i+3]=a*255}
+  pkX.putImageData(im,0,0);return}
+ const col={Red:'#ff2a2a',Yellow:'#ffe600',Blue:'#2f8bff',White:'#ffffff'}[S.peakColor];
+ const lw={High:2.6,Mid:1.8,Low:1.1}[S.peakLv];
+ pkX.setTransform(G.k,0,0,G.k,G.ox,G.oy);pkX.strokeStyle=col;pkX.lineWidth=lw/G.k;pkX.lineJoin='round';
+ pkX.globalAlpha=clamp(1.6-dS*0.5,0,1);if(pkX.globalAlpha>0.05)drawSubject(pkX,true);
+ pkX.globalAlpha=clamp(1.6-dB*0.5,0,1);if(pkX.globalAlpha>0.05)drawBG(pkX,S.scene,true);
+ pkX.globalAlpha=1;pkX.setTransform(1,0,0,1,0,0);
+}
+
+/* ---------------- live loop ---------------- */
+let last=0,fc=0;
+function loop(ts){
+ requestAnimationFrame(loop);
+ if(!R.ex)return;
+ const dt=Math.min(0.1,(ts-last)/1000);
+ if(ts-last<38)return;last=ts;fc++;
+ R.ang+=S.wind/100*28*dt;
+ if(R.rec){const el=$('#recT');if(el)el.textContent=recTime();}
+ updateMeters();
+ if(R.busy&&performance.now()>R.busy.until){const b=R.busy;R.busy=null;renderUI();b.done&&b.done()}
+ if(R.review&&performance.now()>R.review.until){R.review=null;$('#review').classList.remove('on')}
+ const covered=!S.power||['menu','play'].includes(R.screen)||(R.opt&&R.opt.full)||(R.review&&!R.burst);
+ if(covered)return;
+ compose(rawX,R.ang,0);
+ const src=rawX.getImageData(0,0,W,H),stats=fc%3===0;
+ processImg(src,outImg,P0,stats);
+ lvX.putImageData(outImg,0,0);
+ if(stats){
+  if(R.disp===2)drawHist($('#hist'));
+  zbX.clearRect(0,0,W,H);
+  if(P0.zt){zSX.putImageData(zImg,0,0);zbX.imageSmoothingEnabled=false;zbX.drawImage(zSmall,0,0,W,H);zbX.globalCompositeOperation='source-in';zbX.fillStyle=stripePat;zbX.setTransform(1,0,0,1,(fc*2)%16,0);zbX.fillRect(-16,0,W+32,H);zbX.setTransform(1,0,0,1,0,0);zbX.globalCompositeOperation='source-over'}
+ }
+}
+function drawHist(c){
+ if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);let mx=1;for(let i=2;i<126;i++)mx=Math.max(mx,hist[i]);
+ x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<128;i++){const h=Math.min(1,hist[i]/mx)*c.height;x.fillRect(i*c.width/128,c.height-h,c.width/128+0.5,h)}
+}
+function updateMeters(){
+ const a=$('#am1');if(!a)return;
+ const base=S.audioRec==='On'?(S.audioLevel/31):0;const t=performance.now()/1000;
+ const v1=clamp(base*(0.55+0.25*Math.sin(t*7.3)+0.2*Math.random()),0,1),v2=clamp(base*(0.5+0.25*Math.sin(t*6.1+1)+0.2*Math.random()),0,1);
+ a.style.width=(v1*100)+'%';$('#am2').style.width=(v2*100)+'%';
+}
+
+/* ---------------- info overlay ---------------- */
+function shotsLeft(){
+ if(isMovie()){const br=parseInt(S.vRec)||100;return Math.floor(119000*8/br/60)+'min'}
+ const sz={'L: 33M':1,'M: 14M':.45,'S: 8.2M':.27}[S.jpegSize],j={'X.Fine':17,'Fine':11,'Standard':7,'Light':4}[S.jpegQuality]*sz;
+ const raw={'Lossless Comp':40,'Compressed':33,'Uncompressed':68}[S.rawType];
+ const f=S.fileFormat;let mb=0;if(f.indexOf('RAW')>=0)mb+=raw;if(f.indexOf('JPEG')>=0)mb+=j;if(f.indexOf('HEIF')>=0)mb+=j*.62;
+ return String(Math.min(9999,Math.floor(119000/mb)));
+}
+function recTime(){
+ const s=(performance.now()-R.rec.start)/1000;
+ if(S.tcDisp==='TC'){const f=Math.floor((s%1)*fpsNum());const tt=Math.floor(s);return `00:${String(Math.floor(tt/60)).padStart(2,'0')}:${String(tt%60).padStart(2,'0')}:${String(f).padStart(2,'0')}`}
+ if(S.tcDisp==='UB')return '00 00 00 00';
+ const tt=Math.floor(s);return `${Math.floor(tt/60)}:${String(tt%60).padStart(2,'0')}`;
+}
+const WBS={'Auto':'AWB','Daylight':'Daylight','Shade':'Shade','Cloudy':'Cloudy','Incandescent':'Tungsten','Fluor.: Cool White':'Fluor','Flash':'Flash','Underwater Auto':'UW AWB','Custom 1':'Custom 1'};
+function sqFactor(){return parseInt(S.sqFps)/fpsNum()}
+function toScreen(G,x,y){return [G.ox+G.k*x,G.oy+G.k*y]}
+function renderInfo(){
+ const info=$('#info'),fr=$('#frames'),mask=$('#mask'),grid=$('#grid');
+ if(!S.power||R.screen==='play'||R.screen==='menu'){info.innerHTML='';fr.innerHTML='';mask.innerHTML='';grid.innerHTML='';return}
+ const ex=R.ex,em=ex.em,movie=isMovie(),G=geom();
+ // aspect mask
+ let ar=movie?16/9:({'3:2':1.5,'4:3':4/3,'16:9':16/9,'1:1':1})[S.aspect];
+ let mh='';if(ar>1.5+1e-3){const h=(400-600/ar)/2;mh=`<div class="mask" style="left:0;right:0;top:0;height:${h}px"></div><div class="mask" style="left:0;right:0;bottom:0;height:${h}px"></div>`}
+ else if(ar<1.5-1e-3){const w=(600-400*ar)/2;mh=`<div class="mask" style="top:0;bottom:0;left:0;width:${w}px"></div><div class="mask" style="top:0;bottom:0;right:0;width:${w}px"></div>`}
+ if(movie&&S.marker==='On'){const h=(400-600/2.35)/2;mh+=`<div style="position:absolute;left:0;right:0;top:${h}px;border-top:1px dashed rgba(255,255,255,.7)"></div><div style="position:absolute;left:0;right:0;bottom:${h}px;border-top:1px dashed rgba(255,255,255,.7)"></div><div style="position:absolute;left:290px;top:199px;width:20px;height:2px;background:#fff"></div><div style="position:absolute;left:299px;top:190px;width:2px;height:20px;background:#fff"></div>`}
+ if(R.rec)mh+='<div class="recframe"></div>';
+ mask.innerHTML=mh;
+ // grid
+ let gh='';if(S.grid==='On'){const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,.55)" stroke-width="1"/>`;
+  if(S.gridType==='Rule of 3rds Grid')gh=L(200,0,200,400)+L(400,0,400,400)+L(0,133.3,600,133.3)+L(0,266.6,600,266.6);
+  else{for(let x=75;x<600;x+=75)gh+=L(x,0,x,400);for(let y=50;y<400;y+=50)gh+=L(0,y,600,y);if(S.gridType.indexOf('Diag')>=0)gh+=L(0,0,600,400)+L(600,0,0,400)}}
+ grid.innerHTML=gh;
+ // frames
+ fr.innerHTML=framesHTML(G);
+ if(R.disp===1){info.innerHTML=R.timer?`<div class="big">${R.timer.n}</div>`:'';return}
+ const fcol=S.frameColor;
+ const modeTxt=(movie?(S.sw==='sq'?'S&Q ':'▶ '):'')+(S.mode==='MR'?'MR·':'')+(em==='AUTO'?'iA':em)+(em==='P'&&S.ps?'*':'');
+ let top;
+ if(movie){
+  const st=R.rec?`<span class="recdot">● REC</span> <span id="recT">${recTime()}</span>`:'STBY';
+  const sq=S.sw==='sq'?` · S&Q ${S.sqFps} → ${S.vFps} (${sqFactor()>=1?sqFactor().toFixed(1).replace('.0','')+'× slow':(1/sqFactor()).toFixed(0)+'× fast'})`:'';
+  top=`<div class="i-row" style="left:10px;top:8px"><span class="i-mode">${modeTxt}</span><span>${st}</span><span>${S.vFormat}</span><span>${S.vFps} ${S.vRec.split(' ')[0]}</span>${(optics().crop>1)?'<span>S35</span>':''}</div><div class="i-row tr" style="right:10px;top:8px;font-size:16px">${S.sw==='sq'?'':''}<span>${shotsLeft()}</span><span>${Math.round(R.batt)}%</span></div>${sq?`<div class="i-row" style="left:10px;top:36px;font-size:16px">${sq}</div>`:''}`;
+ }else{
+  const q=S.fileFormat.replace(' & ','+').replace('JPEG','J').replace('HEIF','H');
+  top=`<div class="i-row" style="left:10px;top:8px"><span class="i-mode">${modeTxt}</span><span>${q}</span><span>${S.jpegSize.replace(': ',' ')}</span><span>${S.aspect}</span>${optics().crop>1?'<span>APS-C</span>':''}</div><div class="i-row tr" style="right:10px;top:8px"><span>${shotsLeft()}</span><span>${Math.round(R.batt)}%</span></div>`;
+ }
+ const look=S.pp!=='Off'?S.pp:S.look;
+ const left=[movie?'':shortVal('drive'),S.focusMode,shortVal('focusArea'),faceOn()?'Eye: Human':(S.subjRecog==='On'?'Recog: '+shortVal('recogTarget'):''),shortVal('meter'),S.wb==='C.Temp./Filter'?S.wbK+'K':WBS[S.wb],(!movie&&S.dro!=='Off')?S.dro.replace(': ',' '):'',look].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+ const right=[movie?('SS '+S.ssMovie):(S.ss==='On'?'SS On':'SS Off'),(!movie&&S.silent==='On')?'Silent':'',S.zebra==='On'?'Zebra '+S.zebraLv:'',(movie&&S.gammaAssist==='On'&&ex.slog)?'Gamma Assist':''].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+ const hl=R.hl&&performance.now()<R.hlT?R.hl:'';
+ const isoTxt=ex.autoIso?`<small>ISO AUTO</small>${ex.iso}`:`<small>ISO</small>${ex.iso}`;
+ const compBlock=em==='M'&&!ex.autoIso?`<span class="mm">M.M. ${fmtEv(ex.dMeter)}<span class="sc">${[-3,-2,-1,0,1,2,3].map(v=>`<i style="left:${(v+3)/6*100}%"></i>`).join('')}<b style="left:${(clamp(ex.dMeter,-3.3,3.3)+3)/6*100}%"></b></span></span>`:`<span class="v ${hl==='comp'?'hl':''}">${em==='AUTO'?'':fmtEv(S.expComp)}</span>`;
+ let extra='';
+ if(R.disp===2)extra+='<canvas id="hist" width="150" height="70"></canvas>';
+ if(R.disp===3)extra+='<div class="lvl"></div>';
+ if(movie&&S.audioDisp==='On')extra+=`<div class="am"><div>1<s><i id="am1"></i></s></div><div>2<s><i id="am2"></i></s></div></div>`;
+ if(R.timer)extra+=`<div class="big">${R.timer.n}</div>`;
+ if(R.burst)extra+=`<div class="i-row" style="left:50%;top:40px;transform:translateX(-50%);font-size:22px"><span class="recdot">●</span> ${R.burst.n}</div>`;
+ if(R.mag)extra+=`<div class="i-row" style="left:50%;top:40px;transform:translateX(-50%);font-size:18px"><span>Magnified · OK para bumalik</span></div>`;
+ if(R.screen==='fn'){info.innerHTML='<div class="scrT"></div>'+top;return}
+ const side=R.opt&&!R.opt.full;info.classList.toggle('side',!!side);
+ info.innerHTML='<div class="scrT"></div><div class="scrB"></div>'+top+(side?'':`<div class="i-left" style="top:${movie&&S.sw==='sq'?66:44}px">${left}</div><div class="i-right">${right}</div>`)+`<div class="i-bot" style="${side?'right:280px;gap:12px;font-size:22px;white-space:nowrap':''}"><span class="v ${hl==='tv'?'hl':''} ${ex.blinkT?'blink':''}">${fmtTv(ex.t)}</span><span class="v ${hl==='av'?'hl':''} ${ex.blinkN?'blink':''}">${fmtAv(ex.N)}</span>${compBlock}<span class="v ${hl==='iso'?'hl':''}">${isoTxt}</span></div>`+extra;
+ if(R.disp===2)drawHist($('#hist'));
+}
+function framesHTML(G){
+ if(S.focusMode==='MF'||R.screen==='menu')return '';
+ const out=[],now=performance.now(),focused=R.half||now<R.afShow;
+ const fc=S.frameColor==='Red'?'r':'';
+ const box=(x,y,w,h,cls)=>out.push(`<div class="ff ${cls||''}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px"></div>`);
+ const area=S.focusArea;
+ const pt=R.touch?[R.touch.x,R.touch.y]:[300,200];
+ if(faceOn()&&!R.touch&&S.recogFrame==='On'){
+  const FC=faceOf(),EY=eyesOf();const [fx,fy]=toScreen(G,FC.x,FC.y);
+  if(focused&&R.afTarget==='subj'){const e=EY[S.eyeSel==='Left Eye'?1:0];const [ex2,ey]=toScreen(G,e[0],e[1]);box(ex2,ey,Math.max(16,20*G.k*0.8),Math.max(14,16*G.k*0.8),'g')}
+  else box(fx,fy,FC.w*G.k,FC.h*G.k,'');
+ }else if(focused){
+  if(R.afTarget==='subj'&&!R.touch&&(area==='Wide'||area==='Zone'||area.indexOf('Tracking')===0)){
+   const F2=faceOf();for(const [x,y] of [[F2.x-F2.w*.12,F2.y-F2.h*.15],[F2.x+F2.w*.24,F2.y+F2.h*.1],[F2.x,F2.y+F2.h*.65],[F2.x-F2.w*.36,F2.y+F2.h*1.33],[F2.x+F2.w*.48,F2.y+F2.h*1.33]]){const [sx,sy]=toScreen(G,x,y);if(sx>0&&sx<600&&sy>0&&sy<400)box(sx,sy,30,30,'g')}
+  }else box(pt[0],pt[1],R.touch?56:60,R.touch?56:60,'g');
+ }
+ if(!focused){
+  if(R.touch)box(pt[0],pt[1],56,56,fc);
+  else if(area==='Center Fix'||area==='Tracking: Spot M')box(300,200,60,60,fc);
+  else if(area.indexOf('Spot')===0||area==='Expand Spot'){const s={'Spot: L':70,'Spot: M':50,'Spot: S':32,'Expand Spot':40}[area]||50;box(300,200,s,s,fc)}
+  else if(area==='Zone')box(300,200,300,200,fc);
+ }
+ return out.join('');
+}
+
+/* ---------------- UI overlay (menus etc) ---------------- */
+function visGroups(t){return (t.g||[]).map((g,gi)=>({g,gi,items:g.i.filter(itemVisible)})).filter(x=>x.items.length)}
+function pageInfo(){let tot=0,cur=0;TABS.forEach((t,ti)=>{const n=t.dash?1:visGroups(t).length;if(ti<R.m.tab)cur+=n;tot+=n});return [cur+(TABS[R.m.tab].dash?1:R.m.g+1),tot]}
+function curItemKey(){
+ const t=TABS[R.m.tab];
+ if(t.dash){const d=isMovie()?DASH_V:DASH_P;return d[R.m.i]}
+ const vg=visGroups(t);const g=vg[R.m.g];return g?g.items[R.m.i]:null;
+}
+function renderUI(){
+ const ui=$('#ui');
+ if(!S.power){ui.innerHTML='<div class="offs">OFF</div>';return}
+ if(R.busy){ui.innerHTML=`<div class="busy">${R.busy.label}</div>`;return}
+ let h='';
+ if(R.screen==='menu'){h=menuHTML();$('#toast').classList.remove('on')}
+ else if(R.screen==='fn')h=fnHTML();
+ else if(R.screen==='play')h=playHTML();
+ if(R.opt)h+=optHTML();
+ ui.innerHTML=h;
+ $('#lvBox').style.transform=R.mag?`scale(3)`:'';
+ if(R.mag&&R.screen==='live'){const p=R.touch?[R.touch.x,R.touch.y]:(faceOn()?toScreen(geom(),eyesOf()[0][0],eyesOf()[0][1]):[300,200]);$('#lvBox').style.transformOrigin=`${p[0]}px ${p[1]}px`}
+}
+function menuHTML(){
+ const t=TABS[R.m.tab],[pc,pt]=pageInfo();
+ let body,title;
+ const tabs=TABS.map((x,i)=>`<div class="mt ${i===R.m.tab?'on':''} ${i===R.m.tab&&R.m.col===0?'cur':''}" data-tab="${i}" style="--c:${x.c}">${ICON[x.ic]}</div>`).join('');
+ if(t.dash){
+  const d=isMovie()?DASH_V:DASH_P;title=`Main > ${isMovie()?'Movie':'Still'} settings`;
+  body=`<div class="mb dash"><div class="mtabs">${tabs}</div><div class="dg">${d.map((k,i)=>`<div class="dt ${R.m.col===2&&R.m.i===i?'cur':''} ${adjustable(k)?'':'na'}" data-dash="${i}"><small>${esc(IT[k].n)}</small><b>${esc(shortVal(k))}</b></div>`).join('')}</div></div>`;
+ }else{
+  const vg=visGroups(t);R.m.g=clamp(R.m.g,0,vg.length-1);const g=vg[R.m.g];R.m.i=clamp(R.m.i,0,g.items.length-1);
+  title=`${t.n} > ${g.g.n}`;
+  const gs=Math.max(0,Math.min(R.m.g-3,vg.length-8));
+  const groups=vg.slice(gs,gs+8).map((x,j)=>{const gi=gs+j;return `<div class="gi ${gi===R.m.g?'on':''} ${gi===R.m.g&&R.m.col===1?'cur':''}" data-grp="${gi}"><b>${gi+1}</b><em>${esc(x.g.n)}</em></div>`}).join('');
+  const is=Math.max(0,Math.min(R.m.i-3,g.items.length-7));
+  const items=g.items.slice(is,is+7).map((k,j)=>{const ii=is+j;const v=valLabel(k);return `<div class="mi ${ii===R.m.i&&R.m.col===2?'cur':''}" data-item="${ii}"><span>${esc(IT[k].n)}</span><span>${esc(v)}</span></div>`}).join('');
+  body=`<div class="mb"><div class="mtabs">${tabs}</div><div class="mg">${groups}</div><div class="ml">${items}</div></div>`;
+ }
+ let help='';
+ if(R.m.help){const k=curItemKey();if(k)help=`<div class="hp">${esc(IT[k].d)}</div>`}
+ return `<div class="mn"><div class="mh"><span>${esc(title)}</span><span>${pc}/${pt}</span></div>${body}<div class="mf"><span data-k="c2"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2.4" style="vertical-align:-1px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> ? Help</span><span data-k="menu">MENU Close</span></div>${help}</div>`;
+}
+function fnList(){return isMovie()?FN_V:FN_P}
+function fnHTML(){
+ const L=fnList(),k=L[R.fn];
+ return `<div class="fn"><div class="fh"><span>${esc(IT[k].n)}</span><span style="color:#f08a3c">${esc(valLabel(k))}</span></div><div class="fg">${L.map((key,i)=>`<div class="ft ${i===R.fn?'cur':''}" data-fn="${i}">${esc(IT[key].n.replace('Exposure Comp.','Exp. Comp').replace('Recognition Target','Recog Target').replace('Rec Frame Rate','Frame Rate'))}<b>${esc(shortVal(key))}</b></div>`).join('')}</div></div>`;
+}
+function optHTML(){
+ const o=R.opt,item=IT[o.key];
+ if(o.kind==='confirm'){return `<div class="op full"><h3>${esc(item.n)}</h3><div class="dlg" style="position:relative;left:auto;top:auto;transform:none;margin:50px auto"><p>${esc(o.msg)}</p>${o.list.map((x,i)=>`<div class="${i===o.idx?'cur':''}" data-opt="${i}">${x}</div>`).join('')}</div></div>`}
+ if(o.kind==='num'){return `<div class="op ${o.full?'full':''}"><h3>${esc(item.n)}</h3><div class="on-num"><small>▲</small>${S[o.key]}${item.u||''}<small>▼</small></div><div class="of">▲▼ o pihitin · OK para i-set</div></div>`}
+ const s=Math.max(0,Math.min(o.idx-4,o.list.length-(o.full?8:9)));
+ const cur=o.list.findIndex(x=>sameV(x.v,o.orig));
+ return `<div class="op ${o.full?'full':''}"><h3>${esc(item.n)}</h3><div class="ol">${o.list.slice(s,s+(o.full?8:9)).map((x,j)=>{const i=s+j;return `<div class="oi ${i===o.idx?'cur':''} ${i===cur?'sel':''}" data-opt="${i}">${esc(x.l)}</div>`}).join('')}</div><div class="of">${o.full?'OK = piliin · MENU = bumalik':'Live preview · OK = i-set · MENU = cancel'}</div></div>`;
+}
+function playHTML(){
+ const c=R.caps;
+ if(!c.length)return '<div class="pb"><div class="pbc">Walang larawan. Pindutin ang ▶ para bumalik.</div></div>';
+ R.play=clamp(R.play,0,c.length-1);const x=c[R.play],i=x.info;
+ const inf=R.disp!==1;
+ let h=`<div class="pb"><img src="${x.url}" alt="" style="${R.pzoom?'transform:scale(2.5)':''}">`;
+ if(inf){h+=`<div class="pbi ts"><span>▶ ${R.play+1}/${c.length}${x.kind==='video'?' · VIDEO '+x.dur.toFixed(1)+'s':''}</span><span>${esc(i.time)}</span></div>`;
+  if(x.kind==='video')h+=`<div class="pbb ts"><span>${esc(i.fmt)}</span><span>${esc(i.pp)}</span><span>${fmtTv(i.t)}</span><span>${fmtAv(i.N)}</span><span>ISO ${i.iso}</span></div>`;
+  else h+=`<div class="pbb ts"><span>${fmtTv(i.t)}</span><span>${fmtAv(i.N)}</span><span>${fmtEv(i.comp)}</span><span>ISO ${i.iso}</span><span>${i.focal}mm</span><span>${esc(i.look)}</span></div>`;
+  if(R.disp===2)h+='<canvas id="phist" width="150" height="70" style="position:absolute;right:12px;top:40px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5)"></canvas>';}
+ if(R.del)h+=`<div class="dlg"><p>Burahin ang larawang ito?</p>${['Delete','Cancel'].map((t,j)=>`<div class="${j===R.del.idx?'cur':''}" data-del="${j}">${t}</div>`).join('')}</div>`;
+ h+='</div>';
+ if(R.disp===2)setTimeout(()=>{const cv=$('#phist');if(cv&&x.hist){hist.set(x.hist);drawHist(cv)}},0);
+ return h;
+}
+function idxOf(l,cur){let i=l.findIndex(x=>sameV(x.v,cur));if(i<0&&typeof cur==='number'){let bd=1e9;l.forEach((x,j)=>{if(typeof x.v==='number'){const dd=Math.abs((cur>0&&x.v>0)?Math.log(x.v/cur):x.v-cur);if(dd<bd){bd=dd;i=j}}})}return i<0?0:i}
+const sameV=(a,b)=>typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-6:a===b;
+
+/* ---------------- setting values ---------------- */
+function setVal(k,v,preview){
+ if(k==='tv'){S.tv=v}else if(k==='av'){S.av=v}else S[k]=v;
+ if(k==='vFps'&&v==='120p'&&is4K()){S.vFormat='XAVC S HD';toast('120p: HD lang (XAVC S HD)')}
+ if(k==='vFormat'&&is4K()&&S.vFps==='120p'){S.vFps='60p';toast('4K: hanggang 60p (S35 crop)')}
+ if(k==='vFps'||k==='vFormat'){const o=recOpts();if(o.indexOf(S.vRec)<0)S.vRec=o[0];if(is4K()&&fpsNum()>=60&&!preview)toast('4K 60p = Super 35mm (1.5× crop)')}
+ if(k==='pp'&&(v==='PP8'||v==='PP9')&&S.iso!=='AUTO'&&S.iso<800&&!preview)toast('S-Log3: ISO 800 ang pinakamababa');
+ if(k==='isoMin'&&S.isoMax<v)S.isoMax=v;
+ if(k==='isoMax'&&S.isoMin>v)S.isoMin=v;
+ if(k==='focusMode'){R.touch=R.touch;if(v==='MF'||v==='DMF')syncRingFromFd()}
+ if(k==='lens'||k==='focal'||k==='manAp'){const L=LENSES[S.lens];if(k==='lens'&&L.zoom)S.focal=clamp(S.focal,L.fmin,L.fmax);const mx=L.maxAp(optics().f);if(S.av<mx)S.av=mx;if(S.av>L.mn)S.av=L.mn;if(R.afTarget==='subj')R.fd=optics().sd}
+ if(k==='dro'&&v==='Auto HDR'&&S.fileFormat.indexOf('RAW')>=0&&!preview)toast('Auto HDR: JPEG/HEIF lang ang naaapektuhan');
+ if(!preview)checkLessons(null);
+ dirty();
+}
+function openOpt(k,from){
+ const item=IT[k];
+ if(!adjustable(k)){toast(k==='tv'?'Shutter: auto sa mode na ito (gamitin ang S o M)':k==='av'?'Aperture: auto sa mode na ito (gamitin ang A o M)':'Hindi available sa AUTO');return}
+ if(item.o==='info'){toast('Paliwanag lang ito sa simulator');R.m.help=true;explain('item:'+k);renderUI();return}
+ if(item.o==='action'){
+  if(k==='focusMag'){R.screen='live';R.opt=null;R.mag=true;dirty();return}
+  const msg={format:'Burahin lahat at i-format?',reset:'Ibalik sa default ang lahat?',delAll:'Burahin lahat ng kuha?',camMem:'I-save ang settings sa MR?'}[k];
+  R.opt={key:k,kind:'confirm',list:['OK','Cancel'],idx:1,msg,from,full:true};renderUI();return}
+ const full=from==='menu'||from==='dash';
+ if(item.o==='num'){R.opt={key:k,kind:'num',orig:S[k],from,full};renderUI();return}
+ const list=optList(k),cur=k==='tv'?R.ex.t:k==='av'?R.ex.N:S[k];
+ let idx=idxOf(list,cur);
+ R.opt={key:k,kind:'list',list,idx,orig:cur,from,full};
+ explain('item:'+k);renderUI();
+}
+function optMove(d){
+ const o=R.opt;if(!o)return;
+ if(o.kind==='num'){const it=IT[o.key];setVal(o.key,clamp(S[o.key]+d*it.step,it.min,it.max),true);renderUI();return}
+ o.idx=clamp(o.idx+d,0,o.list.length-1);
+ if(o.kind==='list'&&!o.full)setVal(o.key,o.list[o.idx].v,true);
+ renderUI();
+}
+function optOK(){
+ const o=R.opt;if(!o)return;
+ if(o.kind==='confirm'){
+  if(o.idx===0)doAction(o.key);
+  R.opt=null;if(o.from==='menu'){}else R.screen='live';dirty();return}
+ if(o.kind==='list')setVal(o.key,o.list[o.idx].v);
+ else setVal(o.key,S[o.key]);
+ R.opt=null;if(o.from==='fn'||o.from==='live')R.screen='live';
+ dirty();
+}
+function optCancel(){
+ const o=R.opt;if(!o)return;
+ if(o.kind==='list'&&!o.full)setVal(o.key,o.orig,true);
+ if(o.kind==='num')setVal(o.key,o.orig,true);
+ R.opt=null;if(o.from==='fn')R.screen='fn';else if(o.from==='live')R.screen='live';
+ dirty();
+}
+function doAction(k){
+ if(k==='format'||k==='delAll'){R.caps=[];renderGallery();toast(k==='format'?'Na-format ang card':'Nabura lahat')}
+ if(k==='reset'){const keep={scene:S.scene,lens:S.lens,focal:S.focal,wind:S.wind,tripod:S.tripod};S=Object.assign({},DEF,keep);R.m={tab:2,g:0,i:0,col:2,help:false};R.touch=null;R.fd=optics().sd;toast('Naibalik sa default')}
+ if(k==='camMem'){S.mem={mode:effMode()==='AUTO'?'P':effMode(),tv:S.tv,av:S.av,iso:S.iso,expComp:S.expComp,wb:S.wb,look:S.look,focusMode:S.focusMode,focusArea:S.focusArea,meter:S.meter,drive:S.drive};toast('Na-save sa MR. I-ikot ang mode dial sa MR.')}
+}
+
+/* ---------------- navigation ---------------- */
+function menuNav(dir){
+ const m=R.m,t=TABS[m.tab];m.help=false;
+ if(m.col===0){
+  if(dir==='up'||dir==='down'){m.tab=(m.tab+(dir==='down'?1:-1)+TABS.length)%TABS.length;m.g=0;m.i=0}
+  else if(dir==='right'||dir==='center')m.col=TABS[m.tab].dash?2:1;
+ }else if(t.dash){
+  const n=(isMovie()?DASH_V:DASH_P).length;
+  if(dir==='left'){if(m.i%4===0)m.col=0;else m.i--}
+  else if(dir==='right')m.i=Math.min(n-1,m.i+1);
+  else if(dir==='up')m.i=m.i>=4?m.i-4:m.i;
+  else if(dir==='down')m.i=Math.min(n-1,m.i+4);
+  else if(dir==='center'){openOpt(curItemKey(),'dash');return}
+ }else{
+  const vg=visGroups(t);
+  if(m.col===1){
+   if(dir==='up')m.g=Math.max(0,m.g-1);else if(dir==='down')m.g=Math.min(vg.length-1,m.g+1);
+   else if(dir==='left')m.col=0;else if(dir==='right'||dir==='center'){m.col=2;m.i=0}
+   m.i=0;
+  }else{
+   const g=vg[m.g];
+   if(dir==='up'){if(m.i>0)m.i--;else if(m.g>0){m.g--;m.i=vg[m.g].items.length-1}}
+   else if(dir==='down'){if(m.i<g.items.length-1)m.i++;else if(m.g<vg.length-1){m.g++;m.i=0}}
+   else if(dir==='left')m.col=1;
+   else if(dir==='right'||dir==='center'){openOpt(curItemKey(),'menu');return}
+  }
+ }
+ const k=curItemKey();if(k&&m.col===2)explain('item:'+k);
+ renderUI();
+}
+function press(btn){
+ ac();
+ if(btn==='power'){S.power=!S.power;R.screen='live';R.opt=null;if(R.rec)stopRec();dirty();return}
+ if(!S.power||R.busy)return;
+ flashBtn(btn);
+ if(R.timer){if(btn==='center'||btn==='menu'){clearInterval(R.timer.iv);R.timer=null;toast('Self-timer: cancel');renderInfo()}return}
+ if(R.review){R.review=null;$('#review').classList.remove('on');if(btn!=='play')return}
+ const dirs={up:1,down:1,left:1,right:1,center:1};
+ if(R.opt){
+  if(R.opt.kind==='confirm'){if(btn==='up'||btn==='down'){R.opt.idx=1-R.opt.idx;renderUI()}else if(btn==='center')optOK();else if(btn==='menu'||btn==='left')optCancel();return}
+  if(btn==='up'||btn==='left')optMove(-1);else if(btn==='down'||btn==='right')optMove(1);
+  else if(btn==='center')optOK();else if(btn==='menu'||btn==='fn')optCancel();
+  return;
+ }
+ if(R.screen==='menu'){
+  if(dirs[btn])menuNav(btn);
+  else if(btn==='menu'){R.screen='live';R.m.help=false;dirty()}
+  else if(btn==='c2'){R.m.help=!R.m.help;const k=curItemKey();if(k)explain('item:'+k);renderUI()}
+  else if(btn==='play'){R.screen='play';dirty()}
+  return;
+ }
+ if(R.screen==='fn'){
+  const L=fnList();
+  if(btn==='left')R.fn=(R.fn+L.length-1)%L.length;else if(btn==='right')R.fn=(R.fn+1)%L.length;
+  else if(btn==='up'||btn==='down')R.fn=(R.fn+6)%12;
+  else if(btn==='center'){openOpt(L[R.fn],'fn');return}
+  else if(btn==='fn'||btn==='menu'){R.screen='live';dirty();return}
+  explain('item:'+L[R.fn]);renderUI();return;
+ }
+ if(R.screen==='play'){
+  if(R.del){if(btn==='up'||btn==='down')R.del.idx=1-R.del.idx;else if(btn==='center'){if(R.del.idx===0){R.caps.splice(R.play,1);renderGallery();toast('Nabura')}R.del=null}else if(btn==='menu')R.del=null;renderUI();return}
+  if(btn==='left')R.play=Math.max(0,R.play-1);else if(btn==='right')R.play=Math.min(R.caps.length-1,R.play+1);
+  else if(btn==='up'){R.disp=R.disp===0?2:R.disp===2?1:0}
+  else if(btn==='c2'&&R.caps.length)R.del={idx:1};
+  else if(btn==='afon')R.pzoom=!R.pzoom;
+  else if(btn==='play'){R.screen='live';R.pzoom=false;dirty();return}
+  else if(btn==='menu'){R.screen='menu';dirty();return}
+  else if(btn==='center'&&R.caps[R.play]&&R.caps[R.play].kind==='video')toast('Video clip (preview lang sa simulator)');
+  renderUI();return;
+ }
+ // live
+ switch(btn){
+  case 'menu':R.screen='menu';R.mag=false;{const k=curItemKey();if(k&&R.m.col===2)explain('item:'+k)}dirty();break;
+  case 'fn':R.screen='fn';explain('item:'+fnList()[R.fn]);dirty();break;
+  case 'play':R.screen='play';R.play=Math.max(0,R.caps.length-1);R.disp=0;explain('ctl:play');dirty();break;
+  case 'up':R.disp=(R.disp+1)%4;toast(['Display All Info','No Disp. Info','Histogram','Level'][R.disp]);explain('disp');renderInfo();break;
+  case 'right':if(effMode()==='AUTO'){toast('ISO: auto sa AUTO mode');break}openOpt('iso','live');break;
+  case 'left':if(isMovie()){toast('Drive mode: para sa litrato lang');break}openOpt('drive','live');break;
+  case 'down':toast('Custom key (ibaba): walang naka-assign');break;
+  case 'center':if(R.mag){R.mag=false;dirty();break}if(R.touch){R.touch=null;toast('Focus point: ibinalik sa gitna');dirty();break}toast('Focus Standard');break;
+  case 'c1':openOpt('wb','live');break;
+  case 'c2':openOpt('focusMode','live');break;
+  case 'afon':doAF();break;
+  case 'rec':toggleRec();break;
+ }
+}
+function rotate(dial,d){
+ ac();
+ if(dial==='mode'){const i=MODES.indexOf(S.mode);setMode(MODES[(i+d+MODES.length)%MODES.length]);return}
+ if(!S.power||R.busy)return;
+ animDial(dial,d);
+ if(R.review){R.review=null;$('#review').classList.remove('on')}
+ if(R.opt){optMove(d);return}
+ if(R.screen==='menu'){menuNav(d>0?'down':'up');return}
+ if(R.screen==='fn'){const k=fnList()[R.fn];stepItem(k,d);explain('item:'+k);renderUI();return}
+ if(R.screen==='play'){press(d>0?'right':'left');return}
+ const em=effMode(),rev=(S.dialRev==='Reverse'&&dial!=='wheel')?-1:1;d*=rev;
+ if(em==='AUTO'){toast('Naka-AUTO: ang camera ang pumipili');return}
+ if(dial==='wheel'){stepItem('iso',d);hl('iso');explain('item:iso');return}
+ if(dial==='front'){
+  if(em==='P'){S.ps=clamp(Math.round((S.ps+d/3)*3)/3,-6,6);hl('av');explain('c:ps');dirty();return}
+  if(em==='S'){stepItem('tv',d);hl('tv');explain('item:tv');return}
+  stepItem('av',d);hl('av');explain('item:av');return;
+ }
+ if(dial==='rear'){
+  if(em==='M'){stepItem('tv',d);hl('tv');explain('item:tv');return}
+  stepItem('expComp',d);hl('comp');explain('item:expComp');return;
+ }
+}
+function stepItem(k,d){
+ const item=IT[k];
+ if(!adjustable(k)){toast('Hindi ma-adjust sa mode na ito');return}
+ if(item.o==='num'){setVal(k,clamp(S[k]+d*item.step,item.min,item.max));return}
+ const l=optList(k);if(!l)return;
+ const cur=S[k];
+ let i=idxOf(l,cur);
+ i=clamp(i+d,0,l.length-1);setVal(k,l[i].v);
+}
+function hl(w){R.hl=w;R.hlT=performance.now()+1200;setTimeout(renderInfo,1250)}
+function setMode(m){
+ S.mode=m;
+ if(m==='MR'){if(S.mem){Object.assign(S,{tv:S.mem.tv,av:S.mem.av,iso:S.mem.iso,expComp:S.mem.expComp,wb:S.mem.wb,look:S.mem.look,focusMode:S.mem.focusMode,focusArea:S.mem.focusArea,meter:S.mem.meter,drive:S.mem.drive});toast('MR: na-recall ang naka-save na settings')}else toast('Walang naka-save sa MR. Gamitin ang Camera Set. Memory sa MENU.',2600)}
+ else toast(m==='AUTO'?'Intelligent Auto':m+' mode');
+ if(m!=='P')S.ps=0;
+ explain('mode');dirty();
+}
+function setSwitch(v){if(R.rec)stopRec();S.sw=v;R.screen=R.screen==='menu'?'menu':'live';R.opt=null;R.fn=0;R.m.i=0;toast(v==='photo'?'Still (litrato)':v==='movie'?'Movie (video)':'S&Q (slow & quick)');explain('ctl:modeSwitch');dirty()}
+
+/* ---------------- focus ---------------- */
+function hitSubject(sx,sy){
+ const G=geom(),bx=(sx-G.ox)/G.k,by=(sy-G.oy)/G.k;
+ if(isPhoto())return maskAt(bx,by)>127;
+ if(((bx-300)/46)**2+((by-165)/54)**2<=1)return true;
+ if(by>250&&bx>180-(by-250)*.1&&bx<420+(by-250)*.1)return true;
+ if(Math.hypot(bx-420,by-300)<40||Math.hypot(bx-409,by-128)<34||Math.hypot(bx-404,by-242)<20)return true;
+ return false;
+}
+function afTargetNow(){
+ if(R.touch)return R.touch.subj?'subj':'bg';
+ const a=S.focusArea;
+ if(a==='Center Fix'||a.indexOf('Spot')>=0||a==='Expand Spot')return hitSubject(300,200)?'subj':'bg';
+ return 'subj';
+}
+function doAF(){
+ if(S.focusMode==='MF'){toast('MF: gamitin ang Focus ring slider');return}
+ const t=afTargetNow();R.afTarget=t;R.fd=t==='subj'?optics().sd:SCENES[S.scene].bg;
+ R.afShow=performance.now()+1500;
+ if(S.focusMode!=='AF-C'&&!isMovie())beep();
+ if(S.focusMode==='DMF')syncRingFromFd();
+ setTimeout(renderInfo,1520);dirty();
+}
+function syncRingFromFd(){const v=fdToRing(R.fd);S.ring=v;$('#ring').value=v;ringLabel()}
+const ringToFd=v=>v>=99.5?1e7:300*Math.pow(1e7/300,(v/100)**2.2);
+const fdToRing=fd=>fd>=9e6?100:100*Math.pow(Math.log(fd/300)/Math.log(1e7/300),1/2.2);
+
+/* ---------------- audio ---------------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,dur,when,vol){const a=AC;if(!a||!(S.volume>0))return;try{const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+(when||0),v=(S.volume/15)*0.16*(vol||1);o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+0.005);g.gain.setValueAtTime(v,t0+dur-0.01);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+0.02)}catch(e){}}
+function beep(){if(S.beepShoot==='On'&&!(S.silent==='On'&&!isMovie())){tone(2650,.05,0);tone(2650,.05,.085)}}
+function clickSnd(){
+ if(S.silent==='On'||S.shutterType==='Electronic Shutter')return;const a=AC;if(!a)return;
+ try{for(const w of [0,0.055]){const b=a.createBuffer(1,a.sampleRate*0.03|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.18));const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=w?1800:2600;g.gain.value=.5;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+w)}}catch(e){}
+}
+
+/* ---------------- capture ---------------- */
+function tsNow(){const d=new Date();return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function capture(dOff,quiet){
+ const ex=R.ex,G=geom(),span=S.wind/100*28*ex.t,shake=shakeOf(ex);
+ compose(capX,R.ang,Math.min(span,40));
+ if(shake>0.6){
+  outX.setTransform(1,0,0,1,0,0);outX.drawImage(capC,0,0);const n=clamp(Math.ceil(shake/1.5),3,24),ang=0.6;
+  capX.clearRect(0,0,W,H);for(let j=0;j<n;j++){capX.globalAlpha=1/(j+1);const t=j/(n-1)-0.5;capX.drawImage(outC,Math.cos(ang)*shake*t,Math.sin(ang)*shake*t+Math.sin(j*1.7)*shake*.08)}capX.globalAlpha=1;
+ }
+ const P=buildParams(ex,false,dOff);
+ const src=capX.getImageData(0,0,W,H),dst=capX.createImageData(W,H);
+ processImg(src,dst,Object.assign({},P,{zt:0}),true);
+ capX.putImageData(dst,0,0);
+ const ar=({'3:2':1.5,'4:3':4/3,'16:9':16/9,'1:1':1})[S.aspect];let cw=W,ch=H;if(ar>1.5)ch=Math.round(W/ar);else if(ar<1.5)cw=Math.round(H*ar);
+ outC.width=cw;outC.height=ch;outX.drawImage(capC,(W-cw)/2,(H-ch)/2,cw,ch,0,0,cw,ch);
+ const url=outC.toDataURL('image/jpeg',0.86);outC.width=W;outC.height=H;
+ const [px,py]=pinPos(G);
+ const info={kind:'photo',mode:ex.em,t:ex.t,N:ex.N,iso:ex.iso,autoIso:ex.autoIso,comp:ex.comp+(dOff||0),dMeter:ex.dMeter+(dOff||0),dRender:ex.dRender+(dOff||0),scene:S.scene,cast:wbCast(),shake,tripod:S.tripod,wind:S.wind,
+  pinVisible:!isPhoto()&&px>20&&px<580&&py>20&&py<380,bgBlur:cocPx(G.o.f,ex.N,R.fd,SCENES[S.scene].bg,G.o.crop),subjBlur:cocPx(G.o.f,ex.N,R.fd,G.o.sd,G.o.crop),focal:Math.round(G.o.f),crop:G.o.crop,lens:lensName(),wb:wbName(),dro:S.dro,look:S.pp!=='Off'?S.pp:S.look,time:tsNow(),span};
+ const cap={kind:'photo',url,info,hist:Uint32Array.from(hist)};
+ R.caps.push(cap);autoCmp();R.batt=Math.max(5,R.batt-0.05);
+ if(!quiet){clickSnd()}
+ renderGallery();checkLessons(info);
+ return cap;
+}
+function showReview(cap){
+ const secs={'Off':0,'2 Sec.':2,'5 Sec.':5,'10 Sec.':10}[S.autoReview];if(!secs)return;
+ $('#review img').src=cap.url;$('#review').classList.add('on');R.review={until:performance.now()+secs*1000};
+}
+function shootOnce(){
+ const ex=R.ex;
+ if(ex.t>=1){
+  const wait=Math.min(ex.t,4)*1000,nr=S.longNR==='On';
+  clickSnd();
+  R.busy={until:performance.now()+wait,label:`Exposure: ${fmtTv(ex.t)}${ex.t>4?'<br><small>(pinabilis sa simulator)</small>':''}`,done:()=>{
+   const cap=capture(0,true);
+   if(nr){R.busy={until:performance.now()+wait,label:'Processing…<br><small>Long Exposure NR (dark frame)</small>',done:()=>{showReview(cap);renderUI()}};renderUI()}else{showReview(cap);clickSnd()}
+  }};renderUI();explain('item:longNR');return;
+ }
+ const drv=S.drive;
+ if(drv==='Cont. Bracket'){const ord=S.bracketOrder.indexOf('0 →')===0?[0,-1,1]:[-1,0,1];let c;ord.forEach((o,j)=>setTimeout(()=>{c=capture(o);if(j===2)showReview(c)},j*130));toast('Bracket: 3 kuha (−1, 0, +1 EV)');return}
+ const cap=capture(0);showReview(cap);
+}
+function startTimer(n){
+ R.timer={n,iv:setInterval(()=>{R.timer.n--;if(R.timer.n<=0){clearInterval(R.timer.iv);R.timer=null;renderInfo();shootOnce();return}if(S.beepShoot==='On'&&S.silent==='Off')tone(2650,.05,0);renderInfo()},1000)};
+ if(S.beepShoot==='On'&&S.silent==='Off')tone(2650,.05,0);
+ renderInfo();
+}
+let downT=0,burstT=0;
+function shutterDown(){
+ ac();if(!S.power||R.busy)return;
+ $('#sbtn').classList.add('half');
+ if(R.review){R.review=null;$('#review').classList.remove('on')}
+ if(R.screen!=='live'||R.opt){R.screen='live';R.opt=null;R.m.help=false;R.consumed=true;dirty();return}
+ R.consumed=false;
+ if(isMovie()){if(S.recShutter==='On'){toggleRec();R.consumed=true}return}
+ if(R.timer)return;
+ R.half=true;downT=performance.now();doAF();
+ if(S.drive.indexOf('Cont. Shooting')===0){
+  const fps={'Hi+':10,'Hi':8,'Mid':6,'Lo':3}[S.drive.split(': ')[1]];
+  burstT=setTimeout(()=>{R.burst={n:0,iv:setInterval(()=>{if(R.burst.n>=40){stopBurst();return}capture(0,false);R.burst.n++;renderInfo()},1000/fps)};capture(0,false);R.burst.n=1;renderInfo()},350);
+ }
+}
+function stopBurst(){if(R.burst){clearInterval(R.burst.iv);const n=R.burst.n;R.burst=null;toast(`Burst: ${n} kuha`);const c=R.caps[R.caps.length-1];if(c)showReview(c);renderInfo()}}
+function shutterUp(){
+ $('#sbtn').classList.remove('half');
+ if(!S.power){return}
+ clearTimeout(burstT);
+ if(R.burst){stopBurst();R.half=false;return}
+ if(R.consumed||isMovie()){R.consumed=false;R.half=false;return}
+ if(!R.half)return;
+ R.half=R.halfLock;
+ $('#sbtn').classList.add('full');setTimeout(()=>$('#sbtn').classList.remove('full'),120);
+ const d=S.drive;
+ if(d.indexOf('Self-timer')===0){startTimer(parseInt(d.split(': ')[1]));return}
+ shootOnce();
+ renderInfo();
+}
+
+/* ---------------- video ---------------- */
+function toggleRec(){
+ if(!isMovie()){toast('I-switch muna sa Movie o S&Q para mag-record');explain('ctl:rec');return}
+ if(R.rec)stopRec();else{R.rec={start:performance.now()};if(S.beepRec==='On')tone(2650,.07,0);toast('● REC');renderInfo()}
+}
+function stopRec(){
+ const dur=(performance.now()-R.rec.start)/1000;R.rec=null;if(S.beepRec==='On'){tone(2650,.05,0);tone(2650,.05,.09)}
+ const out=S.sw==='sq'?dur*sqFactor():dur;
+ const url=lv.toDataURL('image/jpeg',0.8),ex=R.ex;
+ const G=geom();const info={kind:'video',fmt:`${S.vFormat} ${S.vFps} ${S.vRec}`,pp:S.pp!=='Off'?(IT.pp.lab(S.pp)):S.look,look:S.pp!=='Off'?S.pp:S.look,t:ex.t,N:ex.N,iso:ex.iso,autoIso:ex.autoIso,mode:ex.em,comp:ex.comp,dRender:ex.dRender,slog:ex.slog,dur:out,time:tsNow(),scene:S.scene,focal:Math.round(G.o.f),crop:G.o.crop,lens:lensName(),wb:wbName(),shake:0};
+ R.caps.push({kind:'video',url,info,dur:out,hist:Uint32Array.from(hist)});autoCmp();renderGallery();checkLessons(info);toast(`Na-save ang clip (${out.toFixed(1)}s)`);renderInfo();
+}
+
+/* ---------------- guide panel ---------------- */
+function explain(id){
+ const K=$('#exK'),T=$('#exT'),B=$('#exB');let k='',t='',b='';
+ if(id==='welcome'){
+  k='Gabay';t='Paano gamitin';
+  b=`<ol><li>Pihitin ang <b>mode dial</b> (itaas) sa A, P, S o M.</li><li>Gamitin ang <b>front dial</b>, <b>rear dial</b> at <b>control wheel</b> para sa aperture, shutter, exposure comp at ISO.</li><li>Pindutin ang <b>shutter</b> para kumuha. Lalabas ang kuha sa LCD at sa Memory card sa ibaba.</li><li>Buksan ang <b>MENU</b> o <b>Fn</b> at pumili ng setting. Lalabas dito ang paliwanag ng bawat isa.</li><li>Palitan ang <b>eksena</b> at <b>lente</b> sa ibaba ng camera para makita ang epekto sa iba't ibang ilaw.</li></ol>`;
+ }else if(id.indexOf('ctl:')===0){const c=CTRL[id.slice(4)];if(!c)return;k='Control';t=c[0];b=`<p>${esc(c[1])}</p>`}
+ else if(id.indexOf('item:')===0){
+  const key=id.slice(5),it=IT[key];if(!it)return;
+  k=menuPath(key)||'Setting';t=it.n;
+  const opts=optList(key);
+  b=`<span class="badge ${it.sim?'sim':'info'}">${it.sim?'Gumagana sa simulator':'Paliwanag lang'}</span>${it.m?`<span class="badge info">${it.m==='v'?'Video':'Litrato'}</span>`:''}<p>${esc(it.d)}</p>`;
+  if(it.t)b+=`<p class="tip">${esc(it.t)}</p>`;
+  if(it.o!=='action'&&it.o!=='info')b+=`<p class="opts">Ngayon: <b>${esc(valLabel(key))}</b>${opts&&opts.length<=12?' · Mga opsyon: '+opts.map(o=>esc(o.l)).join(', '):''}</p>`;
+ }else if(id==='c:ps'){k='Front dial · P mode';t='Program Shift';b=`<p>Sa P mode, pinapalitan mo ang kombinasyon ng aperture at shutter nang hindi nagbabago ang liwanag. May <b>*</b> sa tabi ng P kapag naka-shift. Ibalik sa gitna para mawala ang shift.</p><p class="opts">Shift ngayon: ${fmtEv(S.ps)}</p>`}
+ else if(id==='mode'){const em=effMode();k='Mode dial';t=(S.mode==='MR'?'MR · ':'')+(em==='AUTO'?'Intelligent Auto':em+' mode');b=`<p>${esc(MODE_INFO[em])}</p>`+(S.mode==='MR'?`<p class="tip">MR: tinatawag ang settings na na-save mo gamit ang Camera Set. Memory.</p>`:'')}
+ else if(id==='photo'){const sc=SCENES.photo;k='Eksena';t='Litrato mo (RAW)';
+  b=`<p>Galing ang eksenang ito sa RAW file mo (${esc(sc.shot)}). Totoong RAW data ang ginagamit kaya totoo ang highlights at shadows kapag nag-overexpose o underexpose ka.</p>`;
+  b+='<p><b>Gumagana:</b> exposure, White Balance (≈4600K ang ilaw ayon sa as-shot WB mo), Creative Look, S-Log3, DRO, histogram, zebra, Eye AF frame, at tap-to-focus sa pader o sa subject.</p>';
+  b+='<p class="tip">Subukan: i-set ang M mode sa 1/320 · F2.8 · ISO 6400 (ang settings mo), tapos tingnan ang M.M. meter. Pagkatapos, gamitin ang Sony 50mm F1.2 GM o 85mm F1.4 sa A mode para makita kung gaano pa lalabo ang pader.</p>';
+  b+='<p class="opts">Limitasyon: hindi mapapatalas ang blur na nasa orihinal, crop lang ang zoom (63mm hanggang mga 157mm), hindi mababawasan ang noise ng ISO 6400, at walang pinwheel kaya sa ibang eksena ang shutter-speed practice.</p>';}
+ else if(id==='lens'){const L=LENSES[S.lens],f0=lensF(),f=Math.round(f0*(L.apsc?1.5:1)),mx=L.maxAp(f0);k='Lente';t=L.k==='manual'?'Manual na lente':L.n;
+  b=`<p>${esc(lensInfo())}.</p><p>${esc(lensUse(f))}</p>`;
+  b+=`<p>${mx<=1.4?'Napakaliwanag (F1.2–F1.4): pinakamalakas na bokeh at pinakamagaling sa madilim na lugar, pero napakanipis ng matalas na bahagi, kaya ingat sa focus.':mx<=2?'Maliwanag (F1.8–F2): malakas na bokeh at maganda sa loob ng bahay at gabi.':mx<=2.8?'F2.8: maliwanag para sa zoom; maganda sa event, portrait, at low light.':mx<=4?'F4: magaan at mas mura; kailangan ng mas mataas na ISO o mas mabagal na shutter sa dilim.':'Variable aperture: magaan at abot-kaya, pero dumidilim ang max aperture habang nagzo-zoom.'}</p>`;
+  if(L.zoom&&L.ap[0]!==L.ap[1]&&L.k!=='manual')b+=`<p class="tip">Variable aperture: ${fmtAv(L.ap[0])} sa ${L.fmin}mm, pero ${fmtAv(L.ap[1])} na lang sa ${L.fmax}mm. Subukang i-zoom habang naka-A mode sa pinakamababang F-number.</p>`;
+  if(f>=135)b+=`<p class="tip">Sa mahabang lente, mas madaling lumabo ang kuha dahil sa alog. Sundin ang 1/(focal length): sa ${f}mm, 1/${Math.round(f)} o mas mabilis${L.oss?' (may OSS ang lenteng ito, kaya may dagdag na tulong)':''}.</p>`;
+  if(L.apsc)b+=`<p class="tip">APS-C lens ito. Kapag APS-C/Super 35mm = Auto (default), kusang magka-crop ang a7C II nang 1.5×, kaya parang ${f}mm ang tingin at mga 14MP na lang ang larawan. Kapag Off, magkakaroon ng madilim na sulok (vignetting) dahil hindi abot ng lente ang buong full-frame sensor.</p>`;
+  b+='<p class="opts">'+(L.apsc?'Ang mga lenteng may FE sa pangalan ay full-frame; ang may E lang ay para sa APS-C.':'Full-frame E-mount ang lenteng ito, kaya walang crop sa a7C II.')+' Sa simulator, lumalapit o lumalayo ka nang kaunti sa subject depende sa focal length para manatiling maayos ang framing.</p>';}
+ else if(id==='disp'){k='DISP';t=['Display All Info','No Disp. Info','Histogram','Level'][R.disp];b='<p>Pinapalitan ng DISP (taas ng control wheel) ang impormasyon sa screen. Ang <b>histogram</b> ang pinakamaaasahang paraan para malaman kung tama ang exposure: kapag nakadikit sa kanan ang graph, may nabu-blow out na highlights; kapag nakadikit sa kaliwa, may nawawalang detalye sa dilim.</p>'}
+ K.textContent=k;T.textContent=t;B.innerHTML=b;
+}
+function menuPath(key){for(const t of TABS){if(!t.g)continue;for(const g of t.g)if(g.i.indexOf(key)>=0&&t.n!=='My Menu')return `MENU › ${t.n} › ${g.n}`}return ''}
+function updateGuide(){
+ const ex=R.ex,em=ex.em,sc=SCENES[S.scene],G=geom();
+ $('#eMode').innerHTML=`<span class="mchip">${S.mode==='MR'?'MR·':''}${em==='AUTO'?'AUTO':em}${isMovie()?' · video':''}</span>${esc(MODE_INFO[em])}`;
+ $('#eTv').textContent=fmtTv(ex.t);$('#eAv').textContent=fmtAv(ex.N);$('#eIso').textContent=(ex.autoIso?'A ':'')+ex.iso;
+ const dv=ex.dRender;$('#ePin').style.left=(clamp(dv,-3,3)+3)/6*100+'%';
+ const a=Math.abs(dv);
+ const slogN=ex.slog?' (Sa S-Log3, normal lang na mukhang madilim at kupas; karaniwang +1 hanggang +2.)':'';
+ $('#eVerdict').textContent=(a<=0.35?'Tama ang liwanag ng eksena':dv>0?(a>1.5?'Sobrang liwanag':'Medyo maliwanag'):(a>1.5?'Sobrang dilim':'Medyo madilim'))+` (${fmtEv(dv)} EV kumpara sa average)`+slogN;
+ const notes=[];
+ const f=G.o.f,fd=R.fd,[n1,n2]=dofRange(f,ex.N,fd);
+ const fdTxt=fd>9e6?'∞':(fd/1000).toFixed(fd<3000?2:1)+' m';
+ notes.push(`Focus sa ${(S.focusMode==='MF'||R.afTarget==='mf')?'focus ring':R.afTarget==='bg'?'background':'subject'} (${fdTxt}). Matalas mula ${(n1/1000).toFixed(2)} m hanggang ${n2===Infinity?'∞':(n2/1000).toFixed(2)+' m'}.`);
+ const dB=cocPx(f,ex.N,fd,sc.bg,G.o.crop),dS=cocPx(f,ex.N,fd,G.o.sd,G.o.crop);
+ if(sc.photo){const d0=cocPx(sc.f0,sc.N0,sc.sd,sc.bg,1);
+  notes.unshift(`Litrato mo: ${esc(sc.shot)}. Sa orihinal mong settings, mga ${fmtEv(meterEV(sc,'M')-sc.ev0)} EV ito ayon sa M.M. meter ng simulator.`);
+  if(!PH.ready)notes.push('Naglo-load pa ang litrato…');
+  if(G.o.zlow)notes.push(`Hindi na makakapag-wide lampas sa orihinal na 63mm; buong kuha na ang nakikita. Gumagana pa rin ang blur ng ${Math.round(G.o.feq)}mm.`);
+  if(G.o.zcap)notes.push('<span class="w">Lampas na sa resolution ng litrato: hanggang mga 157mm lang ang kayang i-crop.</span>');
+  if(ex.iso<SCENES.photo.iso0)notes.push('Kuha sa ISO 6400 ang orihinal, kaya hindi na mababawasan ang noise kahit ibaba ang ISO; liwanag lang ang magbabago.');
+  notes.push(dS>2.5?'<span class="w">Malabo ang subject (wala sa focus).</span>':dB<=d0+0.5?'Ganito na ang blur ng pader sa orihinal mong kuha; hindi na ito mapapatalas pa.':dB>12?'Malakas ang bokeh: mas malabo ang pader kaysa sa orihinal.':'Bahagyang mas malabo ang pader kaysa sa orihinal.');
+ }else notes.push(dS>2.5?`<span class="w">Malabo ang subject (wala sa focus).</span>`:dB>9?'Malakas ang bokeh: malabong-malabo ang background.':dB>3.5?'Katamtamang blur ng background.':'Halos matalas din ang background (malalim ang depth of field).');
+ if(!isMovie()){const sh=shakeOf(ex);if(sh>0.6)notes.push(`<span class="w">Babala: baka lumabo dahil sa alog ng kamay sa ${fmtTv(ex.t)} at ${Math.round(G.o.feq)}mm. Bilisan ang shutter, i-on ang SteadyShot, o i-tripod.</span>`)}
+ if(S.wind>5&&!sc.photo){const sp=S.wind/100*28*ex.t;notes.push(sp<0.06?'Pinwheel: mafi-freeze ang ikot.':sp<0.5?'Pinwheel: bahagyang blur ng ikot.':'Pinwheel: malakas na motion blur (makikita sa kuha, hindi sa live view).')}
+ if(G.o.vig)notes.push('<span class="w">Madilim ang mga sulok: APS-C lens ito pero naka-Off ang APS-C/Super 35mm. Ibalik sa Auto o On.</span>');
+ const cast=wbCast();if(Math.abs(cast)>0.12)notes.push(`<span class="w">Kulay: ${cast>0?'masyadong kahel/warm':'masyadong asul/cool'}. Ayusin ang White Balance.</span>`);
+ if(ex.iso>=6400)notes.push(`${ex.iso>=25600?'<span class="w">':''}ISO ${ex.iso}: ${ex.iso>=25600?'maraming noise.</span>':'may kapansin-pansing noise.'}`);
+ if(isMovie()){const ideal=1/(2*fpsNum());const r=ex.t/ideal;notes.push(r>0.7&&r<1.45?`Shutter ${fmtTv(ex.t)} sa ${S.vFps}: pasok sa 180° rule.`:`<span class="w">Shutter ${fmtTv(ex.t)} sa ${S.vFps}: ${r<0.7?'mas mabilis':'mas mabagal'} sa 180° rule (ideal ≈ ${fmtTv(ideal)}).</span>`)}
+ if(ex.blinkT&&ex.t<=1/3999&&ex.dRender>0.2)notes.push('<span class="w">Kulang ang 1/4000 sa ganitong liwanag: taasan ang F-number, ibaba ang ISO, o gumamit ng ND filter (karaniwan sa F1.2–F1.8 sa tirik na araw).</span>');
+ if(ex.blinkT||ex.blinkN)notes.push('<span class="w">Kumikislap ang value sa LCD: lampas na sa kaya ng camera/lente, kaya hindi tama ang exposure.</span>');
+ $('#eNotes').innerHTML=notes.map(n=>`<li>${n}</li>`).join('');
+}
+
+/* ---------------- lessons ---------------- */
+const LESSONS=[
+ {id:'bokeh',n:'Gawing malabo ang background (bokeh)',h:'Lente na F1.2–F2 (hal. 50mm o 85mm) · Mode A · pinakamababang F-number · kumuha ng litrato',ok:c=>c&&c.kind==='photo'&&c.mode==='A'&&c.N<=2.01&&c.bgBlur>=8&&c.subjBlur<2},
+ {id:'freeze',n:'I-freeze ang umiikot na pinwheel',h:'Mode S · 1/1000 o mas mabilis · hangin 40+',ok:c=>c&&c.kind==='photo'&&c.t<=1/999&&c.wind>=40&&c.pinVisible},
+ {id:'blur',n:'Ipakita ang ikot ng pinwheel (motion blur)',h:'Mode S · 1/15 o mas mabagal · tripod o SteadyShot para walang alog',ok:c=>c&&c.kind==='photo'&&c.t>=1/15.5&&c.wind>=40&&c.shake<0.6&&c.pinVisible},
+ {id:'manual',n:'Tamang exposure sa Manual mode',h:'Mode M · ISO na hindi AUTO · i-adjust hanggang M.M. ≈ ±0.3',ok:c=>c&&c.kind==='photo'&&c.mode==='M'&&!c.autoIso&&Math.abs(c.dMeter)<=0.34},
+ {id:'wb',n:'Tamang kulay sa loob ng bahay',h:'Eksena: Loob ng bahay · White Balance: Incandescent o C.Temp 3200K',ok:c=>c&&c.kind==='photo'&&c.scene==='indoor'&&Math.abs(c.cast)<0.06},
+ {id:'spot',n:'Tamang liwanag ng mukha sa backlit na eksena',h:'Eksena: Labas, maaraw · Metering: Spot, o exposure comp na +0.7 hanggang +1.0',ok:c=>c&&c.kind==='photo'&&c.scene==='sun'&&Math.abs(c.dRender+(SCENES.sun.subj-SCENES.sun.avg))<=0.4},
+ {id:'night',n:'Malinaw na kuha sa gabi kahit walang tripod',h:'Eksena: Gabi · walang tripod · SteadyShot On · ISO AUTO o mataas na ISO',ok:c=>c&&c.kind==='photo'&&c.scene==='night'&&!c.tripod&&c.shake<0.6&&Math.abs(c.dRender+0.4)<=1},
+ {id:'beep',n:'Patayin ang beep ng focus',h:'MENU › Setup › Sound Option › Audio Signal(Shooting): Off',ok:()=>S.beepShoot==='Off'},
+ {id:'slog',n:'Mag-record ng S-Log3 na video',h:'Switch: Movie · Picture Profile: PP8 o PP9 · REC nang 3 segundo o higit',ok:c=>c&&c.kind==='video'&&c.slog&&c.dur>=3}];
+function checkLessons(c){
+ let nw=null;for(const l of LESSONS){if(done[l.id])continue;let ok=false;try{ok=l.ok(c)}catch(e){}if(ok){done[l.id]=1;nw=l}}
+ if(nw){toast('✓ Pagsasanay: '+nw.n,2600)}
+ renderLessons();save();
+}
+function renderLessons(){
+ $('#lesL').innerHTML=LESSONS.map(l=>`<li class="${done[l.id]?'done':''}"><span class="ck"></span><span><b>${esc(l.n)}</b><small>${esc(l.h)}</small></span></li>`).join('');
+ $('#lesN').textContent=`${LESSONS.filter(l=>done[l.id]).length}/${LESSONS.length}`;
+}
+
+/* ---------------- gallery ---------------- */
+function lensName(){const L=LENSES[S.lens];return L.k==='manual'?`Manual ${lensF()}mm ${fmtAv(L.maxAp(lensF()))}`:L.n}
+function wbName(){return S.wb==='C.Temp./Filter'?S.wbK+'K':S.wb}
+R.cmp=[null,null];R.cmpMode='side';R.cmpManual=false;R.wipe=50;
+function autoCmp(){if(R.cmpManual)return;const n=R.caps.length;R.cmp=[R.caps[n-2]||null,R.caps[n-1]||null]}
+function renderGallery(){
+ const s=$('#strip');$('#galN').textContent=R.caps.length?`(${R.caps.length})`:'';
+ R.cmp=R.cmp.map(c=>R.caps.indexOf(c)>=0?c:null);if(!R.cmp[0]&&R.cmp[1])R.cmp=[R.cmp[1],null];
+ $('#galSub').textContent=R.caps.length?'I-tap ang dalawang kuha para ihambing (A at B). ▶ = buksan sa LCD.':'';
+ if(!R.caps.length){s.innerHTML='<p class="empty">Wala pang kuha. Pindutin ang shutter (o Space). Dito lalabas ang bawat kuha kasama ang settings nito, para maihambing mo.</p>';$('#cmp').innerHTML='';return}
+ s.innerHTML=R.caps.map((c,i)=>{const x=c.info,ti=R.cmp.indexOf(c),tg=ti<0?'':'AB'[ti];return `<div class="shot ${tg?'sel':''}"><button class="pick" data-i="${i}" aria-pressed="${!!tg}" aria-label="Kuha ${i+1}${tg?', napili bilang '+tg:''}"><img src="${c.url}" alt=""><div class="cap2">${c.kind==='video'?`<b>Video ${x.dur.toFixed(1)}s</b><br>${esc(x.pp)} · ISO ${x.iso}`:`<b>${fmtTv(x.t)} · ${fmtAv(x.N)} · ISO ${x.iso}</b><br>${x.mode} · ${x.focal}mm · ${esc(x.look)}${x.shake>0.6?' · may alog':''}`}</div></button>${tg?`<span class="tag">${tg}</span>`:''}<button class="tolcd" data-lcd="${i}" aria-label="Buksan sa LCD"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#fff"/></svg></button></div>`}).reverse().join('');
+ renderCompare();
+}
+function cmpRows(a,b){
+ const v=(x,f)=>x?f(x.info):'—';
+ const rows=[
+  ['Mode',x=>(x.kind==='video'?'Video · ':'')+(x.mode||'—')],
+  ['Shutter',x=>fmtTv(x.t)],['Aperture',x=>fmtAv(x.N)],['ISO',x=>(x.autoIso?'AUTO ':'')+x.iso],
+  ['Exposure comp',x=>x.comp===undefined?'—':fmtEv(x.comp)],
+  ['Liwanag vs average',x=>x.dRender===undefined?'—':fmtEv(x.dRender)+' EV'],
+  ['Lente',x=>x.lens||'—'],['Focal length',x=>x.focal?x.focal+'mm'+(x.crop>1?' (×1.5 crop)':''):'—'],
+  ['White Balance',x=>x.wb||'—'],['Look / Profile',x=>x.look||'—'],['DRO',x=>x.dro||'—'],
+  ['Eksena',x=>SCENES[x.scene]?SCENES[x.scene].n:'—'],['Oras',x=>x.time]];
+ return rows.map(([n,f])=>{const A=v(a,f),B=v(b,f),d=a&&b&&A!==B&&n!=='Oras';return `<tr><th scope="row">${n}</th><td class="${d?'df':''}">${esc(A)}</td><td class="${d?'df':''}">${esc(B)}</td></tr>`}).join('');
+}
+function cmpNotes(a,b){
+ const A=a.info,B=b.info,n=[];
+ const st=(x,y)=>Math.round(x*10)/10;
+ if(A.scene!==B.scene)n.push('Magkaibang eksena ang dalawang kuha, kaya hindi direktang maihahambing ang liwanag at kulay.');
+ if(A.dRender!==undefined&&B.dRender!==undefined&&A.scene===B.scene){
+  const dd=B.dRender-A.dRender;
+  if(Math.abs(dd)>=0.3){
+   const parts=[],sh=log2(B.t/A.t),ap=2*log2(A.N/B.N),is=log2(B.iso/A.iso);
+   if(Math.abs(sh)>=0.3)parts.push(`shutter ${fmtTv(A.t)} → ${fmtTv(B.t)} (${sh>0?'+':''}${st(sh)} stop)`);
+   if(Math.abs(ap)>=0.3)parts.push(`aperture ${fmtAv(A.N)} → ${fmtAv(B.N)} (${ap>0?'+':''}${st(ap)} stop)`);
+   if(Math.abs(is)>=0.3)parts.push(`ISO ${A.iso} → ${B.iso} (${is>0?'+':''}${st(is)} stop)`);
+   n.push(`Mas ${dd>0?'maliwanag':'madilim'} ang B nang ${fmtEv(Math.abs(dd)).replace('+','')} EV${parts.length?': dahil sa '+parts.join(', '):''}.`);
+  }else n.push('Halos pareho ang liwanag ng dalawa'+((A.t!==B.t||A.N!==B.N||A.iso!==B.iso)?', kahit magkaiba ang settings: nagbalanse ang shutter, aperture at ISO (exposure triangle).':'.'));
+ }
+ if(A.bgBlur!==undefined&&B.bgBlur!==undefined&&A.scene===B.scene){
+  const r=(B.bgBlur+0.5)/(A.bgBlur+0.5);
+  if(r>1.35||r<0.74){const m=r>1?'B':'A',o=r>1?'A':'B',X=r>1?B:A,Y=r>1?A:B;n.push(`Mas malabo ang background sa ${m} (${fmtAv(X.N)} sa ${X.focal}mm, laban sa ${fmtAv(Y.N)} sa ${Y.focal}mm): ${X.N<Y.N?'mas malaking aperture':'mas mahabang focal length'} = mas manipis na depth of field.`)}
+ }
+ for(const [L,X] of [['A',A],['B',B]]){if(X.subjBlur>2.5)n.push(`Wala sa focus ang subject sa ${L}.`);if(X.shake>0.6)n.push(`May alog (camera shake) sa ${L} dahil sa mabagal na shutter na ${fmtTv(X.t)} sa ${X.focal}mm.`)}
+ if(A.span!==undefined&&B.span!==undefined&&A.pinVisible&&B.pinVisible&&A.wind>5){const f=x=>x<0.06?'naka-freeze':x<0.5?'bahagyang malabo':'malakas na motion blur';if(f(A.span)!==f(B.span))n.push(`Pinwheel: ${f(A.span)} sa A (${fmtTv(A.t)}), ${f(B.span)} sa B (${fmtTv(B.t)}).`)}
+ const ia=log2(B.iso/A.iso);if(Math.abs(ia)>=1&&Math.max(A.iso,B.iso)>=1600){const hi=ia>0?'B':'A';const lowIso=Math.min(A.iso,B.iso);n.push(`Mas mataas ang ISO sa ${hi} (${Math.max(A.iso,B.iso)} laban sa ${lowIso}), kaya mas maraming noise.${A.scene==='photo'&&lowIso<6400?' (Sa litrato mo, ISO 6400 na ang orihinal kaya hindi na nababawasan ang noise sa mas mababang ISO.)':''}`)}
+ if(A.wb!==B.wb&&A.wb&&B.wb)n.push(`Iba ang kulay dahil sa White Balance: ${A.wb} (A) laban sa ${B.wb} (B).`);
+ if(A.look!==B.look&&A.look&&B.look)n.push(`Iba ang itsura dahil sa ${/^PP/.test(A.look+B.look)?'Picture Profile':'Creative Look'}: ${A.look} (A) laban sa ${B.look} (B).`);
+ if(!n.length)n.push('Pareho ang mahahalagang settings ng dalawang kuha.');
+ return n;
+}
+function renderCompare(){
+ const el=$('#cmp'),[a,b]=R.cmp;
+ if(!a&&!b){el.innerHTML='';return}
+ const fig=(c,L)=>c?`<figure><img src="${c.url}" alt="Kuha ${L}"><figcaption><b>${L}</b>${c.kind==='video'?'Video · ':''}${fmtTv(c.info.t)} · ${fmtAv(c.info.N)} · ISO ${c.info.iso} · ${c.info.focal}mm</figcaption></figure>`:`<div class="ph">Pumili ng isa pang kuha sa itaas para maging ${L}.</div>`;
+ let view;
+ if(R.cmpMode==='wipe'&&a&&b)view=`<div class="wipe" id="wipe" style="--p:${R.wipe}%"><img src="${b.url}" alt="Kuha B"><img class="wa" src="${a.url}" alt="Kuha A"><div class="bar"></div><span class="wl2 l"><b>A</b></span><span class="wl2 r"><b>B</b></span><input type="range" min="0" max="100" step="0.5" value="${R.wipe}" id="wipeIn" aria-label="Slider ng paghahambing, A sa kaliwa at B sa kanan"></div>`;
+ else view=`<div class="cg">${fig(a,'A')}${fig(b,'B')}</div>`;
+ el.innerHTML=`<div class="cmph"><h3>Paghahambing</h3><div class="seg"><button type="button" data-cm="side" class="${R.cmpMode==='side'?'on':''}">Magkatabi</button><button type="button" data-cm="wipe" class="${R.cmpMode==='wipe'?'on':''}" ${a&&b?'':'disabled'}>Slider</button><button type="button" data-swap="1" ${a&&b?'':'disabled'}>Palitan A ↔ B</button></div></div>${view}
+ <div class="scroll"><table class="ctab"><thead><tr><th></th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>${cmpRows(a,b)}</tbody></table></div>
+ ${a&&b?`<ul class="cnotes">${cmpNotes(a,b).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`;
+}
+$('#gallery').addEventListener('click',e=>{
+ const lc=e.target.closest('[data-lcd]');
+ if(lc){R.play=+lc.dataset.lcd;R.screen='play';R.opt=null;R.disp=0;S.power=true;dirty();$('#stageWrap').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ const pk=e.target.closest('.pick');
+ if(pk){const c=R.caps[+pk.dataset.i];R.cmpManual=true;const ix=R.cmp.indexOf(c);
+  if(ix>=0){R.cmp[ix]=null;if(ix===0){R.cmp=[R.cmp[1],null]}}
+  else if(!R.cmp[0])R.cmp[0]=c;else if(!R.cmp[1])R.cmp[1]=c;else R.cmp=[R.cmp[1],c];
+  renderGallery();return}
+ const cm=e.target.closest('[data-cm]');if(cm){R.cmpMode=cm.dataset.cm;renderCompare();return}
+ if(e.target.closest('[data-swap]')){R.cmp=[R.cmp[1],R.cmp[0]];renderGallery();return}
+});
+$('#gallery').addEventListener('input',e=>{if(e.target.id==='wipeIn'){R.wipe=+e.target.value;$('#wipe').style.setProperty('--p',R.wipe+'%')}});
+{let wd=false;const setW=e=>{const w=$('#wipe');if(!w)return;const r=w.getBoundingClientRect();R.wipe=clamp((e.clientX-r.left)/r.width*100,0,100);w.style.setProperty('--p',R.wipe+'%');const i=$('#wipeIn');if(i)i.value=R.wipe};
+ $('#gallery').addEventListener('pointerdown',e=>{if(e.target.id!=='wipeIn')return;wd=true;try{e.target.setPointerCapture(e.pointerId)}catch(_){}setW(e)});
+ $('#gallery').addEventListener('pointermove',e=>{if(wd&&e.target.id==='wipeIn')setW(e)});
+ addEventListener('pointerup',()=>{wd=false});}
+
+/* ---------------- scene bar ---------------- */
+function syncControls(){
+ $('#segScene').innerHTML=Object.entries(SCENES).map(([k,v])=>`<button type="button" class="${S.scene===k?'on':''}" data-scene="${k}">${v.n}</button>`).join('');
+ $('#lensSel').value=S.lens;$('#manAp').value=String(S.manAp||2.8);$('#manBox').hidden=S.lens!=='manual';$('#lensInfo').textContent=lensInfo();
+ const L=LENSES[S.lens],f=lensF(),z=$('#zoom');z.disabled=!L.zoom;z.value=L.zoom?Math.round(1000*Math.log(f/L.fmin)/Math.log(L.fmax/L.fmin)):0;$('#zoomV').textContent=f+'mm · max '+fmtAv(L.maxAp(f))+(optics().crop>1?` (×1.5 crop ≈ ${Math.round(optics().feq)}mm)`:'')+(L.zoom?'':' (prime: walang zoom)');
+ $('#wind').value=S.wind;$('#wind').disabled=isPhoto();$('#windV').textContent=isPhoto()?'walang pinwheel sa litrato':S.wind===0?'walang hangin':S.wind<35?'mahina':S.wind<70?'katamtaman':'malakas';
+ const mf=S.focusMode==='MF'||S.focusMode==='DMF';$('#ring').disabled=!mf;ringLabel();
+ $('#tripod').checked=!!S.tripod;
+ // camera controls
+ $('#mring').style.transform=$('#mlabs').style.transform=`rotate(${-MODES.indexOf(S.mode)*44}deg)`;
+ document.querySelectorAll('#modeSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.sw===S.sw));
+ $('#pring').classList.toggle('off',!S.power);$('#plever').textContent=S.power?'ON':'OFF';
+ $('#halfb').classList.toggle('on',R.halfLock);
+}
+function ringLabel(){const mf=S.focusMode==='MF'||S.focusMode==='DMF';const fd=mf?ringToFd(+$('#ring').value):R.fd;$('#ringV').textContent=mf?(fd>9e6?'∞':(fd/1000).toFixed(2)+' m'):'para sa MF/DMF lang'}
+$('#sceneBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.scene){S.scene=b.dataset.scene;R.touch=null;if(R.afTarget==='bg')R.fd=SCENES[S.scene].bg;LC.bg=LC.sb='';if(isPhoto()){loadPhoto();explain('photo')}toast(SCENES[S.scene].n);dirty()}
+ if(b.dataset.lens){S.lens=b.dataset.lens;setVal('lens',S.lens);toast(LENSES[S.lens].n)}});
+$('#zoom').addEventListener('input',e=>{const L=LENSES[S.lens];if(!L.zoom)return;S.focal=Math.round(L.fmin*Math.pow(L.fmax/L.fmin,+e.target.value/1000));setVal('focal',S.focal)});
+{const groups={};LENS_RAW.forEach(r=>{(groups[r[1]]=groups[r[1]]||[]).push(r)});
+ $('#lensSel').innerHTML=Object.entries(groups).map(([b,arr])=>b==='Manual'?arr.map(r=>`<option value="${r[0]}">— Manual —</option>`).join(''):`<optgroup label="${b}">${arr.map(r=>`<option value="${r[0]}">${esc(r[2])}</option>`).join('')}</optgroup>`).join('');
+ $('#manAp').innerHTML=AV.filter(a=>a<=8).map(a=>`<option value="${a}">${fmtAv(a)}</option>`).join('');}
+$('#lensSel').addEventListener('change',e=>{if(!LENSES[e.target.value])return;S.lens=e.target.value;const L=LENSES[S.lens];if(S.lens==='manual'&&(S.focal<12||S.focal>600))S.focal=50;else if(L.zoom&&(S.focal<L.fmin||S.focal>L.fmax))S.focal=L.fmin;setVal('lens',S.lens);toast(L.k==='manual'?'Manual na lente':L.n);explain('lens')});
+$('#manAp').addEventListener('change',e=>{S.manAp=+e.target.value;setVal('manAp',S.manAp);explain('lens')});
+function lensInfo(){const L=LENSES[S.lens],f=lensF();
+ const ap=L.k==='manual'?fmtAv(S.manAp||2.8):(L.ap[0]===L.ap[1]?fmtAv(L.ap[0]):fmtAv(L.ap[0])+'–'+fmtAv(L.ap[1]).slice(1));
+ return `${L.k==='manual'?'Focal length '+f+'mm (12–600mm)':L.zoom?'Zoom '+L.fmin+'–'+L.fmax+'mm':'Prime '+L.fmin+'mm'} · max ${ap} · hanggang ${fmtAv(L.mn)}${L.oss?' · may optical stabilization':''}${L.apsc?' · APS-C lens (≈'+Math.round(f*1.5)+'mm sa full-frame)':''}${L.k==='manual'?' · itakda ang focal length sa Zoom slider':''}`}
+function lensUse(f){return f<=20?'Ultra-wide: landscape, loob ng bahay, architecture, at vlog na hawak ang camera.':f<=30?'Wide: landscape, travel, group photo, at street.':f<=40?'Pang-araw-araw at street photography; malapit sa natural na tingin ng mata.':f<=60?'Standard: all-around, portrait na kita ang paligid, pagkain, at street.':f<=105?'Portrait: maganda ang proporsyon ng mukha at madaling ma-blur ang background.':f<=200?'Telephoto: portrait na malakas ang compression, event, at stage.':'Super-telephoto: sports, ibon at wildlife, at malalayong subject.'}
+$('#wind').addEventListener('input',e=>{S.wind=+e.target.value;dirty()});
+$('#ring').addEventListener('input',e=>{S.ring=+e.target.value;R.fd=ringToFd(S.ring);R.afTarget='mf';if(S.mfAssist==='On'&&S.focusMode==='MF'){R.mag=true;clearTimeout(R.mfT);R.mfT=setTimeout(()=>{R.mag=false;dirty()},1800)}ringLabel();dirty()});
+$('#tripod').addEventListener('change',e=>{S.tripod=e.target.checked;dirty()});
+$('#tripod').addEventListener('click',e=>{if(e.detail>0)setTimeout(()=>e.target.blur(),0)});
+['#zoom','#wind','#ring'].forEach(q=>$(q).addEventListener('pointerup',e=>e.target.blur()));
+
+/* ---------------- camera control events ---------------- */
+function flashBtn(b){const id={menu:'menuBtn',fn:'fnBtn',afon:'afon',play:'playBtn',c1:'c1',c2:'c2',rec:'recBtn'}[b];if(id){const e=document.getElementById(id);e.classList.add('pr');setTimeout(()=>e.classList.remove('pr'),110)}
+ if(b==='center'){const w=$('#wheel');w.classList.add('pr-c');setTimeout(()=>w.classList.remove('pr-c'),110)}}
+function animDial(d,s){if(d==='wheel'){R.wheelA+=s*12;$('#wring').style.transform=`rotate(${R.wheelA}deg)`}else if(d==='rear'){R.rearA+=s*15;$('#rearDial').style.transform=`rotate(${R.rearA}deg)`}else if(d==='front'){R.frontX+=s*3;$('#frontDial').style.backgroundPosition=`${R.frontX}px 0`}}
+[['menuBtn','menu'],['fnBtn','fn'],['afon','afon'],['playBtn','play'],['c1','c1'],['c2','c2'],['recBtn','rec']].forEach(([id,b])=>document.getElementById(id).addEventListener('click',()=>press(b)));
+$('#plever').addEventListener('click',e=>{e.stopPropagation();press('power')});
+$('#halfb').addEventListener('click',()=>{if(!S.power)return;R.halfLock=!R.halfLock;R.half=R.halfLock;if(R.halfLock){R.screen='live';R.opt=null;doAF()}else renderInfo();syncControls()});
+const sb=$('#sbtn');
+sb.addEventListener('pointerdown',e=>{e.preventDefault();sb.setPointerCapture(e.pointerId);shutterDown()});
+sb.addEventListener('pointerup',()=>shutterUp());
+sb.addEventListener('pointercancel',()=>{clearTimeout(burstT);stopBurst();R.half=false;sb.classList.remove('half')});
+$('#modeSwitch').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSwitch(b.dataset.sw)});
+// mode dial labels
+$('#mlabs').innerHTML='';
+{const ring=$('#mlabs');MODES.forEach((m,i)=>{const a=i*44*Math.PI/180;const el=document.createElement('div');el.className='mlab';el.textContent=m;el.style.transform=`translate(${Math.sin(a)*36}px,${-Math.cos(a)*36}px) rotate(${i*44}deg)`;el.dataset.m=m;ring.appendChild(el)})}
+$('#modeDial').addEventListener('click',e=>{const l=e.target.closest('.mlab');if(l)setMode(l.dataset.m);else rotate('mode',e.shiftKey?-1:1)});
+function wheelScroll(el,dial){el.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-(el._wt||0)<60)return;el._wt=now;rotate(dial,(e.deltaY||e.deltaX)>0?1:-1)},{passive:false})}
+wheelScroll($('#modeDial'),'mode');wheelScroll($('#frontDial'),'front');wheelScroll($('#rearDial'),'rear');wheelScroll($('#wheel'),'wheel');
+function dragDial(el,dial,mode){
+ let st=null;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();st={x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,acc:0,moved:false,a:Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),r};});
+ el.addEventListener('pointermove',e=>{if(!st)return;
+  if(mode==='x'){const dx=e.clientX-st.x;if(Math.abs(dx)>4)st.moved=true;while(dx-st.acc>14){st.acc+=14;rotate(dial,1)}while(dx-st.acc<-14){st.acc-=14;rotate(dial,-1)}}
+  else{const a=Math.atan2(e.clientY-st.cy,e.clientX-st.cx);let da=a-st.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;if(Math.hypot(e.clientX-st.x,e.clientY-st.y)>6)st.moved=true;if(st.moved){st.acc+=da;st.a=a;while(st.acc>0.42){st.acc-=0.42;rotate(dial,1)}while(st.acc<-0.42){st.acc+=0.42;rotate(dial,-1)}}}});
+ el.addEventListener('pointerup',e=>{if(!st)return;const s=st;st=null;if(s.moved)return;
+  const x=e.clientX-s.cx,y=e.clientY-s.cy;
+  if(dial==='wheel'){const rr=Math.hypot(x,y)/(s.r.width/2);if(rr<0.3){press('center');return}if(Math.abs(x)>Math.abs(y))press(x>0?'right':'left');else press(y>0?'down':'up')}
+  else rotate(dial,x>=0?1:-1)});
+ el.addEventListener('pointercancel',()=>{st=null});
+}
+dragDial($('#wheel'),'wheel','a');dragDial($('#rearDial'),'rear','a');dragDial($('#frontDial'),'front','x');
+// help on hover/focus
+document.querySelectorAll('[data-help]').forEach(el=>{const f=()=>{if(el.dataset.help==='lcd'&&R.screen!=='live')return;explain('ctl:'+el.dataset.help)};el.addEventListener('mouseenter',f);el.addEventListener('focus',f)});
+// LCD touch
+lcd.addEventListener('click',e=>{
+ if(!S.power)return;
+ const r=lcd.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*600,sy=(e.clientY-r.top)/r.height*400;
+ const t=e.target.closest('[data-tab],[data-grp],[data-item],[data-dash],[data-opt],[data-fn],[data-k],[data-del]');
+ if(t){const d=t.dataset;
+  if(d.tab!==undefined){R.m.tab=+d.tab;R.m.g=0;R.m.i=0;R.m.col=TABS[R.m.tab].dash?2:1;R.m.help=false;renderUI()}
+  else if(d.grp!==undefined){R.m.g=+d.grp;R.m.i=0;R.m.col=2;const k=curItemKey();if(k)explain('item:'+k);renderUI()}
+  else if(d.item!==undefined){const i=+d.item;if(R.m.col===2&&R.m.i===i)openOpt(curItemKey(),'menu');else{R.m.i=i;R.m.col=2;explain('item:'+curItemKey());renderUI()}}
+  else if(d.dash!==undefined){const i=+d.dash;R.m.col=2;if(R.m.i===i)openOpt(curItemKey(),'dash');else{R.m.i=i;explain('item:'+curItemKey());renderUI()}}
+  else if(d.opt!==undefined){const i=+d.opt;if(R.opt.kind==='confirm'){R.opt.idx=i;optOK()}else if(R.opt.idx===i)optOK();else{optMove(i-R.opt.idx)}}
+  else if(d.fn!==undefined){const i=+d.fn;if(R.fn===i)openOpt(fnList()[i],'fn');else{R.fn=i;explain('item:'+fnList()[i]);renderUI()}}
+  else if(d.del!==undefined){R.del.idx=+d.del;press('center')}
+  else if(d.k)press(d.k);
+  return}
+ if(R.opt&&R.opt.kind==='num'){press(sy<200?'up':'down');return}
+ if(R.screen!=='live'||R.opt||R.busy)return;
+ if(R.review){R.review=null;$('#review').classList.remove('on');return}
+ if(S.touch!=='On'||S.touchFunc==='Off'){toast('Touch: naka-off');return}
+ if(S.focusMode==='MF'){toast('MF: gamitin ang Focus ring');return}
+ const subj=hitSubject(sx,sy);R.touch={x:sx,y:sy,subj};doAF();toast(subj?'Focus: subject':'Focus: background');
+ explain('item:focusArea');
+ if(S.touchFunc==='Touch Shutter'&&!isMovie())setTimeout(shootOnce,220);
+});
+// keyboard
+const held={};
+addEventListener('keydown',e=>{
+ const tg=e.target;if(tg.matches('input[type=range],input[type=text],select,textarea'))return;if(tg.matches('input[type=checkbox]')&&e.key===' ')return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;
+ const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'center',m:'menu',M:'menu',f:'fn',F:'fn',p:'play',P:'play',a:'afon',A:'afon','1':'c1',Backspace:'c2',Delete:'c2',r:'rec',R:'rec'};
+ if(k===' '){e.preventDefault();if(!held.sp){held.sp=1;shutterDown()}return}
+ if(k==='h'||k==='H'){if(!held.h){held.h=1;R.half=true;doAF()}return}
+ if(map[k]){if(e.target.closest&&e.target.closest('button')&&k==='Enter')return;e.preventDefault();press(map[k]);return}
+ const rot={q:['front',-1],e:['front',1],Q:['front',-1],E:['front',1],z:['rear',-1],c:['rear',1],Z:['rear',-1],C:['rear',1],',':['wheel',-1],'.':['wheel',1],'[':['mode',-1],']':['mode',1]}[k];
+ if(rot){e.preventDefault();rotate(rot[0],rot[1]);return}
+ if(k==='v'||k==='V'){const o=['photo','movie','sq'];setSwitch(o[(o.indexOf(S.sw)+1)%3])}
+});
+addEventListener('keyup',e=>{if(e.key===' '){held.sp=0;shutterUp()}if(e.key==='h'||e.key==='H'){held.h=0;R.half=R.halfLock;renderInfo()}});
+
+/* ---------------- layout ---------------- */
+const wrap=$('#stageWrap'),stage=$('#stage');
+function layout(){
+ const w=wrap.clientWidth,compact=w<620;
+ document.body.classList.toggle('compact',compact);
+ if(compact){stage.style.transform='';wrap.style.height='';const lw=$('#lcdWrap').clientWidth;lcd.style.setProperty('--ls',(lw/600).toFixed(4))}
+ else{const s=Math.min(1.12,w/980);stage.style.transform=`scale(${s})`;wrap.style.height=(690*s)+'px';lcd.style.setProperty('--ls','1')}
+}
+const ro=new ResizeObserver(layout);ro.observe(wrap);
+if(matchMedia('(hover:none)').matches)$('#kbdHint').textContent='I-tap ang mga button; i-drag ang mga dial para pihitin.';
+
+/* ---------------- boot ---------------- */
+if(!LENSES[S.lens])S.lens='kit';
+if(!SCENES[S.scene])S.scene='sun';
+if(!S.photoIntro){S.photoIntro=1;Object.assign(S,{scene:'photo',lens:'sg2470',focal:63,mode:'M',tv:1/320,av:2.8,iso:6400,expComp:0,wb:'Auto'})}
+if(isPhoto())loadPhoto();
+R.fd=optics().sd;
+R.ex=computeExposure();
+if(S.focusMode==='MF')R.fd=ringToFd(S.ring);
+$('#ring').value=S.ring;
+explain(isPhoto()?'photo':'welcome');renderGallery();renderLessons();layout();refresh();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>Uniform Workspace V6 — Google Sheets Sync & Teams</title><style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;color:#1d2b42;background:#f3f6fb;--blue:#315cd6;--green:#079c77;--border:#e2e8f0;--muted:#64748b;--ink:#17253e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.layout{display:flex;min-height:100vh}.sidebar{width:236px;background:#101d34;color:#c2cce0;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;padding:26px 15px 18px;overflow:auto}.brand{display:flex;gap:11px;align-items:center;padding:0 9px 24px;border-bottom:1px solid #ffffff19}.brand-logo{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;color:white;background:linear-gradient(135deg,#466bf2,#13b8bb);font-weight:900}.brand-title{font-weight:800;color:white;font-size:14px;letter-spacing:.02em}.brand-sub{font-size:10px;color:#98aecb;margin-top:3px;letter-spacing:.1em}.nav-caption{color:#7f91af;font-size:10px;font-weight:800;letter-spacing:.16em;margin:27px 10px 12px;text-transform:uppercase}.team-item{border:0;outline:none;width:100%;background:transparent;color:#bbc8dc;display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 9px;text-align:left;margin-bottom:4px}.team-item:hover{background:#ffffff12}.team-item.current{background:#3556ac;color:#fff}.team-icon{background:#ffffff1f;flex-shrink:0;border-radius:8px;width:29px;height:29px;display:grid;place-items:center;font-weight:800;font-size:12px}.team-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:650}.team-count{border-radius:7px;padding:2px 6px;background:#ffffff1d;font-size:11px}.newteam{margin:9px 6px;padding:11px;border:1px dashed #5b6c89;border-radius:9px;background:transparent;color:#e3ebff;text-align:center;font-size:12px;font-weight:700}.newteam:hover{background:#ffffff12}.sidebar-bottom{margin-top:auto;padding:18px 9px 0;border-top:1px solid #ffffff20}.sidebar-bottom p{font-size:11px;line-height:1.65;color:#8397b5;margin:9px 0}.side-action{background:#ffffff13;border:1px solid #ffffff22;color:#d2e1f6;border-radius:9px;padding:10px;width:100%;margin:5px 0;text-align:left;font-size:11px}.side-action:hover{background:#ffffff24}.main{flex:1;min-width:0}.topbar{background:white;border-bottom:1px solid var(--border);padding:22px 30px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.eyebrow{font-size:11px;letter-spacing:.12em;color:#6b82a9;text-transform:uppercase;font-weight:750}.heading{font-size:25px;font-weight:800;margin:3px 0 0;letter-spacing:-.04em;color:#172944}.tag{display:inline-flex;gap:6px;background:#ebf2ff;border-radius:100px;color:#2f59b8;padding:7px 11px;font-weight:800;font-size:11px;margin-left:9px;vertical-align:middle;letter-spacing:0}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.saved{font-size:12px;color:#238365;padding:8px 10px;white-space:nowrap;font-weight:600}.saved-dot{display:inline-block;width:7px;height:7px;border-radius:99px;background:#00ae84;margin-right:5px}.btn{border-radius:9px;border:1px solid transparent;background:#315fd7;color:white;padding:10px 14px;font-weight:700;font-size:12px;white-space:nowrap;box-shadow:0 2px 5px #183c8e10}.btn:hover{filter:brightness(.96)}.btn.ghost{border-color:#dfe6ef;background:white;color:#35516f;box-shadow:none}.btn.soft{background:#eff4fd;color:#3359a1;box-shadow:none}.btn.danger{background:#fff0f0;color:#ac4141;box-shadow:none}.btn.icon-btn{font-size:16px;padding:8px 11px}.wrap{padding:22px 28px 55px;max-width:1800px;margin:auto}.summary-strip{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:12px;margin-bottom:17px}.metric{border:1px solid var(--border);background:#fff;border-radius:13px;padding:15px 17px;min-width:0}.metric small{font-size:11px;color:#6c7e95;font-weight:650}.metric strong{display:block;font-weight:850;font-size:25px;margin-top:4px;letter-spacing:-.035em}.metric .tiny{font-size:11px;color:#8794a6}.workgrid{display:grid;grid-template-columns:minmax(350px,.85fr) minmax(460px,1.2fr);gap:17px;align-items:stretch}.panel{border:1px solid var(--border);background:white;border-radius:16px;box-shadow:0 5px 24px #1f395408;min-width:0;overflow:hidden}.panel-head{padding:18px 19px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #edf1f6}.panel-head h2{font-size:16px;letter-spacing:-.012em;margin:0;color:#1d2a45}.panel-head .subhead{font-size:11px;color:#72839a;margin:5px 0 0}.panel-body{padding:17px 19px}.panel-chip{font-size:10px;font-weight:800;color:#0a886c;background:#e6f8f2;border-radius:99px;padding:6px 10px;white-space:nowrap}.upload{border:1.5px dashed #aac4e8;border-radius:12px;background:#f7faff;display:flex;gap:13px;align-items:center;padding:17px;cursor:pointer;color:#234a8a;transition:.15s}.upload:hover{background:#edf5ff;border-color:#739ade}.upload-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#e8f0fe;font-size:23px}.upload strong{display:block;font-size:13px}.upload small{display:block;color:#8290a4;font-size:10px;margin-top:5px}.upload input{display:none}.sep{position:relative;text-align:center;margin:16px 0;color:#a0acc0;font-size:10px;letter-spacing:.16em;font-weight:800}.sep:before,.sep:after{content:'';display:inline-block;height:1px;background:#e5eaf3;width:37%;vertical-align:middle;margin:0 9px}.field-label{font-size:11px;font-weight:750;color:#536782;display:block;margin:3px 0 7px}.input-text{width:100%;border:1px solid #dce5ef;background:white;padding:10px;border-radius:10px;outline:none;font-size:12px}.input-text:focus,textarea:focus{border-color:#8caefa;outline:2px solid #dbe7ff}textarea{width:100%;height:173px;min-height:130px;resize:vertical;border:1px solid #dce5ef;border-radius:10px;padding:12px;font:12px/1.65 ui-monospace,'SFMono-Regular',Consolas,monospace;color:#24344b;outline:none;background:#fbfcff}.field-actions{margin-top:11px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toggle{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#61758d;cursor:pointer}.toggle input{accent-color:#315fd7}.hint{color:#7c8aa0;font-size:11px;line-height:1.6;margin:12px 0 0}.message{min-height:10px;color:#235893;font-size:11px;line-height:1.5;margin-top:10px;white-space:pre-wrap}.preview{display:none;max-height:160px;overflow:auto;border:1px solid #dde5f1;border-radius:8px;margin-top:12px}.preview img{max-width:100%;display:block;margin:auto}.sheet-panel{display:flex;flex-direction:column}.sheet-toolbar{padding:13px 16px;border-bottom:1px solid #e7edf4;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.sheet-title{font-size:13px;font-weight:800;color:#183953;margin-right:auto}.sheet-title small{font-size:10px;color:#7c889b;font-weight:500;display:block;margin-top:3px}.sheet-tabs{display:flex;align-items:center;gap:4px;padding:0 10px;background:#f9fbfe;border-bottom:1px solid #e2e8f1;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.sheet-tab{padding:12px 14px 10px;border:0;background:transparent;color:#617188;font-size:11px;font-weight:650;border-bottom:3px solid transparent;white-space:nowrap}.sheet-tab.selected{color:#0f8464;border-bottom-color:#0ba77e;background:white}.sheet-tab span{color:#a0aec0;font-size:10px;margin-left:4px}.add-tab{font-size:18px;padding:7px 15px}.fxbar{display:flex;align-items:center;padding:9px 10px;background:#fff;gap:10px;border-bottom:1px solid #e6ecf5}.fxbar label{background:#f1f6fc;padding:7px 9px;border-radius:5px;min-width:36px;text-align:center;font-size:11px;font-weight:700;color:#405a7f}.fxbar span{font-style:italic;color:#a0aebd}.fxbar input{border:0;outline:none;flex:1;font-size:12px;color:#1d354f;padding:6px}.sheet-scroll{height:422px;overflow:auto;border-bottom:1px solid #e4e9f1}.sheet-grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;background:white;font:12px 'Arial',sans-serif;color:#273143}.sheet-grid thead th{position:sticky;top:0;z-index:3;background:#e9eef5;color:#54657c;text-align:center;border-right:1px solid #dae1e9;border-bottom:1px solid #cbd6e1;font-weight:700}.sheet-grid thead tr.letters th{height:26px;font-size:10px;background:#f4f7fb;z-index:4}.sheet-grid thead tr.names th{height:32px;font-size:11px}.sheet-grid td,.sheet-grid tbody th{border-right:1px solid #e1e5ee;border-bottom:1px solid #e1e5ee;height:33px;padding:0}.sheet-grid .sheet-rownum,.sheet-grid .corner{min-width:37px;width:37px;background:#f6f8fc;text-align:center;color:#8996a8;font-size:10px;position:sticky;left:0;z-index:2}.sheet-grid .col-name{min-width:150px;width:180px}.sheet-grid .col-compact{min-width:65px;width:75px}.sheet-grid .col-notes{min-width:155px;width:195px}.sheet-grid td input{border:1px solid transparent;border-radius:0;width:100%;min-width:0;height:31px;background:transparent;color:#223047;padding:0 8px;font:12px Arial,sans-serif;outline:none}.sheet-grid td input:focus{border:2px solid #27866f;background:#f6fdf9}.sheet-grid td:nth-child(3) input,.sheet-grid td:nth-child(4) input,.sheet-grid td:nth-child(5) input{text-align:center}.sheet-grid tbody tr.sheet-warning td:first-of-type{box-shadow:inset 3px 0 #e3a84b}.sheet-grid tbody tr:hover td{background:#f9fbff}.sheet-grid tr.sheet-group td{background:#f2f6fc;color:#4e6582;letter-spacing:.02em;padding:8px 10px;font-size:10px;font-weight:800}.sheet-empty td{background:#fcfdff}.sheet-footer{padding:14px 16px;background:#fff}.sheet-footer-top{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}.sheet-footer-top strong{font-size:12px;color:#2d4364}.sheet-mini-summary{display:grid;grid-template-columns:1fr 1fr;gap:13px}.sheet-mini-summary h4{font-size:10px;color:#71839d;margin:0 0 6px}.chips{display:flex;gap:5px;flex-wrap:wrap}.count-chip{display:inline-flex;align-items:center;gap:7px;font-size:10px;color:#41546c;background:#f4f7fc;padding:5px 8px;border-radius:7px}.count-chip b{color:#2b59ac}.small-muted{font-size:11px;color:#94a3b8}.review-panel{margin-top:18px}.review-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:13px 16px}.review-tools select,.review-tools input[type=text]{padding:9px;border-radius:8px;border:1px solid #dee6f1;font-size:11px;color:#486077;background:white}.review-tools select{min-width:110px}.review-tools input[type=text]{min-width:150px}.review-tools .spacer{flex:1}.tablebox{max-height:480px;overflow:auto;margin:0 16px 17px;border:1px solid #e0e8f2;border-radius:9px}.edit{border-collapse:collapse;width:100%;min-width:990px;font-size:12px}.edit th{position:sticky;top:0;background:#eef3fa;color:#435e83;text-align:left;padding:11px 8px;z-index:2;white-space:nowrap}.edit td{border-bottom:1px solid #edf1f6;padding:6px 8px}.edit tr.flag{background:#fffaf0}.edit tbody tr:hover{background:#f8fbff}.edit td input:not([type=checkbox]),.edit td select{border:1px solid transparent;border-radius:5px;background:transparent;outline:none;width:100%;padding:6px 4px;font-size:12px;color:#25344b}.edit td input:focus,.edit td select:focus{border-color:#8ab1ef;background:white}.edit td.name{min-width:130px}.edit td.number{min-width:65px}.edit td.size{min-width:70px}.edit td.notes{min-width:145px}.edit td.review{min-width:200px;max-width:285px}.edit details summary{font-size:10px;color:#436eb9;cursor:pointer;margin-top:5px}.review-title{color:#af721b;font-weight:700;font-size:10px}.review-good{color:#0a8964;font-weight:700;font-size:10px}.review-word{font-size:10px;color:#72819b;overflow-wrap:anywhere}.source-thumb{max-width:100%;border:1px solid #d4e0ed;border-radius:8px;margin-top:6px}.stats-long{display:none}.hint-bar{margin-top:10px;font-size:11px;color:#71839a;line-height:1.6;padding:12px 15px;background:#f5f8fc;border-radius:10px}.status-flex{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:10px 16px 16px}.toast{position:fixed;bottom:22px;right:24px;z-index:40;background:#1c3656;color:white;padding:12px 16px;border-radius:10px;box-shadow:0 5px 25px #0003;font-size:12px;max-width:440px;display:none}.modal-ghost{display:none}.footer{color:#8b9bad;font-size:11px;margin:22px 2px}.fake-excel{display:none}.exportbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.review-legend{font-size:11px;color:#8392a5}.summarygrid{display:none}.statgrid{display:none}.fxbar input{border-radius:4px}.bar-soft{background:#e7faf3;color:#068165;font-size:10px;font-weight:800;border-radius:99px;padding:6px 9px}.spacer{flex:1}.info{font-size:11px;color:#7a8a9e;line-height:1.6}.hidden-file{display:none}.kebab{font-size:16px;line-height:1}
+@media(max-width:1280px){.sidebar{width:205px}.workgrid{grid-template-columns:minmax(320px,.85fr) minmax(430px,1.2fr)}.wrap{padding:20px 17px}.topbar{padding:19px 22px}.sheet-grid .col-name{min-width:135px;width:150px}.sheet-grid .col-notes{min-width:140px;width:155px}}
+@media(max-width:1080px){.workgrid{grid-template-columns:1fr}.sheet-scroll{height:430px}.panel-body{padding:17px}.sidebar{width:185px}.summary-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{position:static;height:auto;width:auto;padding:13px;display:block}.layout{display:block}.sidebar .brand{border:0;padding:0}.sidebar .nav-caption,.sidebar .sidebar-bottom{display:none}.sidebar #teamList{display:flex;gap:4px;overflow-x:auto}.sidebar .team-item{width:auto;white-space:nowrap}.sidebar .team-item-name{max-width:110px}.sidebar .newteam{margin:5px}.topbar{padding:17px}.heading{font-size:21px}.top-actions{width:100%}.wrap{padding:14px}.summary-strip{gap:8px}.metric{padding:11px}.metric strong{font-size:20px}.workgrid{display:block}.sheet-panel{margin-top:16px}.panel-head{padding:14px}.workgrid .panel-body{padding:13px}.sheet-mini-summary{grid-template-columns:1fr}.review-panel{margin-top:16px}}
+
+
+/* V6 native Google Sheets integration UI */
+.cloud-panel{margin:-2px 0 18px;padding:15px 17px;border-radius:15px;background:linear-gradient(120deg,#ebf8f4,#f7fbff);border:1px solid #bee1d7;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 3px 16px #1c6b580b}
+.cloud-main{display:flex;gap:11px;align-items:center;min-width:220px;flex:1}
+.cloud-icon{width:41px;height:41px;border-radius:11px;background:#0f9068;color:#fff;font-size:21px;font-weight:800;display:grid;place-items:center}
+.cloud-title{font-size:13px;font-weight:800;color:#184b43;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cloud-title a{font-size:11px;color:#235fa7;font-weight:650;text-decoration:none}
+.cloud-desc{color:#5c766f;font-size:11px;line-height:1.5;margin-top:4px}
+.cloud-badge{font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:9px;padding:4px 8px;background:#d2e8e2;border-radius:8px;color:#327367}
+.cloud-badge.ok{background:#c7f1df;color:#12684a}.cloud-badge.err{background:#fff0db;color:#92570e}
+.cloud-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cloud-actions .btn{padding:10px 12px}
+.cloud-status{color:#456e65;font-size:11px;width:100%;line-height:1.45;min-height:15px;overflow-wrap:anywhere}
+.cloud-status a{color:#255dae;font-weight:700}
+.cloud-status.error{color:#a14c20}
+@media(max-width:820px){.cloud-main{min-width:100%}.cloud-actions{width:100%}.cloud-actions .btn{flex:1;min-width:140px}}
+
+</style></head>
+<body><div class="layout">
+<aside class="sidebar"><div class="brand"><div class="brand-logo">U</div><div><div class="brand-title">UNIFORM / STUDIO</div><div class="brand-sub">PRODUCTION WORKSPACE</div></div></div>
+<div class="nav-caption">TEAM WORKSPACES <span id="allTeamsCount"></span></div><div id="teamList" aria-label="Team list"></div><button id="newTeam" class="newteam">＋ Create new team</button>
+<div class="sidebar-bottom"><div style="font-size:11px;font-weight:800;color:#d6e0f3">YOUR DATA</div><p>Teams are saved locally as drafts; use Google Sheets Sync to save them to the linked spreadsheet. Keep a backup of important rosters.</p><button id="backup" class="side-action">↓ Download all-team backup</button><button id="restoreBackup" class="side-action">↑ Restore backup (.json)</button><input id="restoreFile" class="hidden-file" type="file" accept=".json,application/json"><p>Google sync requires setup in the target spreadsheet</p></div></aside>
+<div class="main"><div class="topbar"><div><div class="eyebrow">PRODUCTION / LIST MANAGEMENT</div><h1 class="heading">Uniform List Workspace <span class="tag">V6 · GOOGLE SHEETS READY</span></h1></div><div class="top-actions"><span id="saveBadge" class="saved"><span class="saved-dot"></span> Saved locally</span><button class="btn ghost" id="saveLocal">Save in browser</button><button class="btn ghost" id="exportAllTeams">↓ Export all teams</button><button class="btn" id="toolbarExport">↓ Team Excel</button></div></div>
+<main class="wrap"><div class="summary-strip"><div class="metric"><small>ACTIVE TEAM</small><strong id="teamTitle" style="font-size:19px;padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">TEAM 1</strong><span class="tiny">Currently selected workspace</span></div><div class="metric"><small>ORDERS</small><strong id="sumTotal">0</strong><span class="tiny">In this team</span></div><div class="metric"><small>NEEDS REVIEW</small><strong id="sumReview" style="color:#b77a22">0</strong><span class="tiny">Verify source before production</span></div><div class="metric"><small>SPECIAL NOTES</small><strong id="sumNotes">0</strong><span class="tiny">Pockets, length, custom orders</span></div></div>
+
+<section class="cloud-panel" aria-label="Google Sheets cloud sync">
+ <div class="cloud-main"><div class="cloud-icon">▦</div><div>
+  <div class="cloud-title">Google Sheets Roster Sync <span class="cloud-badge" id="cloudBadge">Not connected</span>
+   <a href="https://docs.google.com/spreadsheets/d/1RxY01M-AIe5mxkJbUNKVEOU-DU-FyCNVrrBMUP1uHM8/edit#gid=1794733588" target="_blank" rel="noopener noreferrer" id="cloudOpenSheet">Open linked Sheet ↗</a></div>
+  <div class="cloud-desc">Save each team to its own <strong>ROSTER - TEAM</strong> tab in the linked workbook. Existing tabs are not overwritten.</div>
+ </div></div>
+ <div class="cloud-actions"><button class="btn soft" id="cloudLoad">↓ Load from Sheets</button><button class="btn ghost" id="cloudSaveAll">↑ Save all teams</button><button class="btn" id="cloudSaveTeam">☁ Save this team to Sheets</button></div>
+ <div class="cloud-status" id="cloudStatus" role="status">Cloud sync needs the Google Apps Script installation. Local work and Excel exports still work.</div>
+</section>
+<div class="workgrid"><section class="panel"><div class="panel-head"><div><h2>Import orders</h2><p class="subhead">Upload a file or paste a list from Google Sheets</p></div><span class="panel-chip">SOURCE-EXACT</span></div><div class="panel-body">
+<label class="upload" id="dropzone"><span class="upload-icon">⇧</span><span><strong>Drop files here or browse</strong><small>Excel, CSV, screenshot, PDF, TXT</small></span><input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv,.txt,.pdf" multiple></label>
+<div id="preview" class="preview"><img id="sourceImage" alt="Uploaded screenshot preview"></div><div id="uploadStatus" class="message" role="status"></div>
+<div class="sep">OR PASTE</div><label class="field-label" for="paste">Paste your list (one order per line)</label><textarea id="paste" spellcheck="false" placeholder="DEL ROSARIO #13 L/S&#10;DEVERA #29 M/M&#10;MAURE #3 M/M&#10;&#10;Or paste Excel/Sheets cells including tabs."></textarea>
+<div class="field-actions"><button class="btn" id="parse">✦ Organize list</button><button class="btn soft" id="example">Sample</button><button class="btn ghost" id="clearPaste">Clear</button></div>
+<label class="toggle" style="margin-top:12px"><input id="append" type="checkbox"> Add to this team's existing orders (otherwise replace)</label>
+<p class="hint" id="importHelp">No automatic name spelling or size conversion. Review imported details before exporting for production.</p><div id="status" class="message" role="status"></div>
+</div></section>
+<section class="panel sheet-panel"><div class="panel-head"><div><h2>Excel-style monitor</h2><p class="subhead">Editable live sheet · changes sync to the order list</p></div><span class="bar-soft">● LIVE PREVIEW</span></div>
+<div class="sheet-toolbar"><div class="sheet-title"><span id="sheetTeamName">TEAM 1</span><small id="sheetCount">0 saved rows</small></div><button class="btn ghost" id="renameTeam">Rename</button><button class="btn ghost" id="sheetAddRow">＋ Row</button><button class="btn ghost" id="sheetSort">↕ Size</button><button class="btn soft" id="sheetOriginal">Original order</button><button class="btn danger" id="deleteTeam" title="Delete active team">Delete team</button></div>
+<div id="teamTabs" class="sheet-tabs"></div>
+<div class="fxbar"><label id="cellAddress">A1</label><span>ƒx</span><input id="formulaValue" placeholder="Select a cell to edit its value" aria-label="Selected cell value"></div>
+<div class="sheet-scroll"><table class="sheet-grid"><thead><tr class="letters"><th class="corner"></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr class="names"><th class="corner">#</th><th>NAME</th><th>NO.</th><th>TOP</th><th>SHORTS</th><th>NOTES</th></tr></thead><tbody id="sheetRows"></tbody></table></div>
+<div class="sheet-footer"><div class="sheet-footer-top"><strong>Live size breakdown</strong><button id="sheetExport" class="btn" style="padding:8px 11px">↓ Save team Excel</button></div><div class="sheet-mini-summary"><div><h4>TOP SIZES</h4><div class="chips" id="sheetTopSizes"></div></div><div><h4>SHORTS SIZES</h4><div class="chips" id="sheetShortSizes"></div></div></div></div>
+</section></div>
+<section class="panel review-panel"><div class="panel-head"><div><h2>Review &amp; verify entries <span class="tag" id="teamIndicator">TEAM 1</span></h2><p class="subhead">Edit extracted values and compare with the original image or pasted text</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="formatNames">Aa Name case</button><button class="btn ghost" id="add">＋ Add row</button><button class="btn soft" id="sort">↕ Sort by top size</button><button class="btn ghost" id="originalOrder">Source order</button><button class="btn danger" id="clear">Clear team orders</button></div></div>
+<div class="review-tools"><label class="review-legend" for="filter">Top size</label><select id="filter"><option value="">All sizes</option></select><label class="review-legend" for="search">Search</label><input id="search" type="text" placeholder="Name, #, size, notes…"><label class="toggle"><input type="checkbox" id="needsReview"> Needs review only</label><div class="spacer"></div><span class="review-legend" id="count">0 orders</span></div>
+<div class="tablebox"><table class="edit"><thead><tr><th>#</th><th>Name (exact reference)</th><th>Number</th><th>Top size</th><th>Shorts size</th><th>Notes</th><th>Order type</th><th>Source &amp; verification</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="status-flex"><div><div class="exportbox"><button class="btn" id="exportExcel">↓ Export 5-column Excel</button><button class="btn ghost" id="exportCsv">CSV</button><label class="toggle"><input id="includeAudit" type="checkbox"> Include review log</label><label class="toggle"><input id="overrideReview" type="checkbox"> Allow unverified OCR export</label></div><div id="exportStatus" class="message" role="status"></div></div></div>
+</section>
+<section class="panel stats-long" aria-hidden="true"><div id="stats" class="statgrid"></div><div id="topSummary" class="summarygrid"></div><div id="shortSummary" class="summarygrid"></div></section>
+<div class="hint-bar"><strong>Excel output:</strong> 5 columns (Name, Number, Top Size, Shorts Size, Notes), no title/header row, with cell borders. Each team has a local working draft. Use <strong>Save this team to Sheets</strong> to send the current roster into a dedicated tab in the linked Google spreadsheet; Excel download remains available. Screenshot OCR may misread characters—verify the source before using in production.</div>
+<p class="footer">UNIFORM / STUDIO · Source-exact production rosters · Google Sheets sync when deployed via Apps Script</p></main></div></div>
+<script id="logic">
+const UniformLogic=(()=>{'use strict';
+ const txt=x=>String(x??'').trim();
+ const clean=x=>txt(x).replace(/\s+/g,' ');
+ const canon=x=>clean(x).toUpperCase().replace(/[.]/g,'');
+ const SIZE_ORDER=['2XS','XXS','XS','S','M','L','XL','2XL','XXL','3XL','XXXL','4XL','XXXXL','5XL','6XL','7XL'];
+ const SORT_RANK=new Map([['XXS',0],['2XS',0],['XS',1],['S',2],['SMALL',2],['M',3],['MEDIUM',3],['MED',3],['L',4],['LARGE',4],['XL',5],['EXTRA LARGE',5],['2XL',6],['XXL',6],['3XL',7],['XXXL',7],['4XL',8],['XXXXL',8],['5XL',9],['6XL',10],['7XL',11]]);
+ const rank=s=>SORT_RANK.get(canon(s))??999;
+ const SIZE_TOKEN='(?:EXTRA\\s+LARGE|X[- ]LARGE|XXXXL|XXXL|XXL|XXS|7XL|6XL|5XL|4XL|3XL|2XL|2XS|XL|XS|SMALL|MEDIUM|LARGE|MED|S|M|L|Y2XL|WARMER|XI|X1)';
+ const wordSize=new RegExp('^'+SIZE_TOKEN+'$','i');
+ const sizeHead=new RegExp('^('+SIZE_TOKEN+')(?![A-Za-z0-9])','i');
+ const numHead=/^#?([0-9]{1,5}[A-Za-z]?)\b/;
+ function ambiguousSize(s){return !!s && rank(s)===999 && canon(s)!=='WARMER' && canon(s)!=='Y2XL';}
+ // Keep original size spelling/case. SIZE_TOKEN matches whole values, never fragments of surnames.
+ function splitAfterNumber(t){
+   let s=clean(t).replace(/^[:;,\.\-–—|/\\]+\s*/,''),top='',short='',notes='';
+   if(!s)return{top,short,notes};
+   const first=s.match(sizeHead);
+   if(!first)return{top,short,notes:s};
+   top=first[1];s=clean(s.slice(first[0].length));
+   if(!s)return{top,short,notes};
+   // A second value may be /, -, | separated or written with a single space.
+   const separator=s.match(/^[/\\|\-–—]\s*/);
+   if(separator){
+     const tail=clean(s.slice(separator[0].length));
+     const second=tail.match(sizeHead);
+     if(second){short=second[1];s=clean(tail.slice(second[0].length));}
+   }else{
+     const second=s.match(sizeHead);
+     if(second){short=second[1];s=clean(s.slice(second[0].length));}
+   }
+   notes=clean(s.replace(/^[,;:.]\s*/,''));
+   return{top,short,notes};
+ }
+ function isNoteTail(s){
+   if(!s)return true;
+   return /^(?:[\/\\|,;:.+()\-–—]|\d+(?:\s|\b)|with\b|w\/|w\b|pocket\b|pockets\b|less\b|lower\b|baba\b|short\b|shorts\b|length\b|inch\b|inches\b|cm\b|alteration\b|extra\b|without\b|no\b|only\b|logo\b|notes?\b|warmer\b|top\b|bottom\b|custom\b)/i.test(s);
+ }
+ function extractFromName(input){
+   const s=clean(input);
+   // Strong evidence: hyphen/colon/slash immediately followed by a WHOLE size.
+   // In hyphenated surnames, the first hyphen is safely ignored if its next word is not a size.
+   const delimited=new RegExp('^(.+?)\\s*[-–—:|/]\\s*(('+SIZE_TOKEN+')(?![A-Za-z0-9]).*)$','i');
+   const found=s.match(delimited);
+   if(found&&clean(found[1])&&!wordSize.test(clean(found[1]).split(/\s+/).pop()))return{name:clean(found[1]),tail:clean(found[2]),kind:'delimiter'};
+   // Also support "Name 3XL", "Name M L", "Name XL/XL" without a delimiter.
+   // Only accept a candidate if everything after the sizes looks like an alteration note,
+   // preventing middle initials such as "Jane M Doe" from becoming shirt sizes.
+   const tokens=new RegExp('(^|\\s)('+SIZE_TOKEN+')(?![A-Za-z0-9])','gi');
+   let best=null;
+   for(const m of s.matchAll(tokens)){
+     const pos=m.index+m[1].length,name=clean(s.slice(0,pos));
+     if(!name)continue;
+     const tail=clean(s.slice(pos)),parsed=splitAfterNumber(tail);
+     if(!parsed.top||!isNoteTail(parsed.notes))continue;
+     const score=parsed.short?2:1;
+     if(!best||score>best.score||(score===best.score&&pos>best.pos))best={name,tail,kind:'whitespace',pos,score};
+   }
+   return best||{name:s,tail:'',kind:'none'};
+ }
+ function fromFiveCols(cells,source=''){
+   let [name='',number='',top='',short='',notes='']=cells;
+   const record={name:txt(name),number:txt(number),top:txt(top),short:txt(short),notes:txt(notes),group:'Standard',source:source||cells.map(txt).join(' | '),issues:[]};
+   // Only repair clearly embedded "Name - SIZE" when both designated size columns are empty.
+   // Never overwrite any nonblank top/short value supplied in its own source cell.
+   if(record.name&&!record.top&&!record.short){
+     const match=extractFromName(record.name);
+     if(match.kind==='delimiter'){
+       const parsed=splitAfterNumber(match.tail);
+       if(parsed.top){record.name=match.name;record.top=parsed.top;record.short=parsed.short;
+         if(parsed.notes)record.notes=[parsed.notes,record.notes].filter(Boolean).join(' | ');
+         record.issues.push('Size was included in the name cell; confirm against source');}
+     }
+   }
+   return record;
+ }
+ function parseLine(raw,group='Standard'){
+   const source=txt(raw);
+   if(!source||/^[-= ]+$/.test(source))return null;
+   let s=source.replace(/^\s*(?:\d{1,4}\s*[.)]\s*)+/,'').trim();
+   if(s.includes('\t')){
+     const cells=s.split(/\t/).map(txt);
+     if(cells.length>=4&&(/^#?\d+$/.test(cells[1])||cells[1]==='')){const o=fromFiveCols([...cells,...Array(Math.max(0,5-cells.length)).fill('')].slice(0,5),source);o.group=group;return o;}
+   }
+   // Two or more spaces can be a 5-column row copied from a PDF.
+   if(/\s{2,}/.test(s)){
+     const cells=s.split(/\s{2,}/).map(txt);
+     if(cells.length>=5&&/^#?\d/.test(cells[1])){const o=fromFiveCols(cells,source);o.group=group;return o;}
+   }
+   let name='',number='',remaining='';
+   const jersey=s.match(/#\s*([0-9]{1,5}[A-Za-z]?)\b/);
+   if(jersey){
+     name=txt(s.slice(0,jersey.index));number=jersey[1];remaining=s.slice(jersey.index+jersey[0].length);
+   }else{
+     // Unmarked jersey numbers are only recognized as separate numeric tokens,
+     // and only when the text following is a size or the end of the order.
+     const rx=/(^|\s)(\d{1,5}[A-Za-z]?)(?=\s|$)/g;
+     let m,found=null;
+     while((m=rx.exec(s))){
+       const before=txt(s.slice(0,m.index)),after=s.slice(m.index+m[0].length),tail=clean(after);
+       if(!before||/\b(?:INCH|INCHES|CM)\b/i.test(before))continue;
+       const sizes=splitAfterNumber(tail);
+       if(sizes.top||!tail){found={name:before,number:m[2],after};break;}
+     }
+     if(found){name=found.name;number=found.number;remaining=found.after;}
+     else{const located=extractFromName(s);name=located.name;remaining=located.tail;}
+   }
+   // Guard against accidental removal of a surname's starting letter.
+   const sizes=splitAfterNumber(remaining);
+   const issues=[];
+   if(!name)issues.push('Name not detected');
+   // A blank jersey number or shorts size may be intentional in the source.
+   // Uncertain OCR records are separately flagged at the review stage.
+   return {name,number,top:sizes.top,short:sizes.short,notes:sizes.notes,group,source,issues};
+ }
+ function parseText(text){
+   const lines=String(text||'').replace(/\r/g,'\n').split('\n');let group='Standard';const out=[];
+   for(let line of lines){if(!txt(line))continue;
+     if(/^\s*UNIFORM\s+ONLY\s*\/?\s*NO\s+LOGOS?\s*:?\s*$/i.test(line)){group='Uniform only / No logos';continue;}
+     if(/^\s*(?:name\s*\|\s*number|last name\s+first name|no\.?\s+name\s+size)/i.test(line))continue;
+     const parsed=parseLine(line,group);if(parsed)out.push(parsed);
+   }return out;
+ }
+ const HEADER_MAP={name:'name',fullname:'name',lastname:'name',surname:'name',familyname:'name',first:'first',firstname:'first',givenname:'first',no:'number',number:'number',jerseynumber:'number',jerseyno:'number',jersey:'number',playernumber:'number',top:'top',topsize:'top',size:'top',size1:'top',jerseysize:'top',shorts:'short',shortssize:'short',bottomsize:'short',size2:'short',bottom:'short',notes:'notes',instruction:'notes',instructions:'notes',specialinstructions:'notes',remarks:'notes',request:'notes',ordertype:'group',group:'group'};
+ function headerOf(s){return HEADER_MAP[txt(s).toLowerCase().replace(/[^a-z0-9]/g,'')]||'';}
+ function importGrid(rows){
+   const all=rows.filter(r=>Array.isArray(r)&&r.some(v=>txt(v)));if(!all.length)return[];
+   const headings=all[0].map(headerOf),header=headings.filter(x=>x&&x!=='first').length>=2;
+   const out=[];
+   for(const row of (header?all.slice(1):all)){
+     if(header){const d={name:'',number:'',top:'',short:'',notes:'',group:'Standard',issues:[]};
+       headings.forEach((h,i)=>{if(h)d[h]=txt(row[i]);});
+       // Do not use first-name data to mutate surname. If no surname field exists, allow first name as the name.
+       if(!d.name&&d.first)d.name=d.first;
+       if(!d.name&&!d.number&&!d.top&&!d.short)continue;
+       d.source=row.map(txt).join(' | ');
+       // If the source explicitly wrote a size inside the Name field, relocate it for review.
+       if(d.name&&!d.top&&!d.short){const embedded=fromFiveCols([d.name,d.number,'','',d.notes],d.source);
+         if(embedded.issues.length){d.name=embedded.name;d.top=embedded.top;d.short=embedded.short;d.notes=embedded.notes;d.issues.push(...embedded.issues);}}
+       out.push(d);
+     }else{
+       // Six columns with a sequence number: # | Name | Number | Top | Shorts | Notes.
+       if(row.length>=6 && /^\d+[.)]?$/.test(txt(row[0])) && txt(row[1])){out.push(fromFiveCols(row.slice(1)));continue;}
+       // Exact four or five columns, preserving blank number, size, or notes cells.
+       if(row.length>=4 && txt(row[0]) && !/^\d+[.)]?$/.test(txt(row[0]))){out.push(fromFiveCols([...row,...Array(Math.max(0,5-row.length)).fill('')].slice(0,5)));continue;}
+       const line=row.map(txt).filter(Boolean).join('\t');const parsed=parseLine(line);if(parsed)out.push(parsed);
+     }
+   }return out;
+ }
+ function compare(a,b){return (a.group==='Standard'?0:1)-(b.group==='Standard'?0:1)||rank(a.top)-rank(b.top)||rank(a.short)-rank(b.short)||a.sourceIndex-b.sourceIndex;}
+ return {txt,clean,rank,wordSize,ambiguousSize,parseLine,parseText,fromFiveCols,headerOf,importGrid,compare};
+})();
+if(typeof globalThis!=='undefined')globalThis.UniformLogic=UniformLogic;
+</script><script>(()=>{'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let orders=[],idNext=1,sourceIndex=1,sortMode='source';
+ let teams=[],currentId='',saveTimer=null,saveState='ready';
+ const STORE='uniform_workspace_v5_2026';
+ const newid=()=>('team_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7));
+ const activeTeam=()=>teams.find(t=>t.id===currentId)||null;
+ const safeFilename=s=>String(s||'TEAM').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').slice(0,52);
+ const properCase=s=>String(s??'').toLocaleLowerCase().replace(/(^|[\s-])([\p{L}])/gu,(match,p,ch)=>p+ch.toLocaleUpperCase());
+ const snapshot=()=>({version:5,currentId,teams:teams.map(t=>({id:t.id,name:t.name,rows:t.rows||[],sortMode:t.sortMode||'source',updated:t.updated||Date.now()}))});
+ function saveNow(){const t=activeTeam();if(t){t.rows=orders.map(o=>({...o,thumbnail:''}));t.sortMode=sortMode;t.updated=Date.now();}
+  try{localStorage.setItem(STORE,JSON.stringify(snapshot()));$('saveBadge').innerHTML='<span class="saved-dot"></span> Saved locally';$('saveBadge').title='Saved only in this browser. Download Excel/backup for a permanent copy.';saveState='saved';}
+  catch(err){saveState='error';$('saveBadge').textContent='Storage full — export a backup';$('saveBadge').title=String(err);}
+ }
+ function scheduleSave(){if(saveTimer)clearTimeout(saveTimer);$('saveBadge').textContent='Saving…';saveTimer=setTimeout(saveNow,280);}
+ function initializeWorkspace(){let parsed=null;try{parsed=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){}
+  teams=Array.isArray(parsed?.teams)?parsed.teams.filter(t=>t&&t.id&&Array.isArray(t.rows)).map(t=>({...t,rows:t.rows.map(o=>({...o,thumbnail:''}))})):[];
+  if(!teams.length)teams=[{id:newid(),name:'TEAM 1',rows:[],sortMode:'source',updated:Date.now()}];
+  currentId=teams.some(t=>t.id===parsed?.currentId)?parsed.currentId:teams[0].id;
+  loadCurrent();}
+ function loadCurrent(){const t=activeTeam();orders=t?t.rows.map(o=>({...o})) :[];sortMode=t?.sortMode||'source';
+  idNext=Math.max(0,...orders.map(o=>Number(o.id)||0))+1;sourceIndex=Math.max(0,...orders.map(o=>Number(o.sourceIndex)||0))+1;}
+ function switchTeam(id){if(id===currentId)return;saveNow();currentId=id;loadCurrent();$('search').value='';$('filter').value='';$('needsReview').checked=false;display();tell('Switched to '+activeTeam().name+'. Orders are separate for each team.');}
+ function addTeam(){const name=prompt('New team name (example: TIKAS, BTR, ALPHA):','NEW TEAM');if(!name?.trim())return;
+  const clean=name.trim().slice(0,48);saveNow();let t={id:newid(),name:clean,rows:[],sortMode:'source',updated:Date.now()};teams.push(t);currentId=t.id;loadCurrent();$('search').value='';$('filter').value='';display();tell('Team '+clean+' created. Import or paste a list to this team.');}
+ function renameTeam(){const t=activeTeam();if(!t)return;const name=prompt('Rename team:',t.name);if(!name?.trim())return;t.name=name.trim().slice(0,48);display();}
+ function deleteTeam(){if(teams.length===1){alert('Keep at least one team. You can clear its orders instead.');return;}const t=activeTeam();if(!confirm('Permanently delete team "'+t.name+'" and all its locally saved orders? Download Excel first if needed.'))return;
+   teams=teams.filter(x=>x.id!==currentId);currentId=teams[0].id;loadCurrent();display();tell('Team deleted.');}
+ 
+ const newRecord=(data={})=>({id:idNext++,sourceIndex:sourceIndex++,name:'',number:'',top:'',short:'',notes:'',group:'Standard',source:'',issues:[],ocr:false,verified:false,thumbnail:'',...data});
+ const flagReasons=o=>{
+   const why=[];
+   if(!o.name)why.push('Name is blank');
+   // Blank jersey numbers are allowed when none was provided in the source.
+   if(!o.top && !o.verified)why.push('Top size blank; confirm against source');
+   // A single size means top size only; do not invent a shorts size.
+   if(o.ocr&&!o.verified)why.push('OCR: check against reference image');
+   if(o.issues?.length&&!o.verified)why.push(...o.issues);
+   if(UniformLogic.ambiguousSize(o.top)&&!o.verified)why.push('Nonstandard top size; preserve and verify');
+   if(UniformLogic.ambiguousSize(o.short)&&!o.verified)why.push('Nonstandard shorts value; preserve and verify');
+   return [...new Set(why)];
+ };
+ function sortRows(){if(sortMode==='size')orders.sort(UniformLogic.compare);else orders.sort((a,b)=>a.sourceIndex-b.sourceIndex);}
+ function display(){
+   sortRows();const query=$('search').value.toLowerCase(),filter=$('filter').value,reviewOnly=$('needsReview').checked;
+   const visible=orders.filter(o=>(!filter||o.top===filter)&&(!reviewOnly||flagReasons(o).length)&&[o.name,o.number,o.top,o.short,o.notes,o.source].join(' ').toLowerCase().includes(query));
+   $('rows').innerHTML=visible.map((o,i)=>{
+     const errors=flagReasons(o),alert=errors.length>0;
+     const label=alert?`<span class="review-title" title="${esc(errors.join('; '))}">⚠ ${esc(errors[0])}${errors.length>1?' +'+(errors.length-1):''}</span>`:'<span class="review-good">✓ No parsing warnings</span>';
+     const original=o.source?`<details><summary>Source text</summary><div class="review-word">${esc(o.source)}</div></details>`:'';
+     const image=o.thumbnail?`<details><summary>Reference row (image)</summary><img alt="Original image row ${i+1}" class="source-thumb" src="${o.thumbnail}"></details>`:'';
+     return `<tr class="${alert?'flag':''}"><td>${i+1}</td>
+       ${['name','number','top','short','notes'].map((k,j)=>`<td class="${['name','number','size','size','notes'][j]}"><input data-id="${o.id}" data-key="${k}" aria-label="${k}" value="${esc(o[k])}"></td>`).join('')}
+       <td><select data-id="${o.id}" data-key="group"><option value="Standard" ${o.group==='Standard'?'selected':''}>Standard</option><option value="Uniform only / No logos" ${o.group!=='Standard'?'selected':''}>NO LOGOS</option></select></td>
+       <td class="review">${label}<label class="toggle" style="display:flex;margin-top:7px"><input type="checkbox" data-verification="${o.id}" ${o.verified?'checked':''}> Verified against source</label>${original}${image}</td>
+       <td><button class="danger" data-delete="${o.id}" title="Remove this row">×</button></td></tr>`;
+   }).join('');
+   $('count').textContent=`Showing ${visible.length} of ${orders.length} orders · ${orders.filter(o=>flagReasons(o).length).length} needing review`;
+   const options=['<option value="">All sizes</option>',...[...new Set(orders.map(o=>o.top).filter(Boolean))].sort((a,b)=>UniformLogic.rank(a)-UniformLogic.rank(b)||a.localeCompare(b)).map(x=>`<option ${x===filter?'selected':''} value="${esc(x)}">${esc(x)}</option>`)];$('filter').innerHTML=options.join('');
+   updateSummary();renderSheet();renderTeamControls();scheduleSave();
+ }
+ function summarize(field){const counts=new Map();orders.forEach(o=>{let s=o[field]||'(blank)';counts.set(s,(counts.get(s)||0)+1)});return [...counts].sort((a,b)=>UniformLogic.rank(a[0])-UniformLogic.rank(b[0])||a[0].localeCompare(b[0]));}
+ function updateSummary(){
+   const flags=orders.filter(o=>flagReasons(o).length).length;
+   $('stats').innerHTML=`<div class="stat"><b>${orders.length}</b><small>Total orders</small></div><div class="stat"><b>${orders.length-flags}</b><small>No parsing warnings</small></div><div class="stat"><b style="color:${flags?'#a36018':'#0b7767'}">${flags}</b><small>Needs review</small></div><div class="stat"><b>${orders.filter(o=>o.notes).length}</b><small>With notes</small></div><div class="stat"><b>${orders.filter(o=>o.group!=='Standard').length}</b><small>No-logo orders</small></div>`;
+   for(const [field,el] of [['top','topSummary'],['short','shortSummary']]){$(el).innerHTML=`<table><thead><tr><th>Size / value</th><th>Quantity</th></tr></thead><tbody>${summarize(field).map(([s,n])=>`<tr><td>${esc(s)}</td><td>${n}</td></tr>`).join('')||'<tr><td colspan="2">No orders</td></tr>'}</tbody></table>`;}
+ }
+ function tell(s){$('status').textContent=s;}
+ function addRecords(items,origin,fromOCR=false,forceAppend=false){
+   if(!forceAppend&&!$('append').checked){orders=[];idNext=1;sourceIndex=1;}
+   let safe=items.map(o=>newRecord({...o,ocr:fromOCR,verified:!fromOCR&&!!o.trusted}));orders.push(...safe);sortRows();display();
+   tell(`${safe.length} row(s) added from ${origin}. ${safe.filter(o=>o.top).length} top size(s) extracted into the Top Size column. ${orders.filter(o=>flagReasons(o).length).length} need review. Original size spelling has been preserved.`);
+ }
+ $('rows').addEventListener('input',ev=>{const node=ev.target;if(!node.dataset.key)return;const o=orders.find(x=>x.id===+node.dataset.id);if(o){o[node.dataset.key]=node.value;updateSummary();renderSheet();scheduleSave();}});
+ $('rows').addEventListener('change',ev=>{
+   const node=ev.target;if(node.dataset.verification){const o=orders.find(x=>x.id===+node.dataset.verification);if(o){o.verified=node.checked;display();}return;}
+   if(node.dataset.key){const o=orders.find(x=>x.id===+node.dataset.id);if(o){o[node.dataset.key]=node.value;display();}}
+ });
+ $('rows').addEventListener('focusout',ev=>{if(ev.target.dataset.key&&ev.target.tagName==='INPUT')display();});
+ $('rows').addEventListener('click',ev=>{const btn=ev.target.closest('[data-delete]');if(btn){orders=orders.filter(x=>x.id!==+btn.dataset.delete);display();}});
+ $('parse').onclick=()=>{const parsed=UniformLogic.parseText($('paste').value);if(!parsed.length){tell('No rows recognized. Add one person per line.');return;}addRecords(parsed,'pasted text');};
+ $('example').onclick=()=>{$('paste').value='Taps - 3XL\nToks- Large\nBangs - Large\nMarco - 4XL\nSads - large\nBap -XI\nAngel - XL\nRIOLA 9 S S WITH POCKET\nPABALAN 10 M S WITH POCKET\nSAMPANG 1 M S WITH POCKET\nABELLANO 3 M M WITH POCKET\nANDRIN 7 2XS Y2XL WITH POCKET\nESTEBAN 21 M WARMER WITH POCKET';};
+ $('clearPaste').onclick=()=>{$('paste').value='';};
+ $('add').onclick=()=>{orders.push(newRecord());display();tell('Empty row added.');};
+ $('sort').onclick=()=>{sortMode='size';display();tell('Sorted by top size; original values unchanged.');};
+ $('originalOrder').onclick=()=>{sortMode='source';display();tell('Restored source order; original values unchanged.');};
+ $('filter').onchange=display;$('search').oninput=display;$('needsReview').onchange=display;
+ $('clear').onclick=()=>{if(confirm('Clear orders in team '+activeTeam().name+'?')){orders=[];idNext=1;sourceIndex=1;display();tell('Orders cleared.');}};
+ function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+ function csv(rows){return '\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+ function exportSequence(){sortRows();const out=[];let lastGroup='Standard';for(const o of orders){if(lastGroup!==o.group&&o.group!=='Standard')out.push(['UNIFORM ONLY / NO LOGOS','','','','']);out.push([o.name,o.number,o.top,o.short,o.notes]);lastGroup=o.group;}return out;}
+ $('exportCsv').onclick=()=>{if(!orders.length){$('exportStatus').textContent='No rows yet.';return;}const n=exportBlockers().length;if(n&&!$('overrideReview').checked){$('exportStatus').textContent=`Please verify ${n} screenshot rows first, or explicitly allow unverified export.`;return;}if(n&&!confirm(`${n} OCR row(s) unverified. Export anyway?`))return;download(new Blob([csv(exportSequence())],{type:'text/csv;charset=utf-8'}),safeFilename(activeTeam()?.name)+'_UNIFORM_LIST.csv');$('exportStatus').textContent='5-column CSV exported; original input text preserved.';};
+
+ // ----------------- SELF-CONTAINED XLSX WRITER (offline, no CDN) -----------------
+ const ExcelLite=(()=>{
+  const E=new TextEncoder(),zipMime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const column=n=>{let s='';do{s=keys[n%26]+s;n=Math.floor(n/26)-1;}while(n>=0);return s;};
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="3"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF1E385D"/><name val="Arial"/></font></fonts>
+  <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF315AA7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8F1FD"/><bgColor indexed="64"/></patternFill></fill></fills>
+  <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF9DA9B9"/></left><right style="thin"><color rgb="FF9DA9B9"/></right><top style="thin"><color rgb="FF9DA9B9"/></top><bottom style="thin"><color rgb="FF9DA9B9"/></bottom><diagonal/></border></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="5"><xf fontId="0" fillId="0" borderId="0" numFmtId="0" xfId="0"/><xf fontId="0" fillId="0" borderId="1" numFmtId="49" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fontId="0" fillId="0" borderId="1" numFmtId="49" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf fontId="1" fillId="2" borderId="1" numFmtId="49" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf fontId="2" fillId="3" borderId="1" numFmtId="49" xfId="0" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf></cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const sheetXml=(rows,widths,options={})=>{
+    const fixed=rows||[],cellRows=[],merged=[];
+    for(let ri=0;ri<fixed.length;ri++){
+      let data=fixed[ri],isGroup=data?.[0]==='UNIFORM ONLY / NO LOGOS'&&data?.slice(1).every(v=>!v),isHeader=!!options.header&&ri===0;
+      const colCells=[];for(let ci=0;ci<widths.length;ci++){
+        const v=data?.[ci]??'',style=isGroup?4:isHeader?3:(ci===0||ci===widths.length-1)?2:1;
+        const val=xml(v);
+        colCells.push(`<c r="${column(ci)}${ri+1}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${val}</t></is></c>`);
+      }
+      if(isGroup)merged.push(`<mergeCell ref="A${ri+1}:${column(widths.length-1)}${ri+1}"/>`);
+      cellRows.push(`<row r="${ri+1}" ht="${isGroup?23:20}" customHeight="1">${colCells.join('')}</row>`);
+    }
+    let cxml=widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>${cxml}</cols><sheetData>${cellRows.join('')}</sheetData>${merged.length?`<mergeCells count="${merged.length}">${merged.join('')}</mergeCells>`:''}<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.1" footer="0.1"/></worksheet>`;
+  };
+  const crcTable=Array.from({length:256},(_,n)=>{let v=n;for(let i=0;i<8;i++)v=v&1?0xEDB88320^(v>>>1):v>>>1;return v>>>0;});
+  const crc32=bytes=>{let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;};
+  function zip(files){const chunks=[],central=[];let offset=0,centralLen=0;
+    for(const [name,payload] of files){const file=E.encode(name),dat=typeof payload==='string'?E.encode(payload):payload,crc=crc32(dat);
+      const head=new Uint8Array(30+file.length),dv=new DataView(head.buffer);dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);
+      dv.setUint32(14,crc,true);dv.setUint32(18,dat.length,true);dv.setUint32(22,dat.length,true);dv.setUint16(26,file.length,true);head.set(file,30);
+      const ch=new Uint8Array(46+file.length),cd=new DataView(ch.buffer);cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);
+      cd.setUint32(16,crc,true);cd.setUint32(20,dat.length,true);cd.setUint32(24,dat.length,true);cd.setUint16(28,file.length,true);cd.setUint32(42,offset,true);ch.set(file,46);
+      chunks.push(head,dat);central.push(ch);offset+=head.length+dat.length;centralLen+=ch.length;
+    }
+    const end=new Uint8Array(22),ed=new DataView(end.buffer);ed.setUint32(0,0x06054b50,true);ed.setUint16(8,files.length,true);ed.setUint16(10,files.length,true);ed.setUint32(12,centralLen,true);ed.setUint32(16,offset,true);
+    return new Blob([...chunks,...central,end],{type:zipMime});
+  }
+  function workbook(sheets){const used=new Set(['SIZE SUMMARY']);let fixed=[];
+    for(let i=0;i<sheets.length;i++){
+      const s=sheets[i];let name=String(s.name||'Team').replace(/[\\/\[\]*?:]/g,'_').replace(/^'+|'+$/g,'').trim().slice(0,31)||'Team';
+      if(!s.summary){let original=name,tail=2;while(used.has(name.toUpperCase())){const suf=' '+tail++;name=original.slice(0,31-suf.length)+suf;}}else name='SIZE SUMMARY';
+      used.add(name.toUpperCase());fixed.push({...s,name});
+    }
+    const mainNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const relNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const book=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${mainNS}" xmlns:r="${relNS}"><sheets>${fixed.map((s,i)=>`<sheet name="${xml(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+    const typeNS='http://schemas.openxmlformats.org/package/2006/content-types';
+    const types=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${typeNS}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${fixed.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+    const rootRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${relNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+    const bookRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${fixed.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${relNS}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${fixed.length+1}" Type="${relNS}/styles" Target="styles.xml"/></Relationships>`;
+    const files=[['[Content_Types].xml',types],['_rels/.rels',rootRels],['xl/workbook.xml',book],['xl/_rels/workbook.xml.rels',bookRels],['xl/styles.xml',styles]];
+    fixed.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths||[23,12,14,15,32],s)]));return zip(files);
+  }
+  return {workbook};
+ })();
+ // ---------------------------------------------------------------------------
+ const loadScript=src=>new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=()=>reject(new Error('Could not load browser library: '+src));document.head.appendChild(el);});
+ async function ensureExcelJS(){if(!window.ExcelJS)await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');}
+ async function ensureSheetJS(){if(!window.XLSX)await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');}
+ function exportBlockers(){return orders.filter(o=>o.ocr&&!o.verified);}
+ $('exportExcel').onclick=()=>{
+   if(!orders.length){$('exportStatus').textContent='No orders to export.';return;}
+   const n=exportBlockers().length;
+   if(n&&!$('overrideReview').checked){$('exportStatus').textContent=`${n} screenshot/OCR row(s) are unverified. Tick Verified or explicitly enable unverified export.`;return;}
+   if(n&&!confirm(`${n} screenshot rows are unverified. Export anyway?`))return;
+   try{const sheets=[{name:'UNIFORM LIST',rows:exportSequence(),widths:[24,12,14,15,34]}];
+     if($('includeAudit').checked){const audit=[['Source row','Name','Number','Top Size','Shorts Size','Notes','Group','Verified','Status','Original Text'], ...[...orders].sort((a,b)=>a.sourceIndex-b.sourceIndex).map(o=>[o.sourceIndex,o.name,o.number,o.top,o.short,o.notes,o.group,o.verified?'YES':'NO',flagReasons(o).join(' | ')||'OK',o.source])];
+       sheets.push({name:'REVIEW LOG',rows:audit,widths:[12,28,12,14,15,35,24,12,42,70],header:true});}
+     const blob=ExcelLite.workbook(sheets);download(blob,safeFilename(activeTeam()?.name)+'_UNIFORM_LIST.xlsx');
+     $('exportStatus').textContent=`Excel downloaded for ${activeTeam().name} with ${orders.length} orders, five bordered columns, no header row. Works offline.`;
+   }catch(err){$('exportStatus').textContent='Excel export error: '+err.message;}
+ };
+ const mapGridFile=grid=>UniformLogic.importGrid(grid);
+ function parseCSV(src){const res=[];let row=[],v='',quoted=false;for(let i=0;i<src.length;i++){const c=src[i];if(c==='"'){if(quoted&&src[i+1]==='"'){v+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&src[i+1]==='\n')i++;row.push(v);res.push(row);row=[];v='';}else v+=c;}row.push(v);res.push(row);return res;}
+ function imageDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file);});}
+ function avgColor(r,g,b,a=255){if(a===255)return .299*r+.587*g+.114*b;return(255-a/255*(255-r))*.299+(255-a/255*(255-g))*.587+(255-a/255*(255-b))*.114;}
+ function clusters(indices){const groups=[];for(const n of indices){if(!groups.length||n>groups[groups.length-1][1]+2)groups.push([n,n]);else groups[groups.length-1][1]=n;}return groups.map(([a,b])=>Math.round((a+b)/2));}
+ function detectGrid(img){
+   const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);
+   const w=c.width,h=c.height,arr=ctx.getImageData(0,0,w,h).data;const rows=[],cols=[];
+   for(let y=0;y<h;y++){let dark=0;for(let x=0;x<w;x++){const i=(y*w+x)*4;if(avgColor(arr[i],arr[i+1],arr[i+2],arr[i+3])<215)dark++;}if(dark/w>.72)rows.push(y);}
+   for(let x=0;x<w;x++){let dark=0;for(let y=0;y<h;y++){const i=(y*w+x)*4;if(avgColor(arr[i],arr[i+1],arr[i+2],arr[i+3])<215)dark++;}if(dark/h>.53)cols.push(x);}
+   let xx=clusters(cols),yy=clusters(rows);
+   if(xx.length>=4){if(xx[0]>w*.03)xx.unshift(0);if(xx[xx.length-1]<w*.97)xx.push(w);}
+   if(xx.length!==6)return null;
+   const limits=[0,...yy.filter(y=>y>1&&y<h-1),h].sort((a,b)=>a-b);
+   const cells=[];for(let i=0;i<limits.length-1;i++)if(limits[i+1]-limits[i]>=6)cells.push([limits[i],limits[i+1]]);
+   if(cells.length<2)return null;
+   return {canvas:c,x:xx,rows:cells};
+ }
+ function tableCellImage(img,x0,x1,scale=5){
+   let left=Math.min(x1-1,x0+2),right=Math.max(left+1,x1-2);const w=right-left,h=img.naturalHeight;
+   const canvas=document.createElement('canvas');canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,left,0,w,h,0,0,canvas.width,canvas.height);
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),a=pixels.data;
+   for(let i=0;i<a.length;i+=4){const grey=.299*a[i]+.587*a[i+1]+.114*a[i+2];const v=grey<155?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}ctx.putImageData(pixels,0,0);return canvas;
+ }
+ function parseRecognizedWords(data){
+   if(data.words?.length)return data.words.map(w=>({text:w.text,bbox:w.bbox,confidence:w.confidence})).filter(x=>x.text&&x.bbox);
+   if(data.blocks?.length){const out=[];for(const block of data.blocks)for(const p of block.paragraphs||[])for(const line of p.lines||[])for(const w of line.words||[])if(w.text&&w.bbox)out.push({text:w.text,bbox:w.bbox,confidence:w.confidence});if(out.length)return out;}
+   if(data.tsv){const lines=data.tsv.split(/\r?\n/),out=[];for(let i=1;i<lines.length;i++){const a=lines[i].split('\t');if(a.length<12||a[0]!=='5'||!a[11].trim())continue;const [left,top,width,height]=a.slice(6,10).map(Number);out.push({text:a.slice(11).join('\t'),bbox:{x0:left,y0:top,x1:left+width,y1:top+height},confidence:Number(a[10])});}return out;}
+   return [];
+ }
+ function rowContainsText(grid,[y0,y1]){
+   const w=grid.canvas.width,h=y1-y0;if(h<=2)return false;const x0=Math.max(2,grid.x[0]+3),x1=Math.min(w-2,grid.x[5]-3),ys=y0+2,ye=y1-2;if(ye<=ys)return false;
+   const a=grid.canvas.getContext('2d',{willReadFrequently:true}).getImageData(x0,ys,x1-x0,ye-ys).data;
+   let ink=0;for(let i=0;i<a.length;i+=4){if((a[i]*.299+a[i+1]*.587+a[i+2]*.114)<135)ink++;}
+   return ink>7;
+ }
+ function cropRow(img,y0,y1){const margin=1,yy=Math.max(0,y0+margin),hh=Math.max(1,y1-yy-margin),scale=3;const c=document.createElement('canvas');c.width=img.naturalWidth*scale;c.height=hh*scale;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;ctx.drawImage(img,0,yy,img.naturalWidth,hh,0,0,c.width,c.height);return c.toDataURL('image/png');}
+ async function readGridScreenshot(file){
+   const url=URL.createObjectURL(file);let worker;
+   try{
+     const img=new Image();img.src=url;await img.decode();$('sourceImage').src=await imageDataURL(file);$('preview').style.display='block';
+     const grid=detectGrid(img);if(!grid)throw new Error('No five-column table grid found. Try a cleaner screenshot or paste the five columns as text.');
+     await ensureTesseract();
+     const output=grid.rows.map((_,i)=>({values:['','','','',''],conf:[],sourceRow:i}));
+     $('uploadStatus').textContent=`Detected 5 columns and ${output.length} possible rows. Reading each column separately…`;
+     worker=await Tesseract.createWorker('eng',1,{logger:msg=>{if(msg.status==='recognizing text')$('uploadStatus').textContent=`Reading table columns… ${Math.round((msg.progress||0)*100)}% of current column`;}});
+     await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+     for(let col=0;col<5;col++){
+       const screenshot=tableCellImage(img,grid.x[col],grid.x[col+1],5);
+       const result=await worker.recognize(screenshot, {}, {tsv:true,blocks:true,text:true});let words=parseRecognizedWords(result.data);
+       if(!words.length){$('uploadStatus').textContent=`Column ${col+1}: OCR positions unavailable; blank values must be entered manually.`;continue;}
+       const byRow=grid.rows.map(()=>[]);
+       for(const w of words){const cy=((w.bbox.y0+w.bbox.y1)/2)/5;const ri=grid.rows.findIndex(([a,b])=>cy>=a&&cy<b);if(ri>=0)byRow[ri].push(w);}
+       for(let r=0;r<byRow.length;r++)if(byRow[r].length){const ws=byRow[r].sort((a,b)=>a.bbox.x0-b.bbox.x0);output[r].values[col]=ws.map(w=>w.text).join(' ').trim();output[r].conf.push(...ws.map(w=>w.confidence||0));}
+       $('uploadStatus').textContent=`Recognized column ${col+1}/5. Checking cell positions…`;
+     }
+     return output.filter(r=>r.values.some(Boolean)||rowContainsText(grid,grid.rows[r.sourceRow])).map(r=>{
+       const [name,number,top,short,notes]=r.values;const details=UniformLogic.fromFiveCols([name,number,top,short,notes]);
+       details.issues=[];if(!name)details.issues.push('OCR did not read the name');if(!number)details.issues.push('OCR did not read the number');
+       if(r.conf.length&&Math.min(...r.conf)<80)details.issues.push('Low OCR confidence');
+       details.thumbnail=cropRow(img,...grid.rows[r.sourceRow]);return details;
+     });
+   }finally{if(worker)await worker.terminate();URL.revokeObjectURL(url);}
+ }
+ async function ensureTesseract(){if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');}
+ async function readPlainScreenshot(file){
+   const url=URL.createObjectURL(file);let worker;
+   try{const img=new Image();img.src=url;await img.decode();$('sourceImage').src=await imageDataURL(file);$('preview').style.display='block';
+     await ensureTesseract();worker=await Tesseract.createWorker('eng');const text=(await worker.recognize(img)).data.text;
+     $('paste').value=text;const rows=UniformLogic.parseText(text);rows.forEach(r=>r.issues=(r.issues||[]).concat('Screenshot layout could not be mapped into fixed columns'));
+     return rows;
+   }finally{if(worker)await worker.terminate();URL.revokeObjectURL(url);}
+ }
+ async function readFile(file,forceAppend=false){
+   const ext=file.name.split('.').pop().toLowerCase();$('uploadStatus').textContent=`Reading ${file.name}…`;
+   try{let rows=[],ocr=false;
+     if(['png','jpg','jpeg','webp'].includes(ext)){
+       ocr=true;try{rows=await readGridScreenshot(file);}catch(err){$('uploadStatus').textContent=err.message+' Trying plain OCR…';rows=await readPlainScreenshot(file);}
+     }else if(['xlsx','xls'].includes(ext)){
+       await ensureSheetJS();const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellText:true});
+       for(const sheetName of wb.SheetNames){const grid=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,raw:false,defval:''});rows=mapGridFile(grid);if(rows.length)break;}
+     }else if(ext==='csv')rows=mapGridFile(parseCSV(await file.text()));
+     else if(ext==='txt'){const str=await file.text();$('paste').value=str;rows=UniformLogic.parseText(str);}
+     else if(ext==='pdf'){
+       if(!window.pdfjsLib)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+       pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+       const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const lines=[];
+       for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),t=await page.getTextContent(),groups=new Map();for(const w of t.items){const y=Math.round(w.transform[5]/4)*4;if(!groups.has(y))groups.set(y,[]);groups.get(y).push(w);}for(const y of [...groups.keys()].sort((a,b)=>b-a))lines.push(groups.get(y).sort((a,b)=>a.transform[4]-b.transform[4]).map(it=>it.str).join('  '));}
+       $('paste').value=lines.join('\n');rows=UniformLogic.parseText($('paste').value);
+     }else throw Error('Unsupported file type.');
+     if(!rows.length)throw Error('No recognizable rows; check image resolution or paste the source text.');
+     addRecords(rows,file.name,ocr,forceAppend);$('uploadStatus').textContent=`Imported ${rows.length} row(s) from ${file.name}. ${ocr?'Please verify every row with the original screenshot.':'No automatic name or size conversions.'}`;
+   }catch(err){$('uploadStatus').textContent='Import issue: '+err.message;}
+ }
+ $('file').addEventListener('change',async e=>{let i=0;for(const file of e.target.files||[])await readFile(file,i++>0);e.target.value='';});
+ const dz=$('dropzone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.background='#e9f1ff';});dz.addEventListener('dragleave',()=>dz.style.background='');dz.addEventListener('drop',async e=>{e.preventDefault();dz.style.background='';let i=0;for(const file of e.dataTransfer.files)await readFile(file,i++>0);});
+
+ // ----------------- V5 TEAM WORKSPACE + LIVE SHEET -----------------
+ function renderTeamControls(){
+   const t=activeTeam();if(!t)return;
+   $('teamTitle').textContent=t.name;
+   $('sheetTeamName').textContent=t.name;
+   $('teamIndicator').textContent=t.name+' · '+orders.length+' orders';
+   $('sheetCount').textContent=orders.length+' saved rows';
+   $('teamList').innerHTML=teams.map(x=>`<button type="button" class="team-item ${x.id===currentId?'current':''}" data-team="${esc(x.id)}"><span class="team-icon">${esc(x.name.trim().charAt(0).toUpperCase()||'T')}</span><span class="team-item-name">${esc(x.name)}</span><span class="team-count">${x.id===currentId?orders.length:x.rows.length}</span></button>`).join('');
+   $('teamTabs').innerHTML=teams.map(x=>`<button class="sheet-tab ${x.id===currentId?'selected':''}" data-team="${esc(x.id)}">${esc(x.name)} <span>${x.id===currentId?orders.length:x.rows.length}</span></button>`).join('')+'<button class="sheet-tab add-tab" id="newTab" title="Create new team">＋</button>';
+   $('allTeamsCount').textContent=teams.length;
+   $('sumTotal').textContent=orders.length;
+   $('sumReview').textContent=orders.filter(o=>flagReasons(o).length).length;
+   $('sumNotes').textContent=orders.filter(o=>o.notes).length;
+ }
+ function renderSheet(){
+   const view=orders;let html='',currentGroup='Standard';
+   view.forEach((o,i)=>{
+     if(o.group!=='Standard'&&currentGroup!==o.group){html+=`<tr class="sheet-group"><th>—</th><td colspan="5">UNIFORM ONLY / NO LOGOS</td></tr>`;}currentGroup=o.group;
+     const reasons=flagReasons(o);html+=`<tr class="${reasons.length?'sheet-warning':''}" data-sheet-row="${o.id}"><th class="sheet-rownum">${i+1}</th>`+
+       ['name','number','top','short','notes'].map((key,col)=>`<td class="${col===0?'col-name':col===4?'col-notes':'col-compact'}"><input type="text" spellcheck="false" aria-label="Row ${i+1} ${key}" data-sheet-id="${o.id}" data-sheet-key="${key}" value="${esc(o[key])}" title="${esc(reasons.join(' | '))}" /></td>`).join('')+'</tr>';
+   });
+   for(let i=view.length+1;i<=Math.max(view.length+3,10);i++){
+     html+=`<tr class="sheet-empty"><th class="sheet-rownum">${i}</th>${[0,1,2,3,4].map(()=>'<td></td>').join('')}</tr>`;
+   }
+   $('sheetRows').innerHTML=html;
+   const count=(field)=>{const m=new Map();for(const o of orders){let v=o[field]||'—';m.set(v,(m.get(v)||0)+1);}return [...m].sort((a,b)=>UniformLogic.rank(a[0])-UniformLogic.rank(b[0])||a[0].localeCompare(b[0]));};
+   const chips=(field)=>count(field).length?count(field).map(([size,n])=>`<span class="count-chip">${esc(size)} <b>${n}</b></span>`).join(''):'<span class="small-muted">No orders yet</span>';
+   $('sheetTopSizes').innerHTML=chips('top');$('sheetShortSizes').innerHTML=chips('short');
+ }
+ $('sheetRows').addEventListener('focusin',ev=>{const el=ev.target.closest('input[data-sheet-id]');if(!el)return;const row=el.closest('tr');const i=Number(row.querySelector('th').textContent);$('cellAddress').textContent=({name:'A',number:'B',top:'C',short:'D',notes:'E'})[el.dataset.sheetKey]+i;$('formulaValue').value=el.value;});
+ $('sheetRows').addEventListener('input',ev=>{const el=ev.target.closest('input[data-sheet-id]');if(!el)return;const o=orders.find(x=>x.id===Number(el.dataset.sheetId));if(!o)return;o[el.dataset.sheetKey]=el.value;$('formulaValue').value=el.value;updateSummary();scheduleSave();});
+ $('sheetRows').addEventListener('focusout',ev=>{if(ev.target.dataset.sheetId){display();}});
+ $('formulaValue').addEventListener('change',ev=>{const active=document.activeElement; // apply value only to currently selected sheet cell
+   const targetId=$('formulaValue').dataset.rowId,targetKey=$('formulaValue').dataset.key;
+   const o=orders.find(x=>String(x.id)===targetId);if(o&&targetKey){o[targetKey]=ev.target.value;display();}});
+ $('sheetRows').addEventListener('focusin',ev=>{const el=ev.target.closest('input[data-sheet-id]');if(el){$('formulaValue').dataset.rowId=el.dataset.sheetId;$('formulaValue').dataset.key=el.dataset.sheetKey;}});
+ $('teamList').addEventListener('click',ev=>{const b=ev.target.closest('[data-team]');if(b)switchTeam(b.dataset.team);});
+ $('teamTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-team]');if(b)switchTeam(b.dataset.team);if(ev.target.closest('#newTab'))addTeam();});
+ $('newTeam').onclick=addTeam;
+ $('renameTeam').onclick=renameTeam;
+ $('deleteTeam').onclick=deleteTeam;
+ $('sheetAddRow').onclick=()=>{$('add').click();};
+ $('sheetSort').onclick=()=>{$('sort').click();};
+ $('sheetOriginal').onclick=()=>{$('originalOrder').click();};
+ $('sheetExport').onclick=()=>{$('exportExcel').click();};
+ $('toolbarExport').onclick=()=>{$('exportExcel').click();};
+ $('saveLocal').onclick=()=>{saveNow();tell('Changes saved locally for team '+activeTeam().name+'. Export Excel to keep a file on your computer.');};
+ $('formatNames').onclick=()=>{if(!orders.length)return;if(!confirm('Change name capitalization in this team to Title Case? Original text will remain in the audit/source field.'))return;
+   orders.forEach(o=>{o.name=properCase(o.name);});display();tell('Team names set to Title Case. Numbers, sizes and notes unchanged.');};
+ // Portable backup protects against clearing browser site data.
+ $('backup').onclick=()=>{saveNow();const bytes=JSON.stringify(snapshot(),null,2);download(new Blob([bytes],{type:'application/json'}),'Uniform_Workspace_Teams_Backup.json');tell('Workspace backup saved. Keep this file safe: it contains all teams and orders.');};
+ $('restoreBackup').onclick=()=>$('restoreFile').click();
+ $('restoreFile').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{const state=JSON.parse(await f.text());
+    if(state.version!==5||!Array.isArray(state.teams)||!state.teams.length||!state.teams.every(t=>t.id&&t.name&&Array.isArray(t.rows)))throw Error('Invalid workspace backup.');
+    if(!confirm('Replace ALL teams in this browser with '+state.teams.length+' team(s) from this backup? Please download your current backup first.'))return;
+    teams=state.teams;currentId=teams.some(t=>t.id===state.currentId)?state.currentId:teams[0].id;loadCurrent();display();tell('Backup restored.');
+   }catch(err){alert('Could not restore backup: '+err.message);}};
+ function excelStyle(ws,arr){
+   ws.columns=[{width:23},{width:12},{width:14},{width:15},{width:32}];let rowIndex=1;
+   for(const row of arr){const rn=ws.addRow(row.map(v=>String(v??'')));rn.height=20;const sep=row[0]==='UNIFORM ONLY / NO LOGOS';if(sep){ws.mergeCells(rowIndex,1,rowIndex,5);rn.height=23;}
+      for(let col=1;col<=5;col++){const c=rn.getCell(col);c.numFmt='@';c.font={name:'Arial',size:10,bold:sep,color:{argb:'FF1E293B'}};
+        c.alignment={horizontal:sep||col===5?'left':'center',vertical:'middle'};
+        c.border={top:{style:'thin',color:{argb:'FFB8C2D4'}},left:{style:'thin',color:{argb:'FFB8C2D4'}},right:{style:'thin',color:{argb:'FFB8C2D4'}},bottom:{style:'thin',color:{argb:'FFB8C2D4'}}};
+        if(sep)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEAF2FF'}};
+      }rowIndex++;
+   }ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0};if(arr.length)ws.pageSetup.printArea='A1:E'+arr.length;
+ }
+ $('exportAllTeams').onclick=()=>{
+  saveNow();const all=teams.flatMap(t=>t.rows||[]);if(!all.length){tell('No orders in any team.');return;}
+  const missing=all.filter(o=>o.ocr&&!o.verified).length;
+  if(missing&&!confirm(missing+' screenshot/OCR row(s) across teams are not verified. Export all anyway?'))return;
+  try{const sheets=[];
+    for(const team of teams){const list=[...(team.rows||[])];
+      if((team.sortMode||'source')==='size')list.sort(UniformLogic.compare);else list.sort((a,b)=>a.sourceIndex-b.sourceIndex);
+      const rows=[];let group='Standard';for(const o of list){if(o.group!=='Standard'&&o.group!==group)rows.push(['UNIFORM ONLY / NO LOGOS','','','','']);rows.push([o.name,o.number,o.top,o.short,o.notes]);group=o.group;}
+      sheets.push({name:team.name,rows,widths:[24,12,14,15,34]});
+    }
+    const summary=[['Team','Top size','Top qty','Shorts size','Shorts qty']];
+    for(const team of teams){const tally=k=>{const m=new Map();for(const o of team.rows||[]){const key=o[k]||'(blank)';m.set(key,(m.get(key)||0)+1);}return [...m].sort((a,b)=>UniformLogic.rank(a[0])-UniformLogic.rank(b[0]));};
+      const tops=tally('top'),shorts=tally('short');for(let i=0;i<Math.max(tops.length,shorts.length,1);i++)summary.push([i===0?team.name:'',tops[i]?.[0]||'',tops[i]?.[1]||'',shorts[i]?.[0]||'',shorts[i]?.[1]||'']);}
+    sheets.push({name:'SIZE SUMMARY',rows:summary,widths:[26,18,14,20,15],header:true,summary:true});
+    download(ExcelLite.workbook(sheets),'ALL_TEAMS_UNIFORM_LIST.xlsx');tell('Exported all teams to a multi-sheet Excel workbook, with size summary. Works offline.');
+  }catch(err){tell('Export all teams error: '+err.message);}
+ };
+ const alertOriginal=$('importHelp');if(alertOriginal)alertOriginal.textContent='Excel upload, PDF and OCR may need internet. Pasted-text processing, team saves, CSV and Excel download work offline. Please verify OCR against source.';
+
+ // ---------- V6 GOOGLE SHEETS SYNC (Apps Script HTML Service only) ----------
+ const supportsCloud=()=>Boolean(window.google && google.script && google.script.run);
+ const cloudBadge=$('cloudBadge'),cloudStatusEl=$('cloudStatus');
+ let cloudReady=false;
+ function setCloud(msg,kind='note'){
+   cloudStatusEl.classList.toggle('error',kind==='error');cloudStatusEl.textContent=msg;
+   cloudBadge.className='cloud-badge'+(kind==='ok'?' ok':kind==='error'?' err':'');
+   cloudBadge.textContent=kind==='ok'?'Connected':kind==='error'?'Needs setup':'Checking';
+ }
+ const cloudButtons=['cloudSaveTeam','cloudSaveAll','cloudLoad'];
+ function disableCloud(disabled){cloudButtons.forEach(id=>$(id).disabled=disabled);}
+ function cloudCall(method,payload){
+   return new Promise((resolve,reject)=>{
+     if(!supportsCloud())return reject(new Error('Open the Apps Script web app URL, not the local HTML file.'));
+     const api=google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e&&e.message?e.message:String(e))));
+     if(method==='getConnectionInfo')api.getConnectionInfo();
+     else if(method==='saveTeamRoster')api.saveTeamRoster(payload);
+     else if(method==='saveAllRosters')api.saveAllRosters(payload);
+     else if(method==='loadSavedRosters')api.loadSavedRosters();
+     else reject(new Error('Unknown cloud operation'));
+   });
+ }
+ async function cloudConnect(){
+   if(!supportsCloud()){
+     cloudReady=false;disableCloud(true);
+     setCloud('Preview mode: this file is not connected. To activate Google Sheets saving, install Code.gs + Index.html using Extensions → Apps Script in the linked spreadsheet.','error');return;
+   }
+   disableCloud(true);setCloud('Checking permission to the linked Google Sheet…');
+   try{const info=await cloudCall('getConnectionInfo');
+     if(!info.ok)throw Error(info.message||'Could not connect');
+     cloudReady=true;disableCloud(false);
+     setCloud('Connected to "'+info.spreadsheetTitle+'". Existing reference tab "'+info.referenceTab+'" is preserved; '+info.managedTeams+' team roster tab(s) available.','ok');
+   }catch(e){cloudReady=false;disableCloud(true);setCloud('Permission or installation issue: '+e.message+'. Verify your Google account has Editor access to the linked spreadsheet.','error');}
+ }
+ function cloudTeamPayload(t,active=false){
+   const rows=active?orders:(t.rows||[]);
+   return {id:t.id,name:t.name,rows:rows.map(o=>({name:o.name||'',number:o.number||'',top:o.top||'',short:o.short||'',notes:o.notes||'',group:o.group||'Standard',ocr:!!o.ocr,verified:!!o.verified}))};
+ }
+ async function withCloudWork(work){
+   if(!cloudReady){setCloud('Google Sheets connection is not ready. Check Apps Script access and reload.','error');return;}
+   disableCloud(true);
+   try{await work();}catch(e){setCloud('Google Sheets save/load failed: '+e.message,'error');}
+   finally{disableCloud(!cloudReady);}
+ }
+ $('cloudSaveTeam').onclick=()=>withCloudWork(async()=>{
+   saveNow();const t=activeTeam();if(!t||!orders.length){setCloud('This team has no roster rows to save.','error');return;}
+   const unverified=orders.filter(o=>o.ocr&&!o.verified).length;
+   if(unverified){setCloud('Review and verify '+unverified+' OCR row(s) before saving to Google Sheets.','error');return;}
+   const other=orders.filter(o=>flagReasons(o).length).length;
+   if(other&&!confirm(other+' row(s) still have review flags. Save their exact values as they appear?'))return;
+   if(!confirm('Save '+orders.length+' order(s) for '+t.name+' to this Google spreadsheet? This updates only its managed ROSTER tab.'))return;
+   setCloud('Saving '+t.name+' roster…');
+   const res=await cloudCall('saveTeamRoster',cloudTeamPayload(t,true));
+   setCloud('Saved '+res.count+' orders for '+res.team+' to '+res.sheetName+'. Open the linked Sheet to view the changes.','ok');
+   $('cloudOpenSheet').href=res.url;
+ });
+ $('cloudSaveAll').onclick=()=>withCloudWork(async()=>{
+   saveNow();const nonempty=teams.filter(t=>(t.rows||[]).length);
+   if(!nonempty.length){setCloud('No orders across teams yet.','error');return;}
+   const unverified=nonempty.flatMap(t=>t.rows||[]).filter(o=>o.ocr&&!o.verified).length;
+   if(unverified){setCloud(unverified+' OCR row(s) are unverified across your teams. Verify before syncing.','error');return;}
+   if(!confirm('Save '+nonempty.length+' team roster(s) to the linked Google Sheet? Only workspace-managed tabs will be updated.'))return;
+   setCloud('Saving rosters for '+nonempty.length+' teams…');
+   const res=await cloudCall('saveAllRosters',{teams:nonempty.map(t=>cloudTeamPayload(t))});
+   setCloud('Saved '+res.total+' team roster(s) successfully to the linked Google Sheet.','ok');
+ });
+ $('cloudLoad').onclick=()=>withCloudWork(async()=>{
+   setCloud('Reading saved team rosters from Google Sheets…');
+   const remote=await cloudCall('loadSavedRosters');
+   if(!remote.teams||!remote.teams.length){setCloud('No workspace-managed ROSTER tabs found yet. Save a team first.','ok');return;}
+   if(!confirm('Load '+remote.teams.length+' team roster(s) from the linked Sheet? Your current browser teams will be replaced. A JSON backup will download automatically first.')){setCloud('Load cancelled. Your browser data remains unchanged.','ok');return;}
+   saveNow();download(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),'Uniform_Workspace_Backup_Before_Cloud_Load.json');
+   teams=remote.teams.map(t=>({id:t.id,name:t.name,rows:(t.rows||[]).map((o,i)=>({...o,id:i+1,sourceIndex:i+1,verified:true,issues:[],thumbnail:''})),sortMode:'source',updated:Date.now()}));
+   currentId=teams[0].id;loadCurrent();$('search').value='';$('filter').value='';$('needsReview').checked=false;display();
+   setCloud('Loaded '+teams.length+' team roster(s) from Google Sheets. A backup of your previous browser records was downloaded.','ok');
+ });
+
+ initializeWorkspace();
+ cloudConnect();
+ // ----------------------------------------------------------
+ display();
+})();</script></body></html>

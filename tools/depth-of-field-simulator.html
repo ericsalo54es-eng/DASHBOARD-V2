@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depth of Field Simulator</title>
+<meta name="claude:search" content="A photography learning tool with two parts: a depth-of-field calculator with a draggable side-view diagram, focus limits, background blur and a simulated camera monitor; and a lighting setup simulator where you drag studio lights, reflectors and the sun on a top-view plan and see a 3D portrait lit live, with patterns like Rembrandt, loop and butterfly. Similar to a DoF calculator or a studio lighting diagram tool, in English or Filipino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, precise like a lens maker's technical sheet
+   IDEA the engraved depth-of-field scale on a lens barrel, plus the camera's rear monitor
+   PICTURE true-to-scale side view (camera, cone of view, sharp zone, subject, background) and a live monitor preview
+   COLOUR white paper / graphite night, black ink, vermilion for the sharp zone, graphite camera housing
+   TYPE Space Grotesk for figures and titles + Inter for text
+   LAYOUT laptop: diagram + monitor on top, figures and controls under; phone: title, diagram, figures, monitor, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#141414,#ecebe8);--mute:light-dark(#686864,#9d9c97);--line:light-dark(#e2e1dc,#2d2e31);--panel:light-dark(#f4f3ef,#1b1c1f);--acc:light-dark(#d9381e,#ff6a4b);--accs:light-dark(#fbe1db,#3a1f19);--cone:light-dark(#efeee9,#202226);--sil:light-dark(#c9c8c2,#4a4b4f);--warn:light-dark(#9a4a00,#f5a524);--ok:light-dark(#1f7a3a,#56c97a);--body:#18191b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;max-width:1320px;margin:0 auto;padding:18px max(16px,3vw) 6px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.top h1{font-size:clamp(26px,3.2vw,36px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.top p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.seg button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><g fill="currentColor"><path d="M22 6 L30 14 L22 16Z"/><path d="M38 22 L30 30 L28 22Z" transform="rotate(-45 22 22)"/><path d="M22 38 L14 30 L22 28Z"/><path d="M6 22 L14 14 L16 22Z"/><path d="M33.3 10.7 L33.3 22 L28 17Z"/><path d="M10.7 33.3 L10.7 22 L16 27Z"/></g><circle cx="22" cy="22" r="5.5" fill="var(--acc)"/></svg>
+    <div><h1 id="hTitle">Depth of field simulator</h1><p id="hSub">See what's sharp, what's blurred, and what your camera monitor shows.</p></div>
+  </div>
+  <div class="tools">
+    <div class="seg" id="viewSeg" role="group" aria-label="Tool"><button data-v="dof">Depth of field</button><button data-v="lighting">Lighting</button></div>
+    <div class="seg" id="unitSeg" role="group" aria-label="Units"><button data-v="metric" data-i="metric">Metric</button><button data-v="imperial" data-i="imperial">Imperial</button></div>
+    <div class="seg" id="langSeg" role="group" aria-label="Language"><button data-v="en">English</button><button data-v="fil">Filipino</button></div>
+  </div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:"diag mon" "diag light" "stats light" "ctrl light";gap:22px 28px;max-width:1320px;margin:0 auto;padding:14px max(16px,3vw) 40px;align-items:start}
+.a-diag{grid-area:diag}.a-stats{grid-area:stats}.a-ctrl{grid-area:ctrl}.a-mon{grid-area:mon}.a-light{grid-area:light}
+@media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"diag" "stats" "mon" "ctrl" "light"}}
+.cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;margin-bottom:8px}
+.cap b{font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:600;letter-spacing:-.01em}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;height:clamp(270px,31vw,400px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;font-size:13px;fill:var(--ink)}
+.hint{margin:8px 2px 0;font-size:13px;color:var(--mute)}
+</style>
+<main class="wrap">
+<section class="a-diag" aria-label="Side view">
+  <div class="cap"><b id="lensCap">50 mm · f/1.8</b>
+    <div class="legend"><span><i style="background:var(--accs);border:1.5px solid var(--acc)"></i><span data-i="lgFocus">Acceptably sharp</span></span><span><i style="background:var(--cone);border:1px solid var(--sil)"></i><span data-i="lgFov">Field of view</span></span><span><i style="border:1.5px dashed var(--mute)"></i><span data-i="lgBg">Background</span></span></div>
+  </div>
+  <div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Side view of camera, field of view, sharp zone and subject"></svg></div>
+  <p class="hint" data-i="dragHint">Drag the subject, or the dashed background line, to move them.</p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.st .l{font-size:13px;color:var(--mute)}
+.st .v{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,2.4vw,28px);font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.st .s{font-size:13px;color:var(--mute);margin-top:2px}
+.st.key{background:var(--accs);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:500;background:var(--panel);border:1px solid var(--line)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.btn{border:1px solid var(--ink);background:var(--bg);border-radius:9px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.88}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.spacer{flex:1}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:820px){.ins{grid-template-columns:minmax(0,1fr)}}
+.in{border-top:2px solid var(--ink);padding:10px 2px 2px}
+.in .l{font-size:13px;color:var(--mute)}
+.in .v{font-family:"Space Grotesk",sans-serif;font-size:21px;font-weight:600;white-space:nowrap}
+.in .s{font-size:14px}
+.in .s2{font-size:13px;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin:6px 0 4px;overflow:hidden}
+.meter>span{display:block;height:100%;background:var(--acc);border-radius:3px}
+.cmp{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmp h3{margin:0;padding:10px 14px;font-size:16px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cmpt{overflow-x:auto}
+.cmp table{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{padding:8px 14px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.cmp td.wr{white-space:normal;min-width:14ch}
+.cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--mute);font-weight:500}
+.cmp thead th{font-weight:600;color:var(--ink)}
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;gap:14px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font-size:14px;font-weight:500}
+.mini.on{display:flex}
+.mini span{white-space:nowrap}
+</style>
+<section class="a-stats" aria-label="Results">
+  <div class="stats">
+    <div class="st"><div class="l" data-i="near">Near limit</div><div class="v num" id="vNear">–</div><div class="s" id="sNear"></div></div>
+    <div class="st"><div class="l" data-i="far">Far limit</div><div class="v num" id="vFar">–</div><div class="s" id="sFar"></div></div>
+    <div class="st key"><div class="l" data-i="total">Total depth of field</div><div class="v num" id="vTot">–</div><div class="s" id="sTot"></div></div>
+    <div class="st"><div class="l" data-i="hyper">Hyperfocal</div><div class="v num" id="vHyp">–</div><div class="s" id="sHyp"></div></div>
+  </div>
+  <div class="row">
+    <span class="badge" id="charBadge">Portrait</span>
+    <span class="spacer"></span>
+    <button class="btn" id="hypBtn" data-i="setHyper">Focus at hyperfocal</button>
+    <button class="btn pri" id="pinBtn" data-i="pinA">Pin as A to compare</button>
+  </div>
+  <div class="ins">
+    <div class="in"><div class="l" data-i="framing">Frame at subject</div><div class="v" id="iFrame">–</div><div class="s" id="iShot"></div><div class="s2" id="iFrame2"></div></div>
+    <div class="in"><div class="l" data-i="bgBlur">Background blur</div><div class="v" id="iBg">–</div><div class="meter"><span id="iBgM"></span></div><div class="s" id="iBgL"></div><div class="s2" id="iBg2"></div></div>
+    <div class="in"><div class="l" data-i="equiv">Same look on full frame</div><div class="v" id="iEq">–</div><div class="s" id="iEqL"></div><div class="s2" id="iEq2"></div></div>
+  </div>
+  <div class="cmp" id="cmp" hidden></div>
+</section>
+
+<style>
+.mon{background:var(--body);border-radius:18px;padding:12px;box-shadow:inset 0 0 0 1px #2c2d31}
+.mon svg{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+.monh{display:flex;justify-content:space-between;align-items:center;color:#cfcfca;font-size:13px;padding:0 4px 8px}
+.monh b{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:15px;color:#f3f2ee}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#3a3b40}.dots i.r{background:#e0442a}
+.moncap{margin:8px 2px 0;font-size:13px;color:var(--mute)}
+</style>
+<section class="a-mon" aria-label="Camera monitor">
+  <div class="mon">
+    <div class="monh"><b data-i="monitor">Camera monitor</b><span class="dots"><i id="recDot"></i><i></i><i></i></span></div>
+    <svg id="msvg" viewBox="0 0 300 200" role="img" aria-label="Simulated camera monitor"></svg>
+  </div>
+  <p class="moncap" id="monCap"></p>
+</section>
+
+<style>
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.panel h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.panel h3{font-size:15px;margin:18px 0 8px;font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld>label,.lbl{font-size:14px;font-weight:500}
+select,.numi{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:8px 10px;font-size:16px;width:100%}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select:disabled{opacity:.5}
+.chip{display:inline-block;margin-top:8px;font-size:13px;padding:4px 10px;border-radius:7px;background:var(--panel);border:1px solid var(--line)}
+.sl{margin-top:18px}
+.slh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}
+.slh .lbl{display:flex;flex-direction:column}
+.slh .lbl small{font-weight:400;color:var(--mute);font-size:13px}
+.vin{display:flex;align-items:center;gap:6px;font-family:"Space Grotesk",sans-serif;font-weight:600}
+.vin .numi{width:96px;min-height:38px;text-align:right;font-family:inherit;font-weight:600;padding:6px 8px}
+.vin span{font-size:15px}
+.vtxt{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--acc) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.25)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+input[type=range].kel::-webkit-slider-runnable-track{background:linear-gradient(to right,#ff8a2a,#ffd9a0,#fff,#cfe0ff,#8fb4ff);height:6px}
+input[type=range].kel::-moz-range-track{background:linear-gradient(to right,#ff8a2a,#ffd9a0,#fff,#cfe0ff,#8fb4ff);height:6px}
+input[type=range].kel::-moz-range-progress{background:transparent}
+input[type=range].kelr::-webkit-slider-runnable-track{background:linear-gradient(to right,#8fb4ff,#cfe0ff,#fff,#ffd9a0,#ff8a2a);height:6px}
+input[type=range].kelr::-moz-range-track{background:linear-gradient(to right,#8fb4ff,#cfe0ff,#fff,#ffd9a0,#ff8a2a);height:6px}
+input[type=range].kelr::-moz-range-progress{background:transparent}
+input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mute);margin:0 11px}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span::before{content:"";position:absolute;left:50%;top:-7px;width:1px;height:5px;background:var(--sil)}
+.warn{margin-top:8px;font-size:14px;color:var(--warn)}
+.note{margin-top:6px;font-size:13px;color:var(--mute)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets .btn{border-color:var(--line);font-size:14px}
+.cust{display:flex;gap:10px;margin-top:8px}
+.cust .fld{flex:1}
+</style>
+<section class="a-ctrl panel" aria-label="Camera and lens">
+  <h2 data-i="setup">Camera, lens and scene</h2>
+  <div class="g2">
+    <div class="fld"><label for="camSel" data-i="camera">Camera</label><select id="camSel"></select></div>
+    <div class="fld"><label for="lensSel" data-i="lens">Lens</label><select id="lensSel"></select></div>
+  </div>
+  <span class="chip" id="lensChip" hidden></span>
+
+  <div class="sl">
+    <div class="slh"><label class="lbl" for="dIn"><span data-i="distance">Subject distance</span></label><span class="vin"><input class="numi" id="dIn" type="number" inputmode="decimal" step="0.01"><span id="dUnit">m</span></span></div>
+    <input type="range" id="dR" min="0" max="1000" step="1" aria-label="Subject distance">
+    <div class="ticks" id="dT"></div>
+  </div>
+
+  <div class="sl">
+    <div class="slh"><label class="lbl" for="fIn"><span data-i="focal">Focal length</span><small id="fEq"></small></label><span class="vin"><input class="numi" id="fIn" type="number" inputmode="decimal" step="1"><span>mm</span></span></div>
+    <input type="range" id="fR" min="0" max="1000" step="1" aria-label="Focal length">
+    <div class="ticks" id="fT"></div>
+  </div>
+
+  <div class="sl">
+    <div class="slh"><span class="lbl"><span data-i="aperture">Aperture</span><small data-i="apNote">Third-stop clicks, like a real lens</small></span><span class="vtxt" id="nV">f/1.8</span></div>
+    <input type="range" id="nR" min="0" max="10" step="1" aria-label="Aperture">
+    <div class="ticks" id="nT"></div>
+    <div class="warn" id="difW" hidden></div>
+  </div>
+
+  <div class="sl">
+    <div class="slh"><label class="lbl" for="bIn"><span data-i="bgDist">Background behind subject</span><small data-i="bgNote">Wall, trees or lights you want blurred</small></label><span class="vin"><input class="numi" id="bIn" type="number" inputmode="decimal" step="0.1"><span id="bUnit">m</span></span></div>
+    <input type="range" id="bR" min="0" max="1000" step="1" aria-label="Background distance">
+    <div class="ticks" id="bT"></div>
+  </div>
+
+  <div class="g2" style="margin-top:18px">
+    <div class="fld"><label for="senSel" data-i="sensor">Sensor</label><select id="senSel"></select>
+      <div class="cust" id="cust" hidden>
+        <div class="fld"><label for="cwIn" data-i="width">Width (mm)</label><input class="numi" id="cwIn" type="number" inputmode="decimal" step="0.1" min="1"></div>
+        <div class="fld"><label for="chIn" data-i="height">Height (mm)</label><input class="numi" id="chIn" type="number" inputmode="decimal" step="0.1" min="1"></div>
+      </div>
+    </div>
+    <div class="fld"><label for="subSel" data-i="subject">Subject</label><select id="subSel"></select></div>
+  </div>
+
+  <h3 data-i="presets">Quick presets</h3>
+  <div class="presets" id="presets"></div>
+</section>
+
+<section class="a-light panel" aria-label="Light and exposure">
+  <h2 data-i="light">Light and exposure</h2>
+  <div class="fld"><label for="scSel" data-i="scene">Lighting</label><select id="scSel"></select></div>
+  <div class="sl"><div class="slh"><label class="lbl" for="evR" data-i="intensity">Light intensity</label><span class="vtxt" id="evV">0 EV</span></div><input type="range" id="evR" min="-4" max="4" step="0.1"></div>
+  <div class="sl"><div class="slh"><label class="lbl" for="kR" data-i="lcolour">Light colour</label><span class="vtxt" id="kV">3500 K</span></div><input type="range" class="kel" id="kR" min="2000" max="10000" step="100"></div>
+
+  <h3 data-i="camSet">Camera settings</h3>
+  <div class="seg" id="shootSeg" role="group" style="width:100%"><button data-v="photo" style="flex:1" data-i="photo">Photo</button><button data-v="video" style="flex:1" data-i="video">Video</button></div>
+  <div id="photoBox">
+    <div class="seg" id="modeSeg" role="group" style="width:100%;margin-top:10px"><button data-v="M" style="flex:1" data-i="modeM">M · manual</button><button data-v="A" style="flex:1" data-i="modeA">A · aperture priority</button></div>
+    <div class="g2" style="margin-top:10px">
+      <div class="fld"><label for="shSel" data-i="shutter">Shutter</label><select id="shSel"></select><div class="vtxt" id="shA" hidden></div></div>
+      <div class="fld"><label for="isoSel">ISO</label><select id="isoSel"></select></div>
+    </div>
+  </div>
+  <div id="videoBox" hidden>
+    <div class="g2" style="margin-top:10px">
+      <div class="fld"><label for="vsSel" data-i="vsys">Video standard</label><select id="vsSel"><option value="PAL">PAL (50 Hz)</option><option value="NTSC">NTSC (60 Hz)</option></select></div>
+      <div class="fld"><label for="fpsSel" data-i="fps">Frame rate</label><select id="fpsSel"></select></div>
+      <div class="fld"><label for="vshSel" data-i="shutter">Shutter</label><select id="vshSel"></select></div>
+      <div class="fld"><label for="visoSel">ISO</label><select id="visoSel"></select></div>
+    </div>
+    <div class="note" id="r180"></div>
+  </div>
+  <div class="g2" style="margin-top:10px">
+    <div class="fld"><label for="prSel" data-i="profile">Picture profile</label><select id="prSel"></select></div>
+    <div class="fld"><label for="wbSel" data-i="wb">White balance</label><select id="wbSel"></select></div>
+  </div>
+  <label class="note" id="lutBox" hidden style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lutCk"> <span data-i="lut">Preview with LUT (Rec.709)</span></label>
+  <div class="note" id="logTip" hidden></div>
+  <div class="sl" id="wbkBox" hidden><div class="slh"><label class="lbl" for="wbkR" data-i="wbk">White balance (K)</label><span class="vtxt" id="wbkV">5500 K</span></div><input type="range" class="kelr" id="wbkR" min="2500" max="10000" step="100"></div>
+
+  <h3 data-i="filters">Filters</h3>
+  <div class="fld"><label for="ndSel" data-i="nd">ND filter</label><select id="ndSel"></select></div>
+  <div class="sl" id="vndBox" hidden><div class="slh"><label class="lbl" for="vndR" data-i="vnd">Variable ND</label><span class="vtxt" id="vndV"></span></div><input type="range" id="vndR" min="1" max="9" step="0.5"></div>
+  <div class="row"><label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="cplCk"> <span data-i="cpl">Polariser (CPL)</span></label><label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="uvCk"> <span data-i="uv">UV filter</span></label></div>
+  <div class="sl" id="cplBox" hidden style="margin-top:4px"><div class="slh"><label class="lbl" for="cplR" data-i="cplRot">Polariser rotation</label><span class="vtxt" id="cplV"></span></div><input type="range" id="cplR" min="0" max="90" step="1"></div>
+  <div class="note" id="lossN" hidden></div>
+
+  <div class="row" style="margin-top:16px"><span class="badge" id="expBadge">±0 EV</span><span class="spacer"></span><button class="btn pri" id="autoBtn" data-i="autoExp">Expose correctly</button></div>
+  <div id="warns"></div>
+</section>
+</main>
+
+<style>
+:root{--cfill:light-dark(#2563b8,#7aaaff);--crim:light-dark(#9a5a00,#f2b23d);--cbg:light-dark(#6b6b68,#a3a29d);--cref:light-dark(#2f7d4f,#62d293);--csun:light-dark(#c98a00,#ffc53d);--grass:light-dark(#f1f6ec,#151b16)}
+.lt{max-width:1320px;margin:0 auto;padding:14px max(16px,3vw) 40px}
+.lt-top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:16px}
+.lt-pre{display:flex;flex-wrap:wrap;gap:8px}
+.lt-pre .btn{border-color:var(--line);font-size:14px}
+.lt-pre .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lt-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"plan res" "ana learn" "ed learn";gap:22px 28px;align-items:start}
+.l-plan{grid-area:plan}.l-res{grid-area:res}.l-ana{grid-area:ana}.l-ed{grid-area:ed}.l-learn{grid-area:learn}
+@media(max-width:1060px){.lt-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "res" "ana" "ed" "learn"}.l-res{max-width:460px}}
+.pfig{position:relative;height:clamp(400px,42vw,540px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.pfig.out{background:var(--grass)}
+.pfig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+.pfig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;font-size:13px;fill:var(--ink)}
+.pfig.out svg text{stroke:var(--grass)}
+.pfig [data-li],.pfig [data-sun]{cursor:grab}
+.lmini{position:absolute;bottom:10px;right:10px;width:88px;border-radius:8px;border:3px solid var(--body);display:none;background:#000}
+@media(max-width:1060px){.lmini{display:block}}
+.port{background:var(--body);border-radius:18px;padding:12px}
+.port canvas{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+.ana{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.ana{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ana .st .v{font-size:clamp(19px,2vw,23px);white-space:normal}
+.lchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px;align-items:center}
+.lchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;background:var(--bg);cursor:pointer;font-size:14px}
+.lchip i{width:10px;height:10px;border-radius:50%;flex:none}
+.lchip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.lchip.off{opacity:.5}
+#ltAdd{width:auto;min-height:40px;font-size:14px}
+.steps{margin:0;padding-left:22px}
+.steps li{margin:9px 0;font-size:15px}
+.pdesc{font-size:16px;margin:0 0 8px}
+.ptip{font-size:14px;margin:0;padding:10px 12px;border-radius:10px;background:var(--panel)}
+.ltips div{margin-top:8px;font-size:14px;color:var(--warn)}
+.ltips div.good{color:var(--ok)}
+</style>
+<section class="lt" id="ltView" hidden aria-label="Lighting setup">
+  <div class="lt-top">
+    <div class="seg" id="ltMode" role="group" aria-label="Location"><button data-v="studio" data-i="lStudio">Studio</button><button data-v="outdoor" data-i="lOutdoor">Outdoor</button></div>
+    <div class="lt-pre" id="ltPre"></div>
+  </div>
+  <div class="lt-grid">
+    <div class="l-plan">
+      <div class="cap"><b data-i="lPlan">Top view</b><div class="legend" id="ltLeg"></div></div>
+      <div class="pfig" id="lpfig"><svg id="lpsvg" role="img" aria-label="Top view of the lighting setup"></svg><canvas class="lmini" id="ltMini" width="150" height="196" aria-hidden="true"></canvas></div>
+      <p class="hint" data-i="lPlanHint">Drag a light to move it around the subject. Tap a light to edit it below.</p>
+    </div>
+    <div class="l-res">
+      <div class="cap"><b data-i="lResult">What the camera sees</b></div>
+      <div class="port"><canvas id="ltCan" width="300" height="392" role="img" aria-label="Portrait lit by the current setup"></canvas></div>
+      <p class="moncap" data-i="lCatch">Look at the eyes: each catchlight shows the shape and position of a light.</p>
+    </div>
+    <div class="l-ana ana" id="ltAna"></div>
+    <div class="l-ed panel">
+      <h2 data-i="lLights">Lights</h2>
+      <div class="lchips" id="ltChips"></div>
+      <div id="ltEd">
+        <div class="g2" style="margin-top:12px">
+          <div class="fld"><label for="leRole" data-i="lRole">Role</label><select id="leRole"></select></div>
+          <div class="fld"><label for="leType" data-i="lType">Light or modifier</label><select id="leType"></select></div>
+        </div>
+        <div class="sl"><div class="slh"><label class="lbl" for="leAng" data-i="lAngle">Position around the subject</label><span class="vtxt" id="leAngV"></span></div><input type="range" id="leAng" min="-180" max="180" step="5"></div>
+        <div class="sl"><div class="slh"><label class="lbl" for="leDist" data-i="lDist">Distance from the subject</label><span class="vtxt" id="leDistV"></span></div><input type="range" id="leDist" min="0.5" max="3.5" step="0.1"></div>
+        <div class="sl"><div class="slh"><label class="lbl" for="leEl" data-i="lHeight">Height</label><span class="vtxt" id="leElV"></span></div><input type="range" id="leEl" min="-40" max="80" step="5"></div>
+        <div class="sl" id="lePowBox"><div class="slh"><label class="lbl" for="lePow" data-i="lPower">Power</label><span class="vtxt" id="lePowV"></span></div><input type="range" id="lePow" min="-4" max="3" step="0.5"></div>
+        <div class="note" id="leNote"></div>
+        <div class="row"><label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="leOn"> <span data-i="lOn">Light on</span></label><span class="spacer"></span><button class="btn" id="leDel" data-i="lRemove">Remove light</button></div>
+      </div>
+      <h3 data-i="lScene">Scene</h3>
+      <div id="ltStudioBox">
+        <div class="fld"><span class="lbl" data-i="lBdColor">Backdrop colour</span><div class="seg" id="ltBd" role="group" style="width:max-content"><button data-v="white" data-i="lWhite">White</button><button data-v="grey" data-i="lGrey">Grey</button><button data-v="black" data-i="lBlack">Black</button></div></div>
+        <div class="sl"><div class="slh"><label class="lbl" for="ltBdD" data-i="lBdDist">Subject to backdrop</label><span class="vtxt" id="ltBdDV"></span></div><input type="range" id="ltBdD" min="0.3" max="4" step="0.1"></div>
+      </div>
+      <div id="ltOutBox">
+        <div class="seg" id="ltWx" role="group" style="width:max-content"><button data-v="sun" data-i="lSunny">Sunny</button><button data-v="over" data-i="lOver">Overcast</button></div>
+        <label style="display:flex;gap:8px;align-items:center;min-height:40px;margin-top:8px"><input type="checkbox" id="ltShade"> <span data-i="lShade">Subject in shade</span></label>
+        <div class="sl" style="margin-top:8px"><div class="slh"><label class="lbl" for="ltSunA" data-i="lSunDir">Sun direction</label><span class="vtxt" id="ltSunAV"></span></div><input type="range" id="ltSunA" min="-180" max="180" step="5"></div>
+        <div class="sl"><div class="slh"><label class="lbl" for="ltSunE" data-i="lSunH">Sun height</label><span class="vtxt" id="ltSunEV"></span></div><input type="range" id="ltSunE" min="3" max="85" step="1"></div>
+      </div>
+    </div>
+    <div class="l-learn panel">
+      <h2 id="ltPName"></h2>
+      <p class="pdesc" id="ltPDesc"></p>
+      <p class="ptip" id="ltPTip"></p>
+      <h3 data-i="lSteps">How to set it up</h3>
+      <ol class="steps" id="ltSteps"></ol>
+      <div class="ltips" id="ltTips"></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.foot{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw) 72px;font-size:14px;color:var(--mute)}
+.foot p{max-width:80ch;margin:6px 0}
+.foot a{color:inherit}
+</style>
+<footer class="foot">
+  <p id="dofFoot" data-i="foot1">Thin-lens model. Circle of confusion = sensor diagonal ÷ 1500 (0.029 mm on full frame). Real lenses differ slightly through focus breathing and pupil magnification.</p>
+  <p id="ltFoot" data-i="lFoot" hidden></p>
+  <p><span data-i="foot2">Replicates and extends</span> <a href="https://jherr.github.io/depth-of-field/">jherr.github.io/depth-of-field</a> <span data-i="foot3">by Jack Herrington (MIT licence). Camera and lens list from that project.</span></p>
+</footer>
+<div class="mini" id="mini" aria-hidden="true"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+
+/* ---------- sensors (width × height in mm). CoC = diagonal / 1500 for all ---------- */
+const SENSORS = {
+  webcam:{n:'Webcam (1/4″)',w:3.6,h:2.7}, phone:{n:'Smartphone (1/2.55″)',w:5.6,h:4.2},
+  's1/2':{n:'1/2″',w:6.4,h:4.8}, 's1/1.5':{n:'1/1.5″',w:8.6,h:6.5}, 's1/1.3':{n:'1/1.3″',w:9.6,h:7.2},
+  's1/1.1':{n:'1/1.1″',w:11.5,h:8.6}, s1:{n:'1″',w:13.2,h:8.8}, mft:{n:'Micro Four Thirds',w:17.3,h:13},
+  apscc:{n:'APS-C (Canon)',w:22.3,h:14.9}, apsc:{n:'APS-C',w:23.5,h:15.6}, ff:{n:'Full frame (35 mm)',w:36,h:24},
+  mf66:{n:'6×6 medium format',w:56,h:56}, mf67:{n:'6×7 medium format',w:70,h:56}
+};
+
+/* ---------- subjects: 100-unit pictograms, origin at feet, facing the camera (left) ---------- */
+const SUBJ = {
+  human:{h:1800,x0:-21,x1:21,af:[-12,-101,12,-80],g:'<circle cx="0" cy="-91" r="8.5"/><rect x="-11" y="-81" width="22" height="36" rx="7"/><path fill="none" stroke-width="6.5" stroke-linecap="round" d="M-14.5-76L-17.5-50M14.5-76L17.5-50"/><path fill="none" stroke-width="9" stroke-linecap="round" d="M-5.5-47L-6.5-4.5M5.5-47L6.5-4.5"/>'},
+  child:{h:1150,x0:-21,x1:21,af:[-14,-101,14,-76],g:'<circle cx="0" cy="-88" r="12"/><rect x="-11" y="-76" width="22" height="33" rx="7"/><path fill="none" stroke-width="7" stroke-linecap="round" d="M-14.5-71L-17-47M14.5-71L17-47"/><path fill="none" stroke-width="9.5" stroke-linecap="round" d="M-5.5-45L-6.5-4.5M5.5-45L6.5-4.5"/>'},
+  desk:{h:1370,x0:-62,x1:30,af:[-6,-101,18,-80],g:'<rect x="-62" y="-58" width="58" height="5" rx="1.5"/><path fill="none" stroke-width="4" d="M-58-54V0M-10-54V0M2-36H26M25-36L28-82M6-34V0M23-34V0"/><circle cx="6" cy="-90" r="9"/><path fill="none" stroke-width="20" stroke-linecap="round" d="M9-74L12-46"/><path fill="none" stroke-width="11" stroke-linecap="round" d="M12-40H-14"/><path fill="none" stroke-width="9" stroke-linecap="round" d="M-15-40V-5"/><path fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M4-72L-6-60H-24"/>'},
+  dogS:{h:510,x0:-66,x1:52,af:[-66,-100,-24,-68],g:'<rect x="-30" y="-63" width="64" height="27" rx="13"/><path fill="none" stroke-width="14" stroke-linecap="round" d="M-25-55L-37-78"/><circle cx="-41" cy="-84" r="12"/><ellipse cx="-55" cy="-79" rx="10" ry="6.5"/><ellipse cx="-31" cy="-81" rx="4.5" ry="10" transform="rotate(20 -31 -81)"/><path fill="none" stroke-width="8" stroke-linecap="round" d="M-22-42L-22-4M-11-42L-13-4M21-42L23-4M29-42L32-4"/><path fill="none" stroke-width="6" stroke-linecap="round" d="M32-56Q44-62 48-80"/>'},
+  product:{h:300,x0:-17,x1:17,af:[-17,-100,17,-58],g:'<rect x="-16" y="-62" width="32" height="62" rx="6"/><path d="M-16-56Q-16-70-6-74H6Q16-70 16-56Z"/><rect x="-6.5" y="-90" width="13" height="20"/><rect x="-8" y="-100" width="16" height="11" rx="2"/>'}
+};
+SUBJ.product.eye = .5; SUBJ.product.tone = '#7a4214';
+SUBJ.dogM = Object.assign({}, SUBJ.dogS, {h:760});
+SUBJ.dogL = Object.assign({}, SUBJ.dogS, {h:1020});
+const SUBJ_ORDER = ['human','desk','child','dogS','dogM','dogL','product'];
+
+/* ---------- cameras and lenses (from jherr/depth-of-field, MIT) ---------- */
+const CAMS = [
+ ['pana-s1ii','Panasonic','Lumix S1 II','ff','L'],['pana-s1rii','Panasonic','Lumix S1R II','ff','L'],['pana-s1h','Panasonic','Lumix S1H','ff','L'],['pana-s5ii','Panasonic','Lumix S5 II','ff','L'],['pana-s5iix','Panasonic','Lumix S5 IIX','ff','L'],['pana-s5','Panasonic','Lumix S5','ff','L'],['pana-s9','Panasonic','Lumix S9','ff','L'],['pana-gh7','Panasonic','Lumix GH7','mft','MFT'],['pana-gh6','Panasonic','Lumix GH6','mft','MFT'],['pana-g9ii','Panasonic','Lumix G9 II','mft','MFT'],
+ ['sony-a1ii','Sony','Alpha 1 II','ff','E'],['sony-a9iii','Sony','Alpha 9 III','ff','E'],['sony-a7rv','Sony','Alpha 7R V','ff','E'],['sony-a7iv','Sony','Alpha 7 IV','ff','E'],['sony-a7siii','Sony','Alpha 7S III','ff','E'],['sony-a7cii','Sony','Alpha 7C II','ff','E'],['sony-fx3','Sony','FX3','ff','E'],['sony-zve1','Sony','ZV-E1','ff','E'],['sony-a6700','Sony','Alpha 6700','apsc','E-APSC|E'],['sony-fx30','Sony','FX30','apsc','E-APSC|E'],['sony-zve10ii','Sony','ZV-E10 II','apsc','E-APSC|E'],
+ ['canon-r1','Canon','EOS R1','ff','RF'],['canon-r3','Canon','EOS R3','ff','RF'],['canon-r5ii','Canon','EOS R5 Mark II','ff','RF'],['canon-r6ii','Canon','EOS R6 Mark II','ff','RF'],['canon-r8','Canon','EOS R8','ff','RF'],['canon-r7','Canon','EOS R7','apscc','RF-S|RF'],['canon-r10','Canon','EOS R10','apscc','RF-S|RF'],['canon-r50','Canon','EOS R50','apscc','RF-S|RF'],
+ ['nikon-z9','Nikon','Z9','ff','Z'],['nikon-z8','Nikon','Z8','ff','Z'],['nikon-z6iii','Nikon','Z6III','ff','Z'],['nikon-zf','Nikon','Zf','ff','Z'],['nikon-z5ii','Nikon','Z5II','ff','Z'],['nikon-z50ii','Nikon','Z50II','apsc','Z-DX|Z'],['nikon-zfc','Nikon','Zfc','apsc','Z-DX|Z'],
+ ['dji-pocket3','DJI','Osmo Pocket 3','s1','fx',1],['dji-action5','DJI','Osmo Action 5 Pro','s1/1.3','fx',1],['dji-action4','DJI','Osmo Action 4','s1/1.3','fx',1],['dji-nano','DJI','Osmo Nano','s1/1.3','fx',1],['dji-osmo360','DJI','Osmo 360','s1','fx',1],['dji-avata360','DJI','Avata 360','s1/1.1','fx',1],['dji-avata2','DJI','Avata 2','s1/1.3','fx',1],['dji-neo','DJI','Neo','s1/2','fx',1],['dji-mini4pro','DJI','Mini 4 Pro','s1/1.3','fx',1],['dji-mini5pro','DJI','Mini 5 Pro','s1','fx',1],['dji-air3s','DJI','Air 3S','s1','fx',1],['dji-mavic4pro','DJI','Mavic 4 Pro','mft','fx',1],['dji-mavic3pro','DJI','Mavic 3 Pro','mft','fx',1],
+ ['insta-x6','Insta360','X6','s1/1.1','fx',1],['insta-x5','Insta360','X5','s1/1.3','fx',1],['insta-x4','Insta360','X4','s1/2','fx',1],['insta-x3','Insta360','X3','s1/2','fx',1]
+].map(([id,brand,model,sensor,mounts,fixed]) => ({id,brand,model,sensor,mounts:mounts==='fx'?['fx:'+id]:mounts.split('|'),fixed:!!fixed}));
+const BRANDS = ['Panasonic','Sony','Canon','Nikon','DJI','Insta360'];
+const SG = ['Sigma','24-70mm F2.8 DG DN II Art',24,70,2.8], SG2 = ['Sigma','28-45mm F1.8 DG DN Art',28,45,1.8], SG3 = ['Sigma','28-70mm F2.8 DG DN Contemporary',28,70,2.8], SG4 = ['Sigma','70-200mm F2.8 DG DN OS Sports',70,200,2.8], SGP = [['Sigma','35mm F1.4 DG DN Art',35,35,1.4],['Sigma','50mm F1.2 DG DN Art',50,50,1.2],['Sigma','85mm F1.4 DG DN Art',85,85,1.4]];
+const SGDC = ['Sigma','18-50mm F2.8 DC DN Contemporary',18,50,2.8], TA = ['Tamron','28-75mm F/2.8 Di III VXD G2',28,75,2.8], TA2 = ['Tamron','35-150mm F/2-2.8 Di III VXD',35,150,2,2.8], TA3 = ['Tamron','70-180mm F/2.8 Di III VXD G2',70,180,2.8];
+const RAW = {
+ L:[['Panasonic','Lumix S PRO 24-70mm F2.8',24,70,2.8],['Panasonic','Lumix S PRO 70-200mm F2.8 O.I.S.',70,200,2.8],['Panasonic','Lumix S PRO 16-35mm F4',16,35,4],['Panasonic','Lumix S 24-105mm F4 Macro O.I.S.',24,105,4],['Panasonic','Lumix S 20-60mm F3.5-5.6',20,60,3.5,5.6],['Panasonic','Lumix S 14-28mm F4-5.6 Macro',14,28,4,5.6],['Panasonic','Lumix S 18-40mm F4.5-6.3',18,40,4.5,6.3],['Panasonic','Lumix S 28-200mm F4-7.1 Macro O.I.S.',28,200,4,7.1],['Panasonic','Lumix S 70-300mm F4.5-5.6 Macro O.I.S.',70,300,4.5,5.6],['Panasonic','Lumix S PRO 50mm F1.4',50,50,1.4],['Panasonic','Lumix S 18mm F1.8',18,18,1.8],['Panasonic','Lumix S 24mm F1.8',24,24,1.8],['Panasonic','Lumix S 35mm F1.8',35,35,1.8],['Panasonic','Lumix S 50mm F1.8',50,50,1.8],['Panasonic','Lumix S 85mm F1.8',85,85,1.8],['Panasonic','Lumix S 100mm F2.8 Macro',100,100,2.8],SG,SG2,SG3,['Sigma','14-24mm F2.8 DG DN Art',14,24,2.8],SG4,['Sigma','100-400mm F5-6.3 DG DN OS Contemporary',100,400,5,6.3],...SGP],
+ MFT:[['Panasonic','Leica DG Vario-Elmarit 12-60mm F2.8-4',12,60,2.8,4],['Panasonic','Lumix G X Vario 12-35mm F2.8 II',12,35,2.8],['Panasonic','Lumix G X Vario 35-100mm F2.8 II',35,100,2.8],['Panasonic','Lumix G Vario 12-60mm F3.5-5.6',12,60,3.5,5.6],['Panasonic','Leica DG Vario-Summilux 10-25mm F1.7',10,25,1.7],['Panasonic','Leica DG Vario-Elmar 100-400mm F4-6.3 II',100,400,4,6.3],['Panasonic','Leica DG Summilux 25mm F1.4 II',25,25,1.4],['Panasonic','Lumix G 42.5mm F1.7',42.5,42.5,1.7]],
+ E:[['Sony','FE 24-70mm F2.8 GM II',24,70,2.8],['Sony','FE 16-35mm F2.8 GM II',16,35,2.8],['Sony','FE 70-200mm F2.8 GM OSS II',70,200,2.8],['Sony','FE 24-50mm F2.8 G',24,50,2.8],['Sony','FE 16-25mm F2.8 G',16,25,2.8],['Sony','FE 20-70mm F4 G',20,70,4],['Sony','FE 24-105mm F4 G OSS',24,105,4],['Sony','FE 70-200mm F4 Macro G OSS II',70,200,4],['Sony','FE 28-70mm F3.5-5.6 OSS',28,70,3.5,5.6],['Sony','FE 100-400mm F4.5-5.6 GM OSS',100,400,4.5,5.6],['Sony','FE 24mm F1.4 GM',24,24,1.4],['Sony','FE 35mm F1.4 GM',35,35,1.4],['Sony','FE 50mm F1.2 GM',50,50,1.2],['Sony','FE 50mm F1.4 GM',50,50,1.4],['Sony','FE 50mm F1.8',50,50,1.8],['Sony','FE 85mm F1.4 GM II',85,85,1.4],['Sony','FE 90mm F2.8 Macro G OSS',90,90,2.8],['Sony','FE 135mm F1.8 GM',135,135,1.8],SG,SG2,SG3,SG4,...SGP,TA,['Tamron','17-28mm F/2.8 Di III RXD',17,28,2.8],TA3,TA2,['Tamron','28-200mm F/2.8-5.6 Di III RXD',28,200,2.8,5.6],['Tamron','50-400mm F/4.5-6.3 Di III VC VXD',50,400,4.5,6.3]],
+ 'E-APSC':[['Sony','E 16-55mm F2.8 G',16,55,2.8],['Sony','E PZ 16-50mm F3.5-5.6 OSS II',16,50,3.5,5.6],['Sony','E 18-135mm F3.5-5.6 OSS',18,135,3.5,5.6],['Sony','E 70-350mm F4.5-6.3 G OSS',70,350,4.5,6.3],SGDC,['Sigma','16mm F1.4 DC DN Contemporary',16,16,1.4],['Sigma','30mm F1.4 DC DN Contemporary',30,30,1.4],['Sigma','56mm F1.4 DC DN Contemporary',56,56,1.4],['Tamron','17-70mm F/2.8 Di III-A VC RXD',17,70,2.8]],
+ RF:[['Canon','RF 24-70mm F2.8 L IS USM',24,70,2.8],['Canon','RF 28-70mm F2 L USM',28,70,2],['Canon','RF 24-105mm F2.8 L IS USM Z',24,105,2.8],['Canon','RF 15-35mm F2.8 L IS USM',15,35,2.8],['Canon','RF 70-200mm F2.8 L IS USM Z',70,200,2.8],['Canon','RF 24-105mm F4 L IS USM',24,105,4],['Canon','RF 10-20mm F4 L IS STM',10,20,4],['Canon','RF 28-70mm F2.8 IS STM',28,70,2.8],['Canon','RF 24-105mm F4-7.1 IS STM',24,105,4,7.1],['Canon','RF 24-240mm F4-6.3 IS USM',24,240,4,6.3],['Canon','RF 100-500mm F4.5-7.1 L IS USM',100,500,4.5,7.1],['Canon','RF 24mm F1.4 L VCM',24,24,1.4],['Canon','RF 35mm F1.4 L VCM',35,35,1.4],['Canon','RF 35mm F1.8 Macro IS STM',35,35,1.8],['Canon','RF 50mm F1.2 L USM',50,50,1.2],['Canon','RF 50mm F1.4 L VCM',50,50,1.4],['Canon','RF 50mm F1.8 STM',50,50,1.8],['Canon','RF 85mm F1.2 L USM',85,85,1.2],['Canon','RF 85mm F2 Macro IS STM',85,85,2],['Canon','RF 100mm F2.8 L Macro IS USM',100,100,2.8],['Canon','RF 135mm F1.8 L IS USM',135,135,1.8]],
+ 'RF-S':[['Canon','RF-S 18-45mm F4.5-6.3 IS STM',18,45,4.5,6.3],['Canon','RF-S 18-150mm F3.5-6.3 IS STM',18,150,3.5,6.3],['Canon','RF-S 10-18mm F4.5-6.3 IS STM',10,18,4.5,6.3],['Canon','RF-S 55-210mm F5-7.1 IS STM',55,210,5,7.1],SGDC],
+ Z:[['Nikon','Nikkor Z 24-70mm f/2.8 S',24,70,2.8],['Nikon','Nikkor Z 14-24mm f/2.8 S',14,24,2.8],['Nikon','Nikkor Z 70-200mm f/2.8 VR S',70,200,2.8],['Nikon','Nikkor Z 28-75mm f/2.8',28,75,2.8],['Nikon','Nikkor Z 24-70mm f/4 S',24,70,4],['Nikon','Nikkor Z 24-120mm f/4 S',24,120,4],['Nikon','Nikkor Z 24-200mm f/4-6.3 VR',24,200,4,6.3],['Nikon','Nikkor Z 28-400mm f/4-8 VR',28,400,4,8],['Nikon','Nikkor Z 100-400mm f/4.5-5.6 VR S',100,400,4.5,5.6],['Nikon','Nikkor Z 35mm f/1.4',35,35,1.4],['Nikon','Nikkor Z 35mm f/1.8 S',35,35,1.8],['Nikon','Nikkor Z 40mm f/2',40,40,2],['Nikon','Nikkor Z 50mm f/1.2 S',50,50,1.2],['Nikon','Nikkor Z 50mm f/1.8 S',50,50,1.8],['Nikon','Nikkor Z 85mm f/1.2 S',85,85,1.2],['Nikon','Nikkor Z 85mm f/1.8 S',85,85,1.8],['Nikon','Nikkor Z MC 105mm f/2.8 VR S',105,105,2.8],['Nikon','Nikkor Z 135mm f/1.8 S Plena',135,135,1.8],TA,TA2,TA3],
+ 'Z-DX':[['Nikon','Nikkor Z DX 16-50mm f/3.5-6.3 VR',16,50,3.5,6.3],['Nikon','Nikkor Z DX 18-140mm f/3.5-6.3 VR',18,140,3.5,6.3],['Nikon','Nikkor Z DX 50-250mm f/4.5-6.3 VR',50,250,4.5,6.3],['Nikon','Nikkor Z DX 12-28mm f/3.5-5.6 PZ VR',12,28,3.5,5.6],['Nikon','Nikkor Z DX 24mm f/1.7',24,24,1.7],SGDC]
+};
+const LENSES = {};
+for (const [m, rows] of Object.entries(RAW)) LENSES[m] = rows.map(([maker,name,a,b,w,t]) => ({id:m+':'+maker+':'+name,maker,name,min:a,max:b,wide:w,tele:t??w}));
+const FIXED = {
+ 'dji-pocket3':[['DJI','20mm eq. f/2.0',20,2,'s1',1]], 'dji-action5':[['DJI','155° (~12mm eq.) f/2.8',12,2.8,'s1/1.3',1]], 'dji-action4':[['DJI','155° (~12mm eq.) f/2.8',12,2.8,'s1/1.3',1]], 'dji-nano':[['DJI','143° (~14mm eq.) f/2.8',14,2.8,'s1/1.3',1]], 'dji-osmo360':[['DJI','360° (~8mm eq.) f/1.9',7.8,1.9,'s1',1]], 'dji-avata360':[['DJI','360° (~8mm eq.) f/1.9',7.8,1.9,'s1/1.1',1]], 'dji-avata2':[['DJI','155° (~12mm eq.) f/2.8',12,2.8,'s1/1.3',1]], 'dji-neo':[['DJI','117° (~15mm eq.) f/2.8',15,2.8,'s1/2',1]], 'dji-mini4pro':[['DJI','24mm eq. f/1.7',24,1.7,'s1/1.3',1]], 'dji-mini5pro':[['DJI','24mm eq. f/1.8',24,1.8,'s1',1]],
+ 'dji-air3s':[['DJI','Wide 24mm eq. f/1.8 (1″)',24,1.8,'s1',1],['DJI','Medium tele 70mm eq. f/2.8 (1/1.3″)',70,2.8,'s1/1.3',1]],
+ 'dji-mavic4pro':[['Hasselblad','28mm eq. f/2.0–11 (4/3)',28,2,'mft',0],['DJI','Medium tele 70mm eq. f/2.8 (1/1.3″)',70,2.8,'s1/1.3',1],['DJI','Tele 168mm eq. f/2.8 (1/1.5″)',168,2.8,'s1/1.5',1]],
+ 'dji-mavic3pro':[['Hasselblad','24mm eq. f/2.8–11 (4/3)',24,2.8,'mft',0],['DJI','Medium tele 70mm eq. f/2.8 (1/1.3″)',70,2.8,'s1/1.3',1],['DJI','Tele 166mm eq. f/3.4 (1/2″)',166,3.4,'s1/2',1]],
+ 'insta-x6':[['Insta360','360° (~7.8mm eq.) f/2.0',7.78,2,'s1/1.1',1]], 'insta-x5':[['Insta360','360° (~6.7mm eq.) f/2.0',6.7,2,'s1/1.3',1]], 'insta-x4':[['Insta360','360° (~6.7mm eq.) f/1.9',6.7,1.9,'s1/2',1]], 'insta-x3':[['Insta360','360° (~6.7mm eq.) f/1.9',6.7,1.9,'s1/2',1]]
+};
+const cropOf = k => 43.27 / Math.hypot(SENSORS[k].w, SENSORS[k].h);
+for (const [cid, rows] of Object.entries(FIXED)) LENSES['fx:'+cid] = rows.map(([maker,name,eq,ap,sen,fa]) => { const f = Math.round(eq / cropOf(sen) * 10) / 10; return {id:'fx:'+cid+':'+name,maker,name,min:f,max:f,wide:ap,tele:ap,sensor:sen,fixedAp:!!fa}; });
+const lensesFor = cam => cam ? cam.mounts.flatMap(m => LENSES[m] || []) : [];
+const maxApAt = (l, f) => l.max === l.min ? l.wide : Math.round((l.wide + (l.tele - l.wide) * clamp((f - l.min) / (l.max - l.min), 0, 1)) * 10) / 10;
+function logProfilesFor(cam) {
+  const lp = (name, minIso) => ({id:name, name, minIso});
+  if (!cam) return [lp('Log', 400)];
+  switch (cam.brand) {
+    case 'Panasonic': return [lp('V-Log', cam.sensor === 'mft' ? 500 : 640)];
+    case 'Sony': { const low = ['sony-fx3','sony-a7siii','sony-fx30','sony-zve1'].includes(cam.id) ? 640 : 800; return [lp('S-Log3', low), lp('S-Log2', low)]; }
+    case 'Canon': return ['canon-r5ii','canon-r1'].includes(cam.id) ? [lp('C-Log3',800), lp('C-Log2',800)] : [lp('C-Log3',800)];
+    case 'Nikon': return cam.id === 'nikon-zfc' ? [] : [lp('N-Log', 800)];
+    case 'DJI': if (cam.id === 'dji-neo') return []; if (cam.id === 'dji-mavic4pro' || cam.id === 'dji-mavic3pro') return [lp('D-Log',100), lp('D-Log M',100)]; return [lp('D-Log M',100)];
+    case 'Insta360': return cam.id === 'insta-x3' ? [lp('Log',100)] : [lp('I-Log',100)];
+  }
+  return [];
+}
+
+/* ---------- light, exposure, video and filters ---------- */
+const OUT = {indoor:false,skyTop:'#7fa7d6',skyBottom:'#dfe8ee',groundTop:'#7d9a5b',groundBottom:'#4f6b38',hills:'#8aa3a8',trees:['#3f6b3a','#4c7d45','#5a8a4f'],trunk:'#5b4632',leaves:['#2f5a2a','#3c7034'],lights:['#ffe2a8'],lo:.3};
+const out = p => Object.assign({}, OUT, p);
+const SCENES = [
+ {id:'summer',ev:15,k:5500,p:out({skyTop:'#5d93d6',skyBottom:'#cfe2f2'})},
+ {id:'spring',ev:14,k:5600,p:out({skyTop:'#86b2e0',groundTop:'#8cb265',groundBottom:'#5d8440',trees:['#e8a9c3','#6f9d55','#f2c3d5'],leaves:['#5f9a46','#e4a2bd']})},
+ {id:'autumn',ev:13,k:5000,p:out({skyTop:'#8aa9c8',skyBottom:'#e6dccb',groundTop:'#a08a4e',groundBottom:'#6e5a2f',hills:'#9c8f7a',trees:['#c9622c','#d99a2b','#a8432a'],leaves:['#c4552a','#d9962c']})},
+ {id:'winter',ev:15,k:6800,p:out({skyTop:'#a9c2dc',skyBottom:'#eef3f7',groundTop:'#f4f6f8',groundBottom:'#d7dee6',hills:'#e3e9ef',trees:['#5f7466','#e8eef2','#6d8173'],trunk:'#4a3d33',leaves:['#55695b','#dfe6ea']})},
+ {id:'overcast',ev:12,k:6500,p:out({skyTop:'#a7adb3',skyBottom:'#d5d8da',groundTop:'#6f8558',groundBottom:'#4a5d39',hills:'#8f9a9c'})},
+ {id:'golden',ev:11,k:3500,p:out({skyTop:'#8fa6c9',skyBottom:'#f6d2a4',groundTop:'#7f9455',groundBottom:'#4d5f33',lo:.55})},
+ {id:'blue',ev:7,k:9000,p:out({skyTop:'#1f3c78',skyBottom:'#6a86b8',groundTop:'#2c3b30',groundBottom:'#18221b',hills:'#34466a',trees:['#1d2d24','#24382c','#1a2a21'],trunk:'#1c1712',leaves:['#1a2a1e','#223527'],lo:1})},
+ {id:'night',ev:4,k:3000,p:out({skyTop:'#080c1c',skyBottom:'#1c2238',groundTop:'#1a1f1a',groundBottom:'#0c0f0c',hills:'#151a2a',trees:['#111a14','#16211a','#0f1712'],trunk:'#120e0a',leaves:['#0f1a12','#142217'],lo:1})},
+ {id:'hall',ev:7,k:3200,p:{indoor:true,skyTop:'#6b5444',skyBottom:'#a8876b',groundTop:'#8a6a4c',groundBottom:'#5a4230',hills:'#000',trees:['#7a1f2b','#8f2a36','#6b1824'],trunk:'#000',leaves:['#d9c9a8','#efe3c8'],lights:['#ffe2a8'],lo:1}},
+ {id:'disco',ev:5,k:4000,p:{indoor:true,skyTop:'#1a1426',skyBottom:'#33264a',groundTop:'#2a2230',groundBottom:'#151018',hills:'#000',trees:['#241a38','#2e2147','#1e1630'],trunk:'#000',leaves:['#b8a6d9','#d8ccef'],lights:['#ff4fd8','#41e2ff','#7dff6a','#ffd34d','#a46bff'],lo:1}}
+];
+const THIRDS = [8000,6400,5000,4000,3200,2500,2000,1600,1250,1000,800,640,500,400,320,250,200,160,125,100,80,60,50,40,30,25,20,15,13,10,8,6,5,4,3,2.5,2,1.6,1.3,1].map(d => 1 / d).concat([1.3,1.6,2,2.5,3.2,4,5,6,8,10,13,15,20,25,30]);
+const SHUTTERS = [1/8000,1/4000,1/2000,1/1000,1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4,1/2,1,2,4,8,15,30];
+const ISOS = [50,100,200,400,800,1600,3200,6400,12800,25600,51200];
+const WB_MODES = ['auto','daylight','cloudy','tungsten','kelvin'];
+const VSYS = {PAL:{hz:50,fps:[25,50,100],sh:[1/25,1/50,1/100,1/200,1/400,1/800,1/1600,1/3200,1/6400]},NTSC:{hz:60,fps:[24,30,60,120],sh:[1/24,1/30,1/48,1/60,1/120,1/250,1/500,1/1000,1/2000,1/4000,1/8000]}};
+const ND = [['none',0],['ND2',1],['ND4',2],['ND8',3],['ND16',4],['ND32',5],['ND64',6],['ND128',7],['ND256',8],['ND400',8.6],['ND500',9],['ND1000',10],['ND2000',11],['ND4000',12],['ND32000',15],['ND64000',16],['vnd',0]].map(([id,stops]) => ({id,stops}));
+const CPL_LOSS = 1.5;
+const fmtSh = t => { if (t >= 1) return Math.round(t * 10) / 10 + '″'; const d = 1 / t; if (d >= 100) return '1/' + Math.round(d / 10) * 10; return Math.abs(d - Math.round(d)) < .06 ? '1/' + Math.round(d) : t.toFixed(1) + '″'; };
+const camEV = (N, t, iso) => Math.log2(N * N / t) - Math.log2(iso / 100);
+const okShutter = (ev, N, iso) => N * N / Math.pow(2, ev + Math.log2(iso / 100));
+const nearestIn = (list, t) => list.reduce((b, s) => Math.abs(Math.log2(s / t)) < Math.abs(Math.log2(b / t)) ? s : b);
+const vShutters = (sys, fps) => VSYS[sys].sh.filter(t => t <= 1 / fps + 1e-9);
+const shutter180 = (sys, fps) => nearestIn(vShutters(sys, fps), 1 / (2 * fps));
+const flickerSafe = (t, hz) => { const n = t * 2 * hz; return n >= .98 && Math.abs(n - Math.round(n)) < .03; };
+function autoIso(ev, N, t, minIso) { const exact = 100 * Math.pow(2, camEV(N, t, 100) - ev); const iso = clamp(exact, minIso, 25600); const st = Math.round(Math.log2(iso / 100) * 3) / 3; return {iso, display: Math.round(100 * Math.pow(2, st) / 10) * 10, atLimit: Math.abs(iso - exact) > 1e-6}; }
+const pickNd = st => { const fx = ND.filter(n => n.id !== 'vnd' && n.id !== 'none'); return st <= .15 ? ND[0] : (fx.find(n => n.stops >= st - .15) || fx[fx.length - 1]); };
+function wbKelvin(mode, k, man) { return mode === 'daylight' ? 5500 : mode === 'cloudy' ? 6500 : mode === 'tungsten' ? 3200 : mode === 'kelvin' ? man : 5200 + (k - 5200) * .75; }
+function k2rgb(k) { const t = k / 100, c = v => clamp(v, 0, 255); return [t <= 66 ? 255 : c(329.698727446 * Math.pow(t - 60, -.1332047592)), t <= 66 ? c(99.4708025861 * Math.log(t) - 161.1195681661) : c(288.1221695283 * Math.pow(t - 60, -.0755148492)), t >= 66 ? 255 : t <= 19 ? 0 : c(138.5177312231 * Math.log(t - 10) - 305.0447927307)]; }
+function colorCast(k, wb) { const a = k2rgb(k), b = k2rgb(wb), m = [0,1,2].map(i => (a[i] + 1) / (b[i] + 1)); const lum = .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; return m.map(v => v / lum); }
+
+/* third-stop f-numbers, full stops marked */
+const STOPS = [.95,1,1.1,1.2,1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22,25,29,32];
+const FULL = [1,1.4,2,2.8,4,5.6,8,11,16,22,32];
+
+const PRESETS = [
+ ['Webcam',3.6,2.8,910,'webcam','human'],['Smartphone',4.3,2,910,'phone','human'],['APS-C 35mm',35,1.8,1830,'apsc','human'],['FF 28mm',28,1.4,1220,'ff','human'],['FF 35mm',35,1.4,1520,'ff','human'],['FF 50mm',50,1.8,1830,'ff','human'],['FF 70mm',70,2.8,2440,'ff','human'],['6×6 80mm',80,2.8,2290,'mf66','human'],['6×7 80mm',80,2.8,2030,'mf67','human'],
+ ['Portrait 85mm f/1.8',85,1.8,2000,'ff','human','new'],['Landscape 24mm f/8',24,8,'H','ff','human','new'],['Macro 100mm',100,2.8,350,'ff','product','new'],['Headshot 135mm',135,2,2200,'ff','human','new']
+];
+
+/* ---------- words ---------- */
+const DICT = {
+en:{title:'Depth of field simulator',sub:"See what's sharp, what's blurred, and what your camera monitor shows.",metric:'Metric',imperial:'Imperial',lgFocus:'Acceptably sharp',lgFov:'Field of view',lgBg:'Background',dragHint:'Drag the subject, or the dashed background line, to move them. Arrow keys work on every slider.',
+near:'Near limit',far:'Far limit',total:'Total depth of field',hyper:'Hyperfocal',setHyper:'Focus at hyperfocal',pinA:'Pin as A to compare',repinA:'Re-pin A',framing:'Frame at subject',bgBlur:'Background blur',equiv:'Same look on full frame',
+setup:'Camera, lens and scene',camera:'Camera',lens:'Lens',manual:'Manual (any)',distance:'Subject distance',focal:'Focal length',aperture:'Aperture',apNote:'Third-stop clicks, like a real lens',bgDist:'Background behind subject',bgNote:'Wall, trees or lights you want blurred',sensor:'Sensor',width:'Width (mm)',height:'Height (mm)',subject:'Subject',presets:'Quick presets',custom:'Custom size',
+monitor:'Camera monitor',light:'Light and exposure',scene:'Lighting',intensity:'Light intensity',lcolour:'Light colour',camSet:'Camera settings',photo:'Photo',video:'Video',modeM:'M · manual',modeA:'A · aperture priority',shutter:'Shutter',vsys:'Video standard',fps:'Frame rate',profile:'Picture profile',wb:'White balance',lut:'Preview with LUT (Rec.709)',wbk:'White balance (K)',filters:'Filters',nd:'ND filter',vnd:'Variable ND',cpl:'Polariser (CPL)',uv:'UV filter',cplRot:'Polariser rotation',autoExp:'Expose correctly',
+foot1:'Thin-lens model. Circle of confusion = sensor diagonal ÷ 1500 (0.029 mm on full frame). Real lenses differ slightly through focus breathing and pupil magnification.',foot2:'Replicates and extends',foot3:'by Jack Herrington (MIT licence). Camera and lens list from that project.',
+inFront:'{x} in front of subject',behind:'{x} behind subject',split:'{a}% in front · {b}% behind',sharpFrom:'Sharp from {x} to ∞',beyondRange:'Beyond the slider range',infinity:'∞',reaches:'Reaches infinity',
+diffraction:'Diffraction softens fine detail above about f/{x} on this sensor.',eqLine:'Crop ×{c} · CoC {coc} mm',fovLine:'Angle of view {h}° × {v}°',mag:'Magnification 1:{x}',ofWidth:'of frame width',disc:'Of frame width. Blur disc {x} mm on the sensor, background {d} behind.',eqSame:'Same angle of view and depth of field',
+fullEq:'≈ {x} mm on full frame',standard:'Standard',logGeneric:'Log (flat)',isoAuto:'Auto ISO',none:'None',stops:'{x} stops',loss:'Light loss through filters: {x} stops',logTip:'Log: base ISO {x}. Expose about one stop brighter.',
+rule180:'180° rule: ideal shutter 1/{x} s',flicker:'Artificial light flickers at {y} Hz. Use {x} to avoid banding.',isoLimit:'Auto ISO has hit its limit ({x}); the image will be off.',shake:'Camera shake likely without stabilisation. Use 1/{x} s or faster.',
+over:'{x} EV over',under:'{x} EV under',onTarget:'Exposure on target',monCap:'Lights hang at the background distance; trees or curtains stand 2.5 m further back.',
+cmpTitle:'Setup A compared with now',loadA:'Load A',clearA:'Clear',rSetup:'Setup',rNearFar:'Sharp zone',rTotal:'Total depth of field',rBg:'Background blur',rFrame:'Frame at subject',now:'Now',change:'Change',deeper:'×{x} deeper',shallower:'×{x} shallower',same:'Same',more:'×{x} more blur',less:'×{x} less blur',
+cat:{macro:'Macro / product',portrait:'Portrait',group:'Group / event',street:'Street / architecture',landscape:'Landscape'},
+shot:{close:'Close-up',medium:'Medium shot',full:'Full length',wide:'Wide, with surroundings'},
+bgl:{sharp:'Background mostly sharp',soft:'Soft background',creamy:'Creamy blur',melted:'Strong bokeh'},
+subj:{human:'Person (1.8 m)',desk:'Person at desk',child:'Child (1.15 m)',dogS:'Small dog',dogM:'Medium dog',dogL:'Large dog',product:'Product (30 cm bottle)'},
+scenes:{summer:'Summer, midday sun',spring:'Spring blossom',autumn:'Autumn',winter:'Winter snow',overcast:'Overcast',golden:'Golden hour',blue:'Blue hour',night:'Night, string lights',hall:'Wedding hall',disco:'Party lights'},
+wbm:{auto:'Auto (AWB)',daylight:'Daylight',cloudy:'Cloudy',tungsten:'Tungsten',kelvin:'Kelvin (manual)'},newTag:'new'},
+fil:{title:'Depth of field simulator',sub:'Tingnan kung ano ang malinaw, ano ang malabo, at ano ang makikita sa monitor ng camera mo.',metric:'Metric',imperial:'Imperial',lgFocus:'Malinaw',lgFov:'Kita ng lens',lgBg:'Background',dragHint:'I-drag ang subject o ang putol-putol na linya ng background para ilipat. Gumagana rin ang arrow keys sa bawat slider.',
+near:'Pinakamalapit na malinaw',far:'Pinakamalayong malinaw',total:'Kabuuang depth of field',hyper:'Hyperfocal',setHyper:'I-focus sa hyperfocal',pinA:'I-pin bilang A para ikumpara',repinA:'I-pin ulit ang A',framing:'Laki ng frame sa subject',bgBlur:'Blur ng background',equiv:'Katumbas sa full frame',
+setup:'Camera, lens at eksena',camera:'Camera',lens:'Lens',manual:'Manual (kahit ano)',distance:'Layo ng subject',focal:'Focal length',aperture:'Aperture',apNote:'Pa-third stop ang galaw, gaya ng totoong lens',bgDist:'Layo ng background sa likod ng subject',bgNote:'Pader, puno o ilaw na gusto mong lumabo',sensor:'Sensor',width:'Lapad (mm)',height:'Taas (mm)',subject:'Subject',presets:'Mabilisang preset',custom:'Custom na laki',
+monitor:'Monitor ng camera',light:'Ilaw at exposure',scene:'Liwanag',intensity:'Lakas ng ilaw',lcolour:'Kulay ng ilaw',camSet:'Setting ng camera',photo:'Litrato',video:'Video',modeM:'M · manual',modeA:'A · aperture priority',shutter:'Shutter',vsys:'Video standard',fps:'Frame rate',profile:'Picture profile',wb:'White balance',lut:'I-preview na may LUT (Rec.709)',wbk:'White balance (K)',filters:'Mga filter',nd:'ND filter',vnd:'Variable ND',cpl:'Polarizer (CPL)',uv:'UV filter',cplRot:'Ikot ng polarizer',autoExp:'Itama ang exposure',
+foot1:'Thin-lens model. Circle of confusion = diagonal ng sensor ÷ 1500 (0.029 mm sa full frame). Bahagyang iba ang totoong lens dahil sa focus breathing at pupil magnification.',foot2:'Kopya at pinahusay na bersyon ng',foot3:'ni Jack Herrington (MIT licence). Galing sa proyektong iyon ang listahan ng camera at lens.',
+inFront:'{x} sa harap ng subject',behind:'{x} sa likod ng subject',split:'{a}% sa harap · {b}% sa likod',sharpFrom:'Malinaw mula {x} hanggang ∞',beyondRange:'Lampas sa abot ng slider',infinity:'∞',reaches:'Umaabot hanggang infinity',
+diffraction:'Lumalambot ang detalye dahil sa diffraction lampas mga f/{x} sa sensor na ito.',eqLine:'Crop ×{c} · CoC {coc} mm',fovLine:'Anggulo ng kita {h}° × {v}°',mag:'Magnification 1:{x}',ofWidth:'ng lapad ng frame',disc:'Ng lapad ng frame. Blur disc na {x} mm sa sensor, background na {d} sa likod.',eqSame:'Parehong anggulo ng kita at depth of field',
+fullEq:'≈ {x} mm sa full frame',standard:'Standard',logGeneric:'Log (flat)',isoAuto:'Auto ISO',none:'Wala',stops:'{x} stops',loss:'Bawas na ilaw dahil sa filter: {x} stops',logTip:'Log: base ISO {x}. Mag-expose nang mga isang stop na mas maliwanag.',
+rule180:'180° rule: ideal na shutter ang 1/{x} s',flicker:'Kumikislap sa {y} Hz ang artipisyal na ilaw. Gamitin ang {x} para walang banding.',isoLimit:'Nasa limit na ang Auto ISO ({x}); hindi tama ang exposure.',shake:'Posibleng manginig ang kuha kung walang stabilization. Gumamit ng 1/{x} s o mas mabilis.',
+over:'{x} EV sobra',under:'{x} EV kulang',onTarget:'Tama ang exposure',monCap:'Nasa layo ng background ang mga ilaw; 2.5 m pa sa likod ang mga puno o kurtina.',
+cmpTitle:'Ang setup A kumpara sa ngayon',loadA:'Ibalik ang A',clearA:'Alisin',rSetup:'Setup',rNearFar:'Malinaw na bahagi',rTotal:'Kabuuang depth of field',rBg:'Blur ng background',rFrame:'Frame sa subject',now:'Ngayon',change:'Pagbabago',deeper:'×{x} mas malalim',shallower:'×{x} mas mababaw',same:'Pareho',more:'×{x} mas malabo',less:'×{x} mas malinaw',
+cat:{macro:'Macro / produkto',portrait:'Portrait',group:'Grupo / event',street:'Street / arkitektura',landscape:'Landscape'},
+shot:{close:'Close-up',medium:'Medium shot',full:'Buong katawan',wide:'Wide, kasama ang paligid'},
+bgl:{sharp:'Halos malinaw ang background',soft:'Bahagyang malabo ang background',creamy:'Creamy na blur',melted:'Matinding bokeh'},
+subj:{human:'Tao (1.8 m)',desk:'Taong nakaupo sa mesa',child:'Bata (1.15 m)',dogS:'Maliit na aso',dogM:'Katamtamang aso',dogL:'Malaking aso',product:'Produkto (30 cm na bote)'},
+scenes:{summer:'Tag-init, tanghaling araw',spring:'Tagsibol, may bulaklak',autumn:'Taglagas',winter:'Taglamig, may snow',overcast:'Makulimlim',golden:'Golden hour',blue:'Blue hour',night:'Gabi, may string lights',hall:'Wedding hall',disco:'Party lights'},
+wbm:{auto:'Auto (AWB)',daylight:'Daylight',cloudy:'Cloudy',tungsten:'Tungsten',kelvin:'Kelvin (manual)'},newTag:'bago'}
+};
+
+/* ---------- state ---------- */
+const DEF = {lang:'en',units:'metric',d:1830,f:50,N:1.8,bg:2000,sensor:'ff',cw:36,ch:24,subject:'human',cam:'',lens:'',
+  scene:'golden',boost:0,lk:3500,mode:'A',shM:1/500,iso:100,wb:'auto',wbk:5500,shoot:'photo',vsys:'PAL',fps:25,vsh:1/50,isoAuto:true,nd:'none',vnd:3,cpl:false,cplRot:90,uv:false,prof:'standard',lut:false,A:null,lt:null};
+let S = Object.assign({}, DEF);
+try { const sv = JSON.parse(localStorage.getItem('dof-sim-v1') || 'null'); if (sv && typeof sv === 'object') for (const k in DEF) if (k in sv) S[k] = sv[k]; } catch (e) {}
+if (!SENSORS[S.sensor] && S.sensor !== 'custom') S.sensor = 'ff';
+if (!SUBJ[S.subject]) S.subject = 'human';
+let T = DICT[S.lang] || DICT.en;
+const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+/* ---------- formatting ---------- */
+const fmtNum = (v, dp) => v.toFixed(dp).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
+function fd(mm, fine) { // distance text
+  if (!isFinite(mm)) return '∞';
+  if (S.units === 'imperial') {
+    const inch = mm / 25.4;
+    if (fine && inch < 36) return inch.toFixed(2) + ' in';
+    if (fine && inch < 360) { const F = Math.floor(inch / 12); return F + '′ ' + (inch - F * 12).toFixed(1) + '″'; }
+    if (inch < 12) return fmtNum(inch, inch < 3 ? 2 : 1) + ' in';
+    const ft = inch / 12;
+    if (ft >= 30) return Math.round(ft) + ' ft';
+    let F = Math.floor(inch / 12), I = Math.round(inch - F * 12); if (I === 12) { F++; I = 0; }
+    return F + '′ ' + I + '″';
+  }
+  if (mm < 10) return fmtNum(mm, 1) + ' mm';
+  if (fine) return mm < 1000 ? (mm / 10).toFixed(2) + ' cm' : (mm / 1000).toFixed(3) + ' m';
+  if (mm < 1000) return fmtNum(mm / 10, mm < 100 ? 1 : 0) + ' cm';
+  if (mm < 10000) return (mm / 1000).toFixed(2) + ' m';
+  if (mm < 100000) return (mm / 1000).toFixed(1) + ' m';
+  return Math.round(mm / 1000) + ' m';
+}
+const unitBig = () => S.units === 'imperial' ? 304.8 : 1000;
+const fN = n => n < 1 ? String(Math.round(n * 100) / 100) : String(Math.round(n * 10) / 10);
+
+/* ---------- maths ---------- */
+let curRange = 0, dragging = null;
+function sensorWH() { return S.sensor === 'custom' ? {w: clamp(+S.cw || 36, 1, 200), h: clamp(+S.ch || 24, 1, 200)} : SENSORS[S.sensor]; }
+const minDist = () => Math.max(100, S.f * 1.3);
+const MAXD = 150000;
+function calc() {
+  const {w, h} = sensorWH(), dg = Math.hypot(w, h), coc = dg / 1500, crop = 43.27 / dg;
+  const f = S.f, N = S.N; S.d = clamp(S.d, minDist(), MAXD); const s = S.d;
+  const H = f * f / (N * coc) + f;
+  const near = s * (H - f) / (H + s - 2 * f);
+  const far = s >= H ? Infinity : s * (H - f) / (H - s);
+  const isVid = S.shoot === 'video';
+  const fh = isVid ? Math.min(h, w * 9 / 16) : h;              // frame height on sensor
+  const sub = SUBJ[S.subject];
+  const bgX = s + S.bg;
+  const blurBg = f * f * S.bg / (N * bgX * (s - f));             // mm on sensor
+  return {w, h, fh, aspect: w / fh, dg, coc, crop, f, N, s, H, near, far, total: far - near,
+    vfov: 2 * Math.atan(fh / (2 * f)), hfov: 2 * Math.atan(w / (2 * f)),
+    frameW: w * (s - f) / f, frameH: fh * (s - f) / f, mag: f / (s - f),
+    bgX, blurBg, bgPct: blurBg / w * 100, eqF: f * crop, eqN: N * crop, difN: coc / 0.001342,
+    subjH: sub.h, camH: clamp(sub.h * (sub.eye || .86), 120, 1550)};
+}
+function charOf(D) { const t = D.total; return !isFinite(t) || t > 9100 ? 'landscape' : t < 50 ? 'macro' : t < 910 ? 'portrait' : t < 3050 ? 'group' : 'street'; }
+function shotOf(D) { const r = D.frameH / D.subjH; return r < .38 ? 'close' : r < .8 ? 'medium' : r < 2.2 ? 'full' : 'wide'; }
+function bglOf(p) { return p < .3 ? 'sharp' : p < 1.5 ? 'soft' : p < 4 ? 'creamy' : 'melted'; }
+
+function expo(D) {
+  const sc = SCENES.find(x => x.id === S.scene) || SCENES[5];
+  const cam = CAMS.find(c => c.id === S.cam);
+  const nd = ND.find(n => n.id === S.nd) || ND[0];
+  const ndStops = S.nd === 'vnd' ? S.vnd : nd.stops;
+  const fStops = ndStops + (S.cpl ? CPL_LOSS : 0);
+  const sceneEV = sc.ev + S.boost - fStops;
+  const profs = logProfilesFor(cam), lp = profs.find(p => p.id === S.prof);
+  const minIso = lp ? lp.minIso : 100;
+  const vid = S.shoot === 'video';
+  const t = vid ? S.vsh : S.mode === 'A' ? nearestIn(THIRDS, clamp(okShutter(sceneEV, S.N, Math.max(S.iso, minIso)), 1 / 8000, 30)) : S.shM;
+  const ai = autoIso(sceneEV, S.N, t, minIso);
+  const useAI = vid && S.isoAuto;
+  const iso = useAI ? ai.iso : Math.max(S.iso, minIso);
+  const delta = sceneEV - camEV(S.N, t, iso);
+  const wbk = wbKelvin(S.wb, S.lk, S.wbk);
+  const shake = Math.round(S.f * D.crop);
+  return {sc, cam, profs, lp, minIso, vid, t, ai, useAI, iso, isoLabel: useAI ? 'AUTO ' + ai.display : String(iso), delta, fStops, ndStops,
+    cast: colorCast(S.lk, wbk), grain: Math.min(.45, Math.max(0, Math.log2(iso / 100)) * .045 * Math.sqrt(D.crop)),
+    flicker: vid && sc.p.indoor && !flickerSafe(t, VSYS[S.vsys].hz), ideal: shutter180(S.vsys, S.fps), shake, shakeRisk: !vid && t > 1 / shake,
+    cplFx: S.cpl ? Math.pow(Math.sin(S.cplRot * Math.PI / 180), 2) : 0,
+    tag: [S.nd === 'vnd' ? 'VND ' + S.vnd : S.nd !== 'none' ? S.nd : '', S.cpl ? 'CPL' : '', S.uv ? 'UV' : ''].filter(Boolean).join(' · ')};
+}
+
+/* ---------- slider helpers ---------- */
+const logPos = (v, a, b) => Math.log(v / a) / Math.log(b / a) * 1000;
+const logVal = (p, a, b) => a * Math.pow(b / a, p / 1000);
+const setP = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+function ticks(id, list) { const el = $(id), w = el.clientWidth || 300; let last = -1e9; el.innerHTML = list.filter(([p, l]) => { const x = p / 100 * w, need = (String(l).length * 7.5 + 12); if (x - last < need) return false; last = x; return true; }).map(([p, l]) => `<span style="left:${p}%">${esc(l)}</span>`).join(''); }
+function lensObj() { const cam = CAMS.find(c => c.id === S.cam); return lensesFor(cam).find(l => l.id === S.lens); }
+function focalRange() { const l = lensObj(); return l && l.min !== l.max ? [l.min, l.max] : [4, 600]; }
+function stopList() { const l = lensObj(); const mn = l ? maxApAt(l, S.f) : .95; const list = STOPS.filter(v => v >= mn - 1e-9); if (l && list[0] - mn > .01) list.unshift(mn); return list; }
+
+/* ---------- static UI ---------- */
+function opt(v, label, sel) { return `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(label)}</option>`; }
+function buildSelects() {
+  $('camSel').innerHTML = opt('', '— ' + T.manual + ' —', !S.cam) + BRANDS.map(b => `<optgroup label="${esc(b)}">` + CAMS.filter(c => c.brand === b).map(c => opt(c.id, b + ' ' + c.model, c.id === S.cam)).join('') + '</optgroup>').join('');
+  const cam = CAMS.find(c => c.id === S.cam), ls = lensesFor(cam);
+  const makers = [...new Set(ls.map(l => l.maker))];
+  $('lensSel').innerHTML = (cam && cam.fixed ? '' : opt('', '— ' + T.manual + ' —', !S.lens)) + makers.map(m => `<optgroup label="${esc(m)}">` + ls.filter(l => l.maker === m).map(l => opt(l.id, m + ' ' + l.name, l.id === S.lens)).join('') + '</optgroup>').join('');
+  $('lensSel').disabled = !cam;
+  $('senSel').innerHTML = Object.entries(SENSORS).map(([k, v]) => opt(k, v.n, k === S.sensor)).join('') + opt('custom', T.custom, S.sensor === 'custom');
+  $('subSel').innerHTML = SUBJ_ORDER.map(k => opt(k, T.subj[k], k === S.subject)).join('');
+  $('scSel').innerHTML = SCENES.map(s => opt(s.id, T.scenes[s.id], s.id === S.scene)).join('');
+  $('wbSel').innerHTML = WB_MODES.map(m => opt(m, T.wbm[m], m === S.wb)).join('');
+  $('ndSel').innerHTML = ND.map(n => opt(n.id, n.id === 'none' ? T.none : n.id === 'vnd' ? T.vnd : n.id + ' (' + fill(T.stops, {x: n.stops}) + ')', n.id === S.nd)).join('');
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="btn" data-p="${i}">${esc(p[0])}</button>`).join('');
+}
+function applyLang() {
+  T = DICT[S.lang] || DICT.en;
+  document.documentElement.lang = S.lang === 'fil' ? 'fil' : 'en';
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[el.dataset.i]; if (typeof v === 'string') el.textContent = v; });
+  buildSelects();
+  viewTexts();
+}
+
+/* ---------- diagram ---------- */
+const NICE = [500,750,1000,1500,2000,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000];
+function niceRange(need) { return NICE.find(v => v >= need) || 200000; }
+function drawDiagram(D) {
+  const svg = $('dsvg'), W = svg.clientWidth, Hh = svg.clientHeight; if (!W || !Hh) return;
+  const nar = W < 520, L = nar ? 46 : 64, R = 16, Tp = 50, B = 46, y0 = Hh - B;
+  const need = Math.max(D.s * 1.35, D.bgX * 1.08, isFinite(D.far) ? Math.min(D.far * 1.06, D.s * 3) : 0, 600);
+  if (!dragging && (!curRange || need > curRange || need < curRange * .42)) curRange = niceRange(need);
+  const rg = curRange, X = d => L + d / rg * (W - L - R);
+  const topW = Math.max(D.subjH, D.camH) * 1.2, ys = (y0 - Tp) / topW, Y = mm => y0 - mm * ys;
+  const cx = X(0), cy = Y(D.camH), tn = Math.tan(D.vfov / 2), farD = rg * 1.3;
+  const cone = `${cx},${cy} ${X(farD)},${Y(D.camH + farD * tn)} ${X(farD)},${Y(D.camH - farD * tn)}`;
+  let o = `<defs><clipPath id="dsc"><rect x="${cx}" y="${Tp}" width="${W - R - cx}" height="${y0 - Tp}"/></clipPath><clipPath id="dcone"><polygon points="${cone}"/></clipPath></defs>`;
+  o += `<rect x="0" y="${y0}" width="${W}" height="${B}" fill="var(--panel)"/>`;
+  o += `<g clip-path="url(#dsc)"><polygon points="${cone}" fill="var(--cone)" stroke="var(--sil)" stroke-width="1"/></g>`;
+  // A ghost
+  if (S.A) {
+    const a0 = X(Math.min(S.A.near, rg)), a1 = X(S.A.far == null ? rg : Math.min(S.A.far, rg));
+    o += `<rect x="${a0}" y="${Tp}" width="${Math.max(a1 - a0, 1)}" height="${y0 - Tp}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4" opacity=".6"/>`;
+    o += `<text x="${a0 + 5}" y="${y0 - 8}" font-weight="600">A</text>`;
+  }
+  // sharp zone
+  const nx = X(Math.min(D.near, rg)), farIn = isFinite(D.far) && D.far <= rg, fx = farIn ? X(D.far) : W - R;
+  o += `<rect x="${nx}" y="${Tp}" width="${Math.max(fx - nx, 1.5)}" height="${y0 - Tp}" fill="var(--acc)" fill-opacity=".14"/>`;
+  o += `<path d="M${nx} ${Tp}V${y0}${farIn ? `M${fx} ${Tp}V${y0}` : ''}" stroke="var(--acc)" stroke-width="1.5"/>`;
+  // top bracket and total
+  const by = Tp - 12;
+  o += `<path d="M${nx} ${by - 5}V${by + 5}M${nx} ${by}H${fx}${farIn ? `M${fx} ${by - 5}V${by + 5}` : `M${fx - 7} ${by - 5}L${fx} ${by}L${fx - 7} ${by + 5}`}" stroke="var(--acc)" stroke-width="1.5" fill="none"/>`;
+  const tl = (nar ? '' : 'DoF ') + (isFinite(D.total) ? fd(D.total) : '∞');
+  o += `<text x="${clamp((nx + fx) / 2, L + 40, W - R - 40)}" y="${by - 10}" text-anchor="middle" font-weight="600" fill="var(--acc)">${esc(tl)}</text>`;
+  // background marker
+  const bx = X(D.bgX);
+  o += `<path d="M${bx} ${Tp}V${y0}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  // subject: grey outside the frame, ink inside
+  const sub = SUBJ[S.subject], k = D.subjH * ys / 100, sx = X(D.s);
+  const sg = `<g transform="translate(${sx} ${y0}) scale(${k}) translate(${-(sub.x0 + sub.x1) / 2} 0)">${sub.g}</g>`;
+  o += `<g fill="var(--sil)" stroke="var(--sil)">${sg}</g><g clip-path="url(#dcone)" fill="var(--ink)" stroke="var(--ink)">${sg}</g>`;
+  o += `<path d="M${sx} ${Tp}V${y0}" stroke="var(--acc)" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>`;
+  // near / far labels
+  const fine = D.total < D.s * .04, nl = fd(D.near, fine), flb = isFinite(D.far) ? fd(D.far, fine) : '∞';
+  const nOut = nx - cx > 86, fOut = W - R - fx > 86;
+  const row2 = !nOut && !fOut && fx - nx < 170, one = farIn && (nl === flb || (!(nOut && fOut) && fx - nx < 64));
+  if (one) o += `<text x="${fOut ? fx + 6 : nx - 6}" y="${Tp + 18}" text-anchor="${fOut ? 'start' : 'end'}">${esc(nl + ' – ' + flb)}</text>`;
+  else o += `<text x="${nOut ? nx - 6 : nx + 6}" y="${Tp + 18}" text-anchor="${nOut ? 'end' : 'start'}">${esc(nl)}</text>`;
+  if (!one) o += farIn ? `<text x="${fOut ? fx + 6 : fx - 6}" y="${Tp + (row2 ? 36 : 18)}" text-anchor="${fOut ? 'start' : 'end'}">${esc(flb)}</text>`
+             : `<text x="${W - R - 6}" y="${Tp + (row2 ? 36 : 18)}" text-anchor="end">→ ${esc(flb)}</text>`;
+  // ground, axis
+  o += `<path d="M0 ${y0}H${W}" stroke="var(--ink)" stroke-width="1.2"/>`;
+  const u = unitBig(), rgU = rg / u, maxT = nar ? 4 : 8;
+  const step = [.05,.1,.2,.25,.5,1,2,2.5,5,10,20,25,50,100,200,250,500].find(v => rgU / v <= maxT) || 1000;
+  for (let v = step; v <= rgU + 1e-9; v += step) {
+    const x = X(v * u); if (x > W - R - 10) break;
+    o += `<path d="M${x} ${y0}V${y0 + 5}" stroke="var(--ink)"/><text x="${x}" y="${y0 + 19}" text-anchor="middle" fill="var(--mute)">${esc(fmtNum(v, 2) + (S.units === 'imperial' ? ' ft' : ' m'))}</text>`;
+  }
+  // hyperfocal
+  if (D.H < rg) { const hx = X(D.H); o += `<path d="M${hx} ${y0 - 6}l5 6l-5 6l-5 -6z" fill="var(--ink)"/><text x="${hx}" y="${y0 - 12}" text-anchor="middle" fill="var(--mute)">H</text>`; }
+  // subject distance tag
+  o += `<path d="M${sx} ${y0 + 23}l-5 -6h10z" fill="var(--acc)"/><text x="${clamp(sx, L + 30, W - R - 30)}" y="${y0 + 39}" text-anchor="middle" font-weight="600">${esc(fd(D.s))}</text>`;
+  // background handle + label
+  const bl = (nar ? '' : T.lgBg + ' ') + fN(D.bgPct) + '%';
+  o += `<circle cx="${bx}" cy="${y0}" r="7" fill="var(--bg)" stroke="var(--mute)" stroke-width="2"/>`;
+  o += `<text x="${bx > W - 150 ? bx - 11 : bx + 11}" y="${y0 - 10}" text-anchor="${bx > W - 150 ? 'end' : 'start'}" fill="var(--mute)">${esc(bl)}</text>`;
+  // camera on tripod
+  const bw = nar ? 20 : 26, bh = nar ? 15 : 18;
+  o += `<g stroke="var(--ink)" stroke-width="1.6" fill="none"><path d="M${cx - bw / 2 - 4} ${cy + bh / 2}L${cx - bw - 10} ${y0}M${cx - bw / 2 - 4} ${cy + bh / 2}L${cx + 2} ${y0}M${cx - bw / 2 - 4} ${cy + bh / 2}V${y0}"/></g>`;
+  o += `<rect x="${cx - bw - 6}" y="${cy - bh / 2}" width="${bw}" height="${bh}" rx="3" fill="var(--ink)"/><rect x="${cx - 6}" y="${cy - bh / 2 + 3}" width="7" height="${bh - 6}" rx="1" fill="var(--ink)"/><rect x="${cx - bw + 1}" y="${cy - bh / 2 - 4}" width="8" height="4" rx="1" fill="var(--ink)"/>`;
+  svg.innerHTML = o;
+  svg._m = {L, R, W, rg, y0, bx};
+}
+function ptrDist(e) { const m = $('dsvg')._m, r = $('dsvg').getBoundingClientRect(); if (!m) return {}; return {d: (e.clientX - r.left - m.L) / (m.W - m.L - m.R) * m.rg, px: e.clientX - r.left, py: e.clientY - r.top, m}; }
+function onDrag(e) {
+  if (!dragging) return;
+  const p = ptrDist(e);
+  if (!p.m) return;
+  if (dragging === 'bg') S.bg = clamp(p.d - S.d, 100, Math.max(100, p.m.rg * .97 - S.d));
+  else S.d = clamp(p.d, minDist(), p.m.rg * .97);
+  render();
+}
+
+/* ---------- monitor ---------- */
+function drawMonitor(D, E) {
+  const vh = 200, vw = Math.round(vh * D.aspect), P = E.sc.p, f = D.f, N = D.N, s = D.s, sh = D.fh, camH = D.camH;
+  const sc = x => vh / (x * sh / f);
+  const blurPx = x => { if (s <= f) return 0; const b = f * f * Math.abs(x - s) / (N * x * (s - f)); return b <= D.coc ? 0 : Math.min(b / sh * vh, 70); };
+  const sd = x => +(blurPx(x) / 2.5).toFixed(2);
+  const gY = x => vh / 2 + camH * sc(x);
+  const logV = !!E.lp && !S.lut, gain = Math.pow(2, E.delta), slope = E.cast.map(c => (c * gain / (logV ? 8 : 1)).toFixed(4));
+  const logT = Array.from({length: 65}, (_, i) => { const l = i / 64 * 8; return l <= 0 ? .03 : clamp((Math.log2(l) + 6) / 9, .03, 1); }).map(v => v.toFixed(3)).join(' ');
+  const flt = (id, s2) => `<filter id="${id}" filterUnits="userSpaceOnUse" x="-120" y="-120" width="${vw + 240}" height="${vh + 240}"><feGaussianBlur stdDeviation="${s2}"/></filter>`;
+  const dT = D.bgX + 2500, dL = D.bgX, dF = Math.max(s * .42, 250);
+  let o = `<defs><clipPath id="mfr"><rect width="${vw}" height="${vh}"/></clipPath>
+  <linearGradient id="msky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${vh / 2}"><stop offset="0" stop-color="${P.skyTop}"/><stop offset="1" stop-color="${P.skyBottom}"/></linearGradient>
+  <linearGradient id="mgr" gradientUnits="userSpaceOnUse" x1="0" y1="${vh / 2}" x2="0" y2="${vh}"><stop offset="0" stop-color="${P.groundTop}"/><stop offset="1" stop-color="${P.groundBottom}"/></linearGradient>
+  <linearGradient id="mcpl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3f8a"/><stop offset="1" stop-color="#7d9ad0" stop-opacity=".2"/></linearGradient>
+  ${P.lights.map((c, i) => `<radialGradient id="mbk${i}"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></radialGradient>`).join('')}
+  <filter id="mexp" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}"><feColorMatrix type="saturate" values="${1 + (P.indoor ? .05 : .35) * E.cplFx}"/><feComponentTransfer><feFuncR type="gamma" exponent="2.2"/><feFuncG type="gamma" exponent="2.2"/><feFuncB type="gamma" exponent="2.2"/></feComponentTransfer><feComponentTransfer><feFuncR type="linear" slope="${slope[0]}"/><feFuncG type="linear" slope="${slope[1]}"/><feFuncB type="linear" slope="${slope[2]}"/></feComponentTransfer>${logV ? `<feComponentTransfer><feFuncR type="table" tableValues="${logT}"/><feFuncG type="table" tableValues="${logT}"/><feFuncB type="table" tableValues="${logT}"/></feComponentTransfer><feColorMatrix type="saturate" values=".6"/>` : `<feComponentTransfer><feFuncR type="gamma" exponent="${1 / 2.2}"/><feFuncG type="gamma" exponent="${1 / 2.2}"/><feFuncB type="gamma" exponent="${1 / 2.2}"/></feComponentTransfer>`}</filter>
+  <filter id="mgrain" filterUnits="userSpaceOnUse" x="0" y="0" width="${vw}" height="${vh}"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  ${flt('mbh', sd(4e6))}${flt('mbt', sd(dT))}${flt('mbs', sd(s))}${flt('mbf', sd(dF))}</defs>`;
+  o += `<g clip-path="url(#mfr)"><g filter="url(#mexp)">`;
+  o += `<g filter="url(#mbt)"><rect x="-130" y="-130" width="${vw + 260}" height="${vh / 2 + 131}" fill="url(#msky)"/><rect x="-130" y="${vh / 2}" width="${vw + 260}" height="${vh / 2 + 130}" fill="url(#mgr)"/></g>`;
+  if (!P.indoor && E.cplFx > 0) o += `<rect width="${vw}" height="${vh / 2}" fill="url(#mcpl)" opacity="${(E.cplFx * .55).toFixed(2)}" style="mix-blend-mode:multiply"/>`;
+  if (!P.indoor) o += `<g filter="url(#mbh)"><path d="M0 ${vh / 2 + 1}V${vh / 2 - 14}Q${vw * .2} ${vh / 2 - 30} ${vw * .4} ${vh / 2 - 16}T${vw * .8} ${vh / 2 - 20}T${vw} ${vh / 2 - 12}V${vh / 2 + 1}Z" fill="${P.hills}" opacity="${S.uv ? .92 : .8}"/></g>`;
+  // trees or curtains
+  { const k = sc(dT), half = vw / 2 / k + 2500; let t = '';
+    if (P.indoor) { let i = 0; for (let x = -half; x <= half && i < 80; x += 900, i++) t += `<rect x="${x - 450}" y="-5200" width="${920}" height="5200" fill="${P.trees[i % 3]}"/>`; }
+    else { let i = 0; for (let x = -half; x <= half && i < 70; x += 1800, i++) { const h = 3800 + ((i * 37) % 60) / 60 * 2200; t += `<rect x="-130" y="${-h * .45}" width="260" height="${h * .45}" fill="${P.trunk}" transform="translate(${x.toFixed(0)} 0)"/><ellipse cx="${x.toFixed(0)}" cy="${-h * .62}" rx="${900 + (i % 3) * 160}" ry="${h * .32}" fill="${P.trees[i % 3]}"/>`; } }
+    o += `<g filter="url(#mbt)"><g transform="translate(${vw / 2} ${gY(dT)}) scale(${k})">${t}</g></g>`; }
+  // string lights -> bokeh discs
+  { const k = sc(dL), half = vw / 2 / k + 600, step = Math.max(350, half / 30), bl = blurPx(dL); let t = '', i = 0;
+    for (let x = -half; x <= half && i < 160; x += step, i++) {
+      const yw = camH + Math.min(380, vh / 2 / k * .5) + Math.min(200, vh / 2 / k * .25) * Math.cos(x / 2800 * Math.PI), cx = vw / 2 + x * k, cy = vh / 2 - (yw - camH) * k;
+      const sr = Math.max(30 * k, .6), r = Math.max(sr, bl / 2), op = clamp(sr / r * 2.2, .25, 1) * P.lo;
+      if (cx < -r || cx > vw + r) continue;
+      t += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="url(#mbk${i % P.lights.length})" opacity="${op.toFixed(2)}"/>`; }
+    o += `<g>${t}</g>`; }
+  // subject
+  const sub = SUBJ[S.subject], ks = sc(s) * sub.h / 100, cxu = (sub.x0 + sub.x1) / 2, gy = gY(s);
+  o += `<g filter="url(#mbs)"><g transform="translate(${vw / 2} ${gy}) scale(${ks}) translate(${-cxu} 0)" fill="${sub.tone || '#2d2a32'}" stroke="${sub.tone || '#2d2a32'}">${sub.g}</g></g>`;
+  // foreground branch
+  if (s > 600) { const z = vh / 60; o += `<g filter="url(#mbf)"><g transform="translate(0 ${vh * .2}) scale(${z})"><path d="M-4 18Q8 10 16 4" stroke="${P.indoor ? '#7a6a52' : '#3b2f22'}" stroke-width="1.2" fill="none"/>${[0,1,2,3,4].map(i => `<ellipse cx="${2 + i * 3.2}" cy="${15 - i * 2.6}" rx="3.4" ry="1.5" transform="rotate(${-30 + i * 9} ${2 + i * 3.2} ${15 - i * 2.6})" fill="${P.leaves[i % 2]}"/>`).join('')}</g></g>`; }
+  o += `</g>`;
+  if (E.grain > .01) o += `<rect width="${vw}" height="${vh}" filter="url(#mgrain)" opacity="${E.grain.toFixed(2)}" style="mix-blend-mode:overlay"/>`;
+  // thirds grid
+  o += `<g stroke="#fff" stroke-opacity=".25" stroke-width=".5"><path d="M${vw / 3} 0V${vh}M${vw * 2 / 3} 0V${vh}M0 ${vh / 3}H${vw}M0 ${vh * 2 / 3}H${vw}"/></g>`;
+  // AF box
+  const [a0, a1, a2, a3] = sub.af, ax = vw / 2 + (a0 - cxu) * ks - 3, ay = gy + a1 * ks - 3, aw = (a2 - a0) * ks + 6, ah = (a3 - a1) * ks + 6;
+  if (aw < vw * 1.1 && ay < vh && ay + ah > 0) o += `<rect x="${ax.toFixed(1)}" y="${ay.toFixed(1)}" width="${aw.toFixed(1)}" height="${ah.toFixed(1)}" fill="none" stroke="#3ee07a" stroke-width="1.2"/>`;
+  // HUD
+  const mono = 'font-family="ui-monospace,SFMono-Regular,Menlo,monospace"', meter = clamp(E.delta, -3, 3);
+  o += `<rect y="${vh - 16}" width="${vw}" height="16" fill="#000" opacity=".6"/>`;
+  o += `<text x="5" y="${vh - 5}" fill="#fff" font-size="8.5" ${mono}>${esc((E.vid ? S.fps + 'p ' : '') + fmtSh(E.t))}  F${S.N.toFixed(1)}  ISO ${esc(E.isoLabel)}</text>`;
+  o += `<g transform="translate(${vw / 2 + 32} ${vh - 8})">${[-3,-2,-1,0,1,2,3].map(v => `<path d="M${v * 6} ${v === 0 ? -5 : -3}V0" stroke="#fff" stroke-width=".7"/>`).join('')}<path d="M-18 0H18" stroke="#fff" stroke-width=".6"/><path d="M${meter * 6} 1l-2.2 3.5h4.4z" fill="${Math.abs(E.delta) > 3 ? '#ff5a5a' : '#ffd34d'}"/></g>`;
+  o += `<text x="${vw - 5}" y="${vh - 5}" fill="#fff" font-size="8.5" text-anchor="end" ${mono}>AF ${esc(fd(s))}</text>`;
+  const hasEv = Math.abs(E.delta) >= .15;
+  if (hasEv) o += `<text x="${vw - 5}" y="11" fill="${Math.abs(E.delta) > 3 ? '#ff7a7a' : '#fff'}" font-size="8.5" text-anchor="end" stroke="#000" stroke-width=".3" ${mono}>${E.delta > 0 ? '+' : ''}${E.delta.toFixed(1)} EV</text>`;
+  if (E.lp) o += `<text x="${vw - 5}" y="${hasEv ? 22 : 11}" fill="#ffcf6b" font-size="7.5" text-anchor="end" stroke="#000" stroke-width=".3" ${mono}>${esc(E.lp.name + (S.lut ? ' + LUT' : ''))}</text>`;
+  if (E.vid) o += `<circle cx="10" cy="8.5" r="3.2" fill="#ff3b3b"/><text x="16" y="11.5" fill="#fff" font-size="8.5" stroke="#000" stroke-width=".3" ${mono}>REC</text>`;
+  if (E.tag) o += `<text x="5" y="${E.vid ? 23 : 11}" fill="#9fd8ff" font-size="7.5" stroke="#000" stroke-width=".3" ${mono}>${esc(E.tag)}</text>`;
+  o += `</g>`;
+  const m = $('msvg'); m.setAttribute('viewBox', `0 0 ${vw} ${vh}`); m.innerHTML = o;
+}
+
+/* ---------- render ---------- */
+let saveT = 0;
+function render() {
+  const D = calc(), E = expo(D), cam = E.cam, lens = lensObj();
+  // header + caption
+  document.querySelectorAll('#unitSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.units));
+  document.querySelectorAll('#langSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.lang));
+  const senName = S.sensor === 'custom' ? `${fN(D.w)}×${fN(D.h)} mm` : SENSORS[S.sensor].n;
+  $('lensCap').textContent = `${fN(S.f)} mm · f/${fN(S.N)} · ${senName}`;
+  // stats
+  const fine = D.total < D.s * .04;
+  $('vNear').textContent = fd(D.near, fine); $('sNear').textContent = fill(T.inFront, {x: fd(D.s - D.near)});
+  $('vFar').textContent = isFinite(D.far) ? fd(D.far, fine) : '∞'; $('sFar').textContent = isFinite(D.far) ? fill(T.behind, {x: fd(D.far - D.s)}) : T.reaches;
+  $('vTot').textContent = isFinite(D.total) ? fd(D.total) : '∞';
+  const fr = Math.round((D.s - D.near) / D.total * 100);
+  $('sTot').textContent = isFinite(D.total) ? fill(T.split, {a: fr, b: 100 - fr}) : T.reaches;
+  $('vHyp').textContent = fd(D.H); $('sHyp').textContent = fill(T.sharpFrom, {x: fd(D.H / 2)});
+  $('charBadge').textContent = T.cat[charOf(D)];
+  $('hypBtn').disabled = D.H > MAXD;
+  $('pinBtn').textContent = S.A ? T.repinA : T.pinA;
+  // insights
+  $('iFrame').textContent = `${fd(D.frameW)} × ${fd(D.frameH)}`;
+  $('iShot').textContent = T.shot[shotOf(D)];
+  $('iFrame2').textContent = fill(T.fovLine, {h: (D.hfov * 180 / Math.PI).toFixed(1), v: (D.vfov * 180 / Math.PI).toFixed(1)}) + (D.mag > .02 ? ' · ' + fill(T.mag, {x: fN(1 / D.mag)}) : '');
+  $('iBg').textContent = fN(D.bgPct) + '%';
+  $('iBgM').style.width = clamp(D.bgPct / 8 * 100, 1, 100) + '%';
+  $('iBgL').textContent = T.bgl[bglOf(D.bgPct)];
+  $('iBg2').textContent = fill(T.disc, {x: D.blurBg.toFixed(2), d: fd(S.bg)});
+  $('iEq').textContent = `${Math.round(D.eqF)} mm f/${fN(D.eqN)}`;
+  $('iEqL').textContent = T.eqSame;
+  $('iEq2').textContent = fill(T.eqLine, {c: D.crop.toFixed(2), coc: D.coc.toFixed(4).replace(/0+$/, '')});
+  // compare
+  const cmp = $('cmp');
+  if (S.A) {
+    const A = Object.assign({}, S.A, {far: S.A.far ?? Infinity, total: S.A.total ?? Infinity}), rt = (a, b) => b / a;
+    const dTot = !isFinite(A.total) && !isFinite(D.total) ? T.same : !isFinite(D.total) ? '∞' : !isFinite(A.total) ? '—' : (r => Math.abs(r - 1) < .05 ? T.same : fill(r > 1 ? T.deeper : T.shallower, {x: fN(r > 1 ? r : 1 / r)}))(rt(A.total, D.total));
+    const rb = rt(A.bgPct, D.bgPct), dBg = Math.abs(rb - 1) < .05 ? T.same : fill(rb > 1 ? T.more : T.less, {x: fN(rb > 1 ? rb : 1 / rb)});
+    const nowSetup = `${fN(S.f)} mm f/${fN(S.N)} · ${senName} · ${fd(D.s)}`;
+    cmp.hidden = false;
+    cmp.innerHTML = `<h3><span>${esc(T.cmpTitle)}</span><span class="row" style="margin:0"><button class="btn" id="loadA">${esc(T.loadA)}</button><button class="btn" id="clrA">${esc(T.clearA)}</button></span></h3><div class="cmpt"><table><thead><tr><th></th><th>A</th><th>${esc(T.now)}</th><th>${esc(T.change)}</th></tr></thead><tbody>
+      <tr><td>${esc(T.rSetup)}</td><td class="wr">${esc(A.label)}</td><td class="wr">${esc(nowSetup)}</td><td></td></tr>
+      <tr><td>${esc(T.rNearFar)}</td><td>${esc(fd(A.near) + ' – ' + fd(A.far))}</td><td>${esc(fd(D.near) + ' – ' + fd(D.far))}</td><td></td></tr>
+      <tr><td>${esc(T.rTotal)}</td><td>${esc(fd(A.total))}</td><td>${esc(fd(D.total))}</td><td>${esc(dTot)}</td></tr>
+      <tr><td>${esc(T.rBg)}</td><td>${esc(fN(A.bgPct))}%</td><td>${esc(fN(D.bgPct))}%</td><td>${esc(dBg)}</td></tr>
+      <tr><td>${esc(T.rFrame)}</td><td>${esc(fd(A.frameW) + ' × ' + fd(A.frameH))}</td><td>${esc(fd(D.frameW) + ' × ' + fd(D.frameH))}</td><td></td></tr></tbody></table></div>`;
+  } else { cmp.hidden = true; cmp.innerHTML = ''; }
+  // controls
+  $('camSel').value = S.cam;
+  $('lensSel').value = S.lens; $('lensSel').disabled = !cam;
+  const chip = $('lensChip');
+  if (lens) { chip.hidden = false; chip.textContent = `${lens.maker} · ${lens.min === lens.max ? lens.min + ' mm' : lens.min + '–' + lens.max + ' mm'} · ${lens.wide === lens.tele ? 'f/' + lens.wide : 'f/' + lens.wide + '–' + lens.tele}${cam ? ' · ' + cam.brand + ' ' + cam.model : ''}`; } else chip.hidden = true;
+  // distance
+  const dmin = minDist(), dR = $('dR');
+  if (document.activeElement !== dR) dR.value = logPos(S.d, dmin, MAXD); setP(dR);
+  const U = unitBig();
+  if (document.activeElement !== $('dIn')) $('dIn').value = (S.d / U).toFixed(S.units === 'imperial' ? 1 : 2);
+  $('dUnit').textContent = S.units === 'imperial' ? 'ft' : 'm';
+  ticks('dT', (S.units === 'imperial' ? [1,3,10,30,100,300] : [.3,1,3,10,30,100]).map(v => v * U).filter(v => v > dmin * 1.15 && v < MAXD).map(v => [logPos(v, dmin, MAXD) / 10, fmtNum(v / U, 1) + (S.units === 'imperial' ? ' ft' : ' m')]));
+  // focal
+  const [fa, fb] = focalRange(), fR = $('fR'), prime = lens && lens.min === lens.max;
+  if (document.activeElement !== fR) fR.value = prime ? 500 : logPos(clamp(S.f, fa, fb), fa, fb); setP(fR);
+  fR.disabled = !!prime; $('fIn').disabled = !!prime;
+  if (document.activeElement !== $('fIn')) $('fIn').value = fN(S.f);
+  ticks('fT', prime ? [] : [8,14,24,35,50,85,135,200,400].filter(v => v > fa * 1.12 && v < fb * .9).concat(lens ? [fa, fb] : [4, 600]).sort((a, b) => a - b).map(v => [logPos(v, fa, fb) / 10, String(v)]).filter((t, i, arr) => !arr.some((u2, j) => j < i && Math.abs(u2[0] - t[0]) < 7)));
+  $('fEq').textContent = S.sensor === 'ff' ? '' : fill(T.fullEq, {x: Math.round(D.eqF)});
+  // aperture
+  const st = stopList(), nR = $('nR');
+  let ni = st.findIndex(v => Math.abs(v - S.N) < .001); if (ni < 0) ni = st.reduce((b, v, i) => Math.abs(Math.log(v / S.N)) < Math.abs(Math.log(st[b] / S.N)) ? i : b, 0);
+  nR.max = st.length - 1; nR.value = ni; setP(nR); nR.disabled = !!(lens && lens.fixedAp);
+  $('nV').textContent = 'f/' + fN(S.N);
+  { let last = -99; ticks('nT', st.map((v, i) => [i / Math.max(1, st.length - 1) * 100, v]).filter(([p, v], i) => { if (!(FULL.includes(v) || i === 0) || p - last < 8) return false; last = p; return true; }).map(([p, v]) => [p, String(v)])); }
+  const dw = $('difW'); dw.hidden = !(S.N > D.difN); dw.textContent = fill(T.diffraction, {x: D.difN.toFixed(1)});
+  // background
+  const bR = $('bR'); if (document.activeElement !== bR) bR.value = logPos(clamp(S.bg, 100, 100000), 100, 100000); setP(bR);
+  if (document.activeElement !== $('bIn')) $('bIn').value = (S.bg / U).toFixed(S.units === 'imperial' ? 1 : 2);
+  $('bUnit').textContent = S.units === 'imperial' ? 'ft' : 'm';
+  ticks('bT', (S.units === 'imperial' ? [1,3,10,30,100] : [.3,1,3,10,30]).map(v => [logPos(v * U, 100, 100000) / 10, fmtNum(v, 1) + (S.units === 'imperial' ? ' ft' : ' m')]));
+  // sensor / subject
+  $('senSel').value = S.sensor; $('subSel').value = S.subject;
+  $('cust').hidden = S.sensor !== 'custom';
+  if (document.activeElement !== $('cwIn')) $('cwIn').value = S.cw; if (document.activeElement !== $('chIn')) $('chIn').value = S.ch;
+  // light panel
+  $('scSel').value = S.scene;
+  $('evR').value = S.boost; setP($('evR')); $('evV').textContent = (S.boost > 0 ? '+' : '') + S.boost.toFixed(1) + ' EV';
+  $('kR').value = S.lk; $('kV').textContent = S.lk + ' K';
+  document.querySelectorAll('#shootSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.shoot));
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.mode));
+  $('photoBox').hidden = E.vid; $('videoBox').hidden = !E.vid;
+  const isoList = [...new Set([E.minIso, ...ISOS.filter(v => v >= E.minIso)])];
+  if (!E.vid) {
+    $('shSel').hidden = S.mode === 'A'; $('shA').hidden = S.mode !== 'A'; $('shA').textContent = fmtSh(E.t);
+    $('shSel').innerHTML = SHUTTERS.map(v => opt(v, fmtSh(v), Math.abs(v - S.shM) < 1e-9)).join('');
+    $('isoSel').innerHTML = isoList.map(v => opt(v, v, v === Math.max(S.iso, E.minIso))).join('');
+  } else {
+    $('vsSel').value = S.vsys;
+    $('fpsSel').innerHTML = VSYS[S.vsys].fps.map(v => opt(v, v === 24 ? '24p (23.98)' : v + 'p', v === S.fps)).join('');
+    $('vshSel').innerHTML = vShutters(S.vsys, S.fps).map(v => opt(v, fmtSh(v), Math.abs(v - S.vsh) < 1e-9)).join('');
+    $('visoSel').innerHTML = opt('auto', T.isoAuto, S.isoAuto) + isoList.map(v => opt(v, v, !S.isoAuto && v === Math.max(S.iso, E.minIso))).join('');
+    const good = Math.abs(Math.log2(E.t / E.ideal)) < .2;
+    $('r180').innerHTML = `<span style="color:${good ? 'var(--ok)' : 'inherit'}">${good ? '✓ ' : ''}${esc(fill(T.rule180, {x: Math.round(1 / E.ideal)}))}</span>`;
+  }
+  $('prSel').innerHTML = opt('standard', T.standard, !E.lp) + E.profs.map(p => opt(p.id, p.name === 'Log' && !cam ? T.logGeneric : p.name, E.lp && p.id === E.lp.id)).join('');
+  $('lutBox').hidden = !E.lp; $('lutCk').checked = S.lut; $('logTip').hidden = !E.lp; if (E.lp) $('logTip').textContent = fill(T.logTip, {x: E.minIso});
+  $('wbSel').value = S.wb; $('wbkBox').hidden = S.wb !== 'kelvin'; $('wbkR').value = S.wbk; $('wbkV').textContent = S.wbk + ' K';
+  $('ndSel').value = S.nd; $('vndBox').hidden = S.nd !== 'vnd'; $('vndR').value = S.vnd; setP($('vndR')); $('vndV').textContent = fill(T.stops, {x: S.vnd});
+  $('cplCk').checked = S.cpl; $('uvCk').checked = S.uv; $('cplBox').hidden = !S.cpl; $('cplR').value = S.cplRot; setP($('cplR')); $('cplV').textContent = S.cplRot + '°';
+  $('lossN').hidden = !(E.fStops > 0); $('lossN').textContent = fill(T.loss, {x: Math.round(E.fStops * 10) / 10});
+  $('autoBtn').hidden = !(E.vid || S.mode === 'M');
+  const ev = E.delta, eb = $('expBadge');
+  eb.textContent = Math.abs(ev) < .15 ? T.onTarget : fill(ev > 0 ? T.over : T.under, {x: (ev > 0 ? '+' : '−') + Math.abs(ev).toFixed(1)});
+  const w = [];
+  if (E.flicker) w.push(fill(T.flicker, {x: S.vsys === 'PAL' ? '1/50, 1/100' : '1/60, 1/120', y: VSYS[S.vsys].hz}));
+  if (E.useAI && E.ai.atLimit) w.push(fill(T.isoLimit, {x: E.ai.display}));
+  if (E.shakeRisk) w.push(fill(T.shake, {x: E.shake}));
+  $('warns').innerHTML = w.map(x => `<div class="warn">⚠ ${esc(x)}</div>`).join('');
+  $('recDot').className = E.vid ? 'r' : '';
+  $('monCap').textContent = T.monCap;
+  // mini bar
+  $('mini').innerHTML = `<span>${esc(fd(D.near))} – ${esc(isFinite(D.far) ? fd(D.far) : '∞')}</span><span>DoF ${esc(isFinite(D.total) ? fd(D.total) : '∞')}</span><span>f/${esc(fN(S.N))} · ${esc(fN(S.f))} mm</span>`;
+  drawDiagram(D); drawMonitor(D, E);
+  clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('dof-sim-v1', JSON.stringify(S)); } catch (e) {} }, 300);
+}
+
+/* ---------- actions ---------- */
+function resetGear() { S.cam = ''; S.lens = ''; buildSelects(); }
+function applyLens(l) {
+  S.lens = l.id; if (l.sensor) S.sensor = l.sensor;
+  S.f = clamp(S.f, l.min, l.max);
+  S.N = l.fixedAp ? maxApAt(l, S.f) : Math.max(S.N, maxApAt(l, S.f));
+}
+function selectCam(id) {
+  S.cam = id; S.lens = '';
+  const cam = CAMS.find(c => c.id === id);
+  if (cam) { S.sensor = cam.sensor; const ls = lensesFor(cam); if (cam.fixed && ls[0]) applyLens(ls[0]); if (!logProfilesFor(cam).some(p => p.id === S.prof)) S.prof = 'standard'; }
+  buildSelects();
+}
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+function on(id, ev, fn) { $(id).addEventListener(ev, fn); }
+
+document.querySelectorAll('#unitSeg button').forEach(b => b.addEventListener('click', () => { S.units = b.dataset.v; render(); ltAll(); }));
+document.querySelectorAll('#langSeg button').forEach(b => b.addEventListener('click', () => { S.lang = b.dataset.v; applyLang(); render(); ltAll(); }));
+on('camSel', 'change', e => { selectCam(e.target.value); render(); });
+on('lensSel', 'change', e => { const l = lensesFor(CAMS.find(c => c.id === S.cam)).find(x => x.id === e.target.value); if (l) applyLens(l); else S.lens = ''; render(); });
+on('dR', 'input', e => { S.d = logVal(+e.target.value, minDist(), MAXD); render(); });
+on('dIn', 'change', e => { const v = num(e.target.value); if (v != null) S.d = clamp(v * unitBig(), minDist(), MAXD); e.target.blur(); render(); });
+const setF = f => { S.f = f; const l = lensObj(); if (l) S.N = l.fixedAp ? maxApAt(l, f) : Math.max(S.N, maxApAt(l, f)); };
+on('fR', 'input', e => { const [a, b] = focalRange(); setF(Math.round(logVal(+e.target.value, a, b) * 10) / 10); render(); });
+on('fIn', 'change', e => { const v = num(e.target.value); const [a, b] = focalRange(); if (v != null) setF(clamp(v, a, b)); e.target.blur(); render(); });
+on('nR', 'input', e => { const st = stopList(); S.N = st[clamp(+e.target.value, 0, st.length - 1)]; render(); });
+on('bR', 'input', e => { S.bg = logVal(+e.target.value, 100, 100000); render(); });
+on('bIn', 'change', e => { const v = num(e.target.value); if (v != null) S.bg = clamp(v * unitBig(), 100, 100000); e.target.blur(); render(); });
+on('senSel', 'change', e => { S.sensor = e.target.value; resetGear(); render(); });
+on('cwIn', 'input', e => { const v = num(e.target.value); if (v) { S.cw = v; render(); } });
+on('chIn', 'input', e => { const v = num(e.target.value); if (v) { S.ch = v; render(); } });
+on('subSel', 'change', e => { S.subject = e.target.value; render(); });
+on('hypBtn', 'click', () => { const D = calc(); S.d = clamp(D.H, minDist(), MAXD); render(); });
+on('pinBtn', 'click', () => { const D = calc(); const senName = S.sensor === 'custom' ? `${fN(D.w)}×${fN(D.h)} mm` : SENSORS[S.sensor].n;
+  S.A = {label: `${fN(S.f)} mm f/${fN(S.N)} · ${senName} · ${fd(D.s)}`, near: D.near, far: isFinite(D.far) ? D.far : null, total: isFinite(D.total) ? D.total : null, bgPct: D.bgPct, frameW: D.frameW, frameH: D.frameH,
+    set: {d: S.d, f: S.f, N: S.N, bg: S.bg, sensor: S.sensor, cw: S.cw, ch: S.ch, subject: S.subject, cam: S.cam, lens: S.lens}}; render(); });
+on('cmp', 'click', e => {
+  if (e.target.id === 'clrA') { S.A = null; render(); }
+  if (e.target.id === 'loadA' && S.A) { Object.assign(S, S.A.set); buildSelects(); render(); }
+});
+on('presets', 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = PRESETS[+b.dataset.p];
+  S.f = p[1]; S.N = p[2]; S.sensor = p[4]; S.subject = p[5]; resetGear();
+  if (p[3] === 'H') { const D = calc(); S.d = D.H; } else S.d = p[3];
+  render(); });
+on('scSel', 'change', e => { S.scene = e.target.value; const sc = SCENES.find(x => x.id === S.scene); if (sc) S.lk = sc.k; S.boost = 0; if (S.shoot === 'video' || S.mode === 'M') autoExpose(); else render(); });
+on('evR', 'input', e => { S.boost = +e.target.value; render(); });
+on('kR', 'input', e => { S.lk = +e.target.value; render(); });
+document.querySelectorAll('#shootSeg button').forEach(b => b.addEventListener('click', () => { S.shoot = b.dataset.v; if (S.shoot === 'video' && !vShutters(S.vsys, S.fps).some(v => Math.abs(v - S.vsh) < 1e-9)) S.vsh = shutter180(S.vsys, S.fps); render(); }));
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.v; render(); }));
+on('shSel', 'change', e => { S.shM = +e.target.value; render(); });
+on('isoSel', 'change', e => { S.iso = +e.target.value; render(); });
+on('vsSel', 'change', e => { S.vsys = e.target.value; S.fps = VSYS[S.vsys].fps[0]; S.vsh = shutter180(S.vsys, S.fps); render(); });
+on('fpsSel', 'change', e => { S.fps = +e.target.value; S.vsh = shutter180(S.vsys, S.fps); render(); });
+on('vshSel', 'change', e => { S.vsh = +e.target.value; render(); });
+on('visoSel', 'change', e => { if (e.target.value === 'auto') S.isoAuto = true; else { S.isoAuto = false; S.iso = +e.target.value; } render(); });
+on('prSel', 'change', e => { S.prof = e.target.value; render(); });
+on('lutCk', 'change', e => { S.lut = e.target.checked; render(); });
+on('wbSel', 'change', e => { S.wb = e.target.value; render(); });
+on('wbkR', 'input', e => { S.wbk = +e.target.value; render(); });
+on('ndSel', 'change', e => { S.nd = e.target.value; render(); });
+on('vndR', 'input', e => { S.vnd = +e.target.value; render(); });
+on('cplCk', 'change', e => { S.cpl = e.target.checked; render(); });
+on('uvCk', 'change', e => { S.uv = e.target.checked; render(); });
+on('cplR', 'input', e => { S.cplRot = +e.target.value; render(); });
+on('autoBtn', 'click', () => autoExpose());
+function autoExpose() {
+  const D = calc(), E = expo(D), base = E.sc.ev + S.boost - (S.cpl ? CPL_LOSS : 0);
+  if (E.vid) { const over = base - camEV(S.N, E.t, 100); const nd = pickNd(over); S.nd = nd.id; if (!S.isoAuto) S.iso = nearestIn([...new Set([E.minIso, ...ISOS.filter(v => v >= E.minIso)])], 100 * Math.pow(2, nd.stops - over)); render(); return; }
+  let ev = base - E.ndStops, t = okShutter(ev, S.N, Math.max(S.iso, E.minIso));
+  if (t < 1 / 8000) { const nd = pickNd(Math.log2(1 / 8000 / t) + E.ndStops); S.nd = nd.id; ev = base - nd.stops; t = okShutter(ev, S.N, Math.max(S.iso, E.minIso)); }
+  S.shM = nearestIn(SHUTTERS, t); render();
+}
+
+// diagram dragging
+const dsvg = $('dsvg');
+dsvg.addEventListener('pointerdown', e => {
+  const p = ptrDist(e); if (!p.m) return;
+  dragging = Math.abs(p.px - p.m.bx) < 18 ? 'bg' : 'subj';
+  try { dsvg.setPointerCapture(e.pointerId); } catch (er) {}
+  onDrag(e);
+});
+dsvg.addEventListener('pointermove', onDrag);
+const endDrag = () => { if (dragging) { dragging = null; render(); } };
+dsvg.addEventListener('pointerup', endDrag); dsvg.addEventListener('pointercancel', endDrag);
+const roD = new ResizeObserver(() => render()); roD.observe(dsvg);
+
+// slim results bar on narrow screens once the figures scroll away
+const ioS = new IntersectionObserver(es => { const vis = es[0].isIntersecting; $('mini').classList.toggle('on', !vis && innerWidth < 1060 && es[0].boundingClientRect.top < 0); });
+ioS.observe(document.querySelector('.stats'));
+
+
+/* ======================= LIGHTING SETUP ======================= */
+const LTX = {
+en:{dTab:'Depth of field',lTab:'Lighting',lTitle:'Lighting setup simulator',lSub:'Place lights in a studio or outdoors and see how they shape a face.',
+lStudio:'Studio',lOutdoor:'Outdoor',lPlan:'Top view',lPlanHint:'Drag a light to move it around the subject. Tap a light to edit it below. Lights are drawn where they stand on the floor.',
+lResult:'What the camera sees',lCatch:'Look at the eyes: each catchlight shows the shape and position of a light. Exposure is metered on the face.',
+lLights:'Lights',lAdd:'+ Add light',lRole:'Role',lType:'Light or modifier',lAngle:'Position around the subject',lDist:'Distance from the subject',lHeight:'Height',lPower:'Power',lOn:'Light on',lRemove:'Remove light',
+lScene:'Scene',lBdColor:'Backdrop colour',lWhite:'White',lGrey:'Grey',lBlack:'Black',lBdDist:'Subject to backdrop',lSunny:'Sunny',lOver:'Overcast',lShade:'Subject in shade',lSunDir:'Sun direction',lSunH:'Sun height',
+lSteps:'How to set it up',lPattern:'Lighting pattern',lRatio:'Lighting ratio',lQuality:'Light quality',lBgLevel:'Background vs face',lCamera:'Camera',lBackdrop:'Backdrop',lSun:'Sun',lShadeLbl:'Shade',lSky:'Overcast sky',lHigh:'{e}° high',
+lTipL:'Tip:',lReflLeg:'Reflector bounce',lFoot:'Lighting preview: a simplified 3D head lit pixel by pixel. Shadow softness follows each light’s size and distance; reflectors bounce the sun or the key light.',
+lReflNote:'Reflectors have no power of their own. They bounce the {src}; aim them halfway between the {src} and the face.',lDiffNote:'The diffuser always sits between the sun and the subject. Closer to the face = softer light.',lBgNote:'Aimed at the backdrop, not the subject. Its distance is measured to the backdrop.',
+srcSun:'sun',srcKey:'key light',srcSky:'bright sky',
+stops:'{x} stops',keyRef:'reference',vsKey:'{x} vs key',
+side:{l:'camera left',r:'camera right'},
+where:{front:'in front, next to the camera',fs:'{n}° {side}',side:'{n}° {side}, out to the side',bs:'behind the subject, {side} ({n}°)',back:'directly behind the subject'},
+hgt:{below:'below the face, aimed up ({e}°)',eye:'at eye level',above:'a little above eye level ({e}°)',high:'raised high, aimed down at the face ({e}°)',over:'almost overhead ({e}°)'},
+pw:{key:'This is the reference power; meter the face with it.',weak:'{x} {u} weaker than the key (about {p}% power).',strong:'{x} {u} stronger than the key.',same:'Same power as the key.'},
+stepCam:'Camera in front of the subject at eye level, about 2.5 m away.',stepLight:'<b>{role}</b>: {type}, {where}, {d} away, {h}. {pw}',
+stepRefl:'<b>{role}</b>: {type}, {where}, {d} away, {h}. Tilt it until it catches the {src} and throws it onto the face.',stepReflBad:' Right now the {src} is behind it, so it bounces nothing.',
+stepDiff:'<b>Diffuser</b>: held between the sun and the subject, {d} from the face. The closer it is, the softer the light.',
+stepBg:'<b>{role}</b>: {type} hidden behind the subject, aimed at the backdrop, {d} from it. {pw}',
+stepSun:'<b>Sun</b>: {where}, {e}° above the horizon.',stepSunShade:'<b>Sun</b>: blocked; the subject stands in open shade facing the open sky.',stepOver:'<b>Sky</b>: thick clouds act as one huge softbox overhead.',
+stepMeter:'Meter on the face, set the key first, then adjust the other lights against it.',
+pat:{butterfly:['Butterfly','Light straight on and high; a small shadow sits under the nose.'],loop:['Loop','The nose shadow makes a small loop toward the corner of the mouth.'],rembrandt:['Rembrandt','A triangle of light on the shadow-side cheek.'],split:['Split','Half the face lit, half in shadow.'],rim:['Rim / kicker','Light from behind outlines the side of the face.'],back:['Backlight','The face is mostly in shadow; only the outline glows.'],flat:['Flat front light','Light from near the camera; few shadows.'],under:['Under-lighting','Light from below the face looks eerie.'],top:['Top light','Light from almost straight above; eye sockets go dark without fill.'],none:['No main light','Turn on or add a key light.']},
+ratio:{flat:'Flat, almost no shadow',soft:'Soft and bright (about 2:1)',classic:'Classic portrait (3:1 to 4:1)',drama:'Dramatic (about 8:1)',vdrama:'Very dramatic, low-key'},
+qual:{hard:['Hard','Crisp shadow edges; shows skin texture.'],med:['Medium','Defined but gentle shadow edges.'],soft:['Soft','Shadows fade gradually; smooth skin.']},
+bgl:{white:'Very bright; it will go white',bright:'Brighter than the face',same:'About the same as the face',dark:'Darker than the face',black:'Close to black'},
+tipBadRefl:'{name} catches nothing: the {src} is behind it. Turn it to face both the light and the subject.',
+tipFlat:'The fill is as strong as the key, so the face looks flat. Lower the fill or move it back.',
+tipNoKey:'Add a key light first; it shapes the face.',tipKeyBack:'The main light is behind the subject, so the face is in shadow. Add a reflector or light in front.',
+tipMidday:'High midday sun leaves dark eye sockets. Add a diffuser above the subject or move into shade.',
+tipBackdrop:'The subject is close to the backdrop, so its shadow lands on it. Move the subject at least 1.5 m away.',
+tipRembrandtLow:'Raise the key light to about 40° to form the Rembrandt triangle.',
+tipGood:'Looks balanced. Try moving the key 15° at a time and watch the nose shadow change.',
+roles:{key:'Key light',fill:'Fill light',rim:'Backlight / rim',hair:'Hair light',kicker:'Kicker',bg:'Background light'},
+types:{softbox:'Softbox',octa:'Octabox',umbS:'Shoot-through umbrella',umbR:'Reflective umbrella',dish:'Beauty dish',strip:'Strip box',bare:'Bare flash',led:'LED panel',reflW:'White reflector',reflS:'Silver reflector',reflG:'Gold reflector',diff:'Diffuser (scrim)'},
+pre:{three:['Three-point','The classic starting setup: a key light for shape, a fill to soften the shadows, and a rim light to separate the subject from the background.','Set the key first, add fill until the shadows look right, then add the rim.'],
+four:['Four-point','Three-point plus a background light so the subject does not merge into the backdrop. This is the setup in your first reference photo.','Hide the background light behind the subject and aim it at the backdrop.'],
+rembrandt:['Rembrandt','Key light high and about 45° to the side. Look for a small triangle of light on the shadow-side cheek.','No triangle? Move the key further round or higher. Triangle too big? Bring the key toward the camera.'],
+loop:['Loop','Key light 30–40° to the side and a little above eye level. The nose shadow makes a small loop toward the mouth. Flattering on most faces.','The loop should not touch the cheek shadow; if it does, you are drifting into Rembrandt.'],
+butterfly:['Butterfly','Key light straight in front, above the camera, aimed down. A butterfly-shaped shadow sits under the nose. Shows off cheekbones.','Raise the light until the shadow sits halfway between nose and lip.'],
+clamshell:['Clamshell','Butterfly light plus a reflector below the face, like an open shell. Fills the eye sockets and under the chin. Beauty and headshots.','No stand? Let the subject hold the reflector at chest height.'],
+split:['Split','Key light at 90°, no fill. Half the face lit, half in shadow. Moody and dramatic.','Use a black backdrop and keep any fill off; bounce light kills the drama.'],
+highkey:['High-key on white','Soft, bright, low-contrast light and a white backdrop lit brighter than the face so it goes pure white. This is the setup in your second reference photo.','Light the backdrop separately; the subject’s lights alone leave it grey.'],
+lowkey:['Low-key','Dark backdrop, a strip light from the side and a rim light to outline the subject. Most of the frame stays dark.','Keep the subject far from the backdrop so no light spills onto it.'],
+backlit:['Backlit sun + reflectors','The sun behind the subject makes the hair glow; reflectors in front bounce sunlight back into the face. This is the setup in your third reference photo.','Aim each reflector halfway between the sun and the face. Gold warms the skin; white is softer.'],
+midday:['Midday sun + diffuser','Harsh overhead sun makes dark eye sockets. A diffuser held between sun and subject turns it into soft light, and a reflector below lifts the eyes.','Hold the diffuser close to the subject for the softest light.'],
+golden:['Golden hour side light','Low, warm sun from the side. A white reflector on the shadow side keeps detail in the face.','Shoot in the last hour before sunset; the light changes fast.'],
+shade:['Open shade + reflector','The subject stands in shade for even light; a silver reflector placed in the sun bounces light back into the face.','The sunlit background will be brighter than the face. Pick a shaded background if you want them to match.'],
+flash:['Flash + sun','The sun works as a rim light and an off-camera flash is the key. More flash power lets you darken the background.','Set the exposure for the background first, then add flash until the face looks right.'],
+overcast:['Overcast day','Clouds act as a giant softbox overhead. Soft, but the eye sockets go dark; a white reflector under the face fixes it.','Find a building edge or tree line so the light still has a direction.']}},
+fil:{dTab:'Depth of field',lTab:'Ilaw',lTitle:'Simulator ng pag-aayos ng ilaw',lSub:'Ilagay ang mga ilaw sa studio o sa labas at tingnan kung paano nito hinuhubog ang mukha.',
+lStudio:'Studio',lOutdoor:'Sa labas',lPlan:'Tanaw mula sa itaas',lPlanHint:'I-drag ang ilaw para ilipat sa paligid ng subject. I-tap ang ilaw para i-edit sa ibaba. Nakaguhit ang ilaw kung saan ito nakatayo sa sahig.',
+lResult:'Ang nakikita ng camera',lCatch:'Tingnan ang mata: ipinapakita ng bawat catchlight ang hugis at puwesto ng ilaw. Naka-meter sa mukha ang exposure.',
+lLights:'Mga ilaw',lAdd:'+ Magdagdag ng ilaw',lRole:'Gamit',lType:'Ilaw o modifier',lAngle:'Puwesto sa paligid ng subject',lDist:'Layo sa subject',lHeight:'Taas',lPower:'Lakas',lOn:'Nakabukas',lRemove:'Alisin ang ilaw',
+lScene:'Eksena',lBdColor:'Kulay ng backdrop',lWhite:'Puti',lGrey:'Abo',lBlack:'Itim',lBdDist:'Layo ng subject sa backdrop',lSunny:'Maaraw',lOver:'Makulimlim',lShade:'Nasa lilim ang subject',lSunDir:'Direksyon ng araw',lSunH:'Taas ng araw',
+lSteps:'Paano ito i-set up',lPattern:'Pattern ng ilaw',lRatio:'Lighting ratio',lQuality:'Uri ng liwanag',lBgLevel:'Background kumpara sa mukha',lCamera:'Camera',lBackdrop:'Backdrop',lSun:'Araw',lShadeLbl:'Lilim',lSky:'Makulimlim na langit',lHigh:'{e}° ang taas',
+lTipL:'Payo:',lReflLeg:'Talbog ng reflector',lFoot:'Preview ng ilaw: pinasimpleng 3D na ulo na iniilawan bawat pixel. Nakadepende ang lambot ng anino sa laki at layo ng ilaw; tinatalbog ng reflector ang araw o ang key light.',
+lReflNote:'Walang sariling lakas ang reflector. Tinatalbog lang nito ang {src}; itutok ito sa pagitan ng {src} at ng mukha.',lDiffNote:'Laging nasa pagitan ng araw at subject ang diffuser. Kapag mas malapit sa mukha, mas malambot ang ilaw.',lBgNote:'Nakatutok sa backdrop, hindi sa subject. Ang layo nito ay sinusukat mula sa backdrop.',
+srcSun:'araw',srcKey:'key light',srcSky:'maliwanag na langit',
+stops:'{x} stops',keyRef:'batayan',vsKey:'{x} vs key',
+side:{l:'sa kaliwa ng camera',r:'sa kanan ng camera'},
+where:{front:'sa harap, katabi ng camera',fs:'{n}° {side}',side:'{n}° {side}, nasa gilid',bs:'sa likod ng subject, {side} ({n}°)',back:'diretso sa likod ng subject'},
+hgt:{below:'nasa ibaba ng mukha, nakatutok pataas ({e}°)',eye:'kapantay ng mata',above:'bahagyang mas mataas sa mata ({e}°)',high:'nakataas, nakatutok pababa sa mukha ({e}°)',over:'halos nasa ibabaw ng ulo ({e}°)'},
+pw:{key:'Ito ang batayang lakas; dito ka mag-meter sa mukha.',weak:'{x} {u} na mas mahina kaysa key (mga {p}% na lakas).',strong:'{x} {u} na mas malakas kaysa key.',same:'Kasinlakas ng key.'},
+stepCam:'Camera sa harap ng subject, kapantay ng mata, mga 2.5 m ang layo.',stepLight:'<b>{role}</b>: {type}, {where}, {d} ang layo, {h}. {pw}',
+stepRefl:'<b>{role}</b>: {type}, {where}, {d} ang layo, {h}. Ikiling hanggang masalo nito ang {src} at maitapon sa mukha.',stepReflBad:' Sa ngayon nasa likod nito ang {src}, kaya walang tumatalbog.',
+stepDiff:'<b>Diffuser</b>: hawak sa pagitan ng araw at subject, {d} mula sa mukha. Kapag mas malapit, mas malambot ang ilaw.',
+stepBg:'<b>{role}</b>: {type} na nakatago sa likod ng subject, nakatutok sa backdrop, {d} mula rito. {pw}',
+stepSun:'<b>Araw</b>: {where}, {e}° mula sa horizon.',stepSunShade:'<b>Araw</b>: natatakpan; nasa lilim ang subject at nakaharap sa bukas na langit.',stepOver:'<b>Langit</b>: ang makapal na ulap ay parang isang malaking softbox sa itaas.',
+stepMeter:'Mag-meter sa mukha, i-set muna ang key, saka ayusin ang ibang ilaw batay dito.',
+pat:{butterfly:['Butterfly','Diretso at mataas ang ilaw; may maliit na anino sa ilalim ng ilong.'],loop:['Loop','Gumagawa ng maliit na loop na anino ang ilong papunta sa gilid ng bibig.'],rembrandt:['Rembrandt','May tatsulok ng liwanag sa pisnging nasa anino.'],split:['Split','Kalahati ng mukha ang may ilaw, kalahati ang nasa anino.'],rim:['Rim / kicker','Ilaw mula sa likod na gumuguhit sa gilid ng mukha.'],back:['Backlight','Halos nasa anino ang mukha; gilid lang ang kumikinang.'],flat:['Flat na ilaw','Ilaw mula malapit sa camera; kaunti ang anino.'],under:['Ilaw mula sa ibaba','Nakakatakot ang dating ng ilaw mula sa ilalim ng mukha.'],top:['Ilaw mula sa itaas','Halos diretso mula sa itaas ang ilaw; dumidilim ang mata kung walang fill.'],none:['Walang pangunahing ilaw','Buksan o magdagdag ng key light.']},
+ratio:{flat:'Flat, halos walang anino',soft:'Malambot at maliwanag (mga 2:1)',classic:'Klasikong portrait (3:1 hanggang 4:1)',drama:'Dramatic (mga 8:1)',vdrama:'Napaka-dramatic, low-key'},
+qual:{hard:['Matigas','Matalas ang gilid ng anino; lumalabas ang texture ng balat.'],med:['Katamtaman','Malinaw pero banayad ang gilid ng anino.'],soft:['Malambot','Unti-unting nawawala ang anino; makinis ang balat.']},
+bgl:{white:'Napakaliwanag; puputi ito',bright:'Mas maliwanag kaysa mukha',same:'Halos kapareho ng mukha',dark:'Mas madilim kaysa mukha',black:'Halos itim'},
+tipBadRefl:'Walang nasasalo ang {name}: nasa likod nito ang {src}. Iharap ito sa ilaw at sa subject.',
+tipFlat:'Kasinlakas ng key ang fill kaya flat ang mukha. Hinaan o ilayo ang fill.',
+tipNoKey:'Magdagdag muna ng key light; ito ang humuhubog sa mukha.',tipKeyBack:'Nasa likod ng subject ang pangunahing ilaw kaya nasa anino ang mukha. Maglagay ng reflector o ilaw sa harap.',
+tipMidday:'Ang tanghaling araw ay nagpapadilim sa paligid ng mata. Maglagay ng diffuser sa itaas ng subject o lumipat sa lilim.',
+tipBackdrop:'Malapit ang subject sa backdrop kaya tumatama rito ang anino niya. Ilayo ang subject nang hindi bababa sa 1.5 m.',
+tipRembrandtLow:'Itaas ang key light sa mga 40° para mabuo ang Rembrandt na tatsulok.',
+tipGood:'Balanse ang ilaw. Subukang ilipat ang key nang 15° bawat galaw at panoorin ang pagbabago ng anino ng ilong.',
+roles:{key:'Key light',fill:'Fill light',rim:'Backlight / rim',hair:'Hair light',kicker:'Kicker',bg:'Background light'},
+types:{softbox:'Softbox',octa:'Octabox',umbS:'Shoot-through umbrella',umbR:'Reflective umbrella',dish:'Beauty dish',strip:'Strip box',bare:'Flash na walang modifier',led:'LED panel',reflW:'Puting reflector',reflS:'Silver reflector',reflG:'Gold reflector',diff:'Diffuser (scrim)'},
+pre:{three:['Three-point','Ang klasikong simula: key light para sa hugis, fill para palambutin ang anino, at rim light para humiwalay ang subject sa background.','Unahin ang key, idagdag ang fill hanggang tama na ang anino, saka ang rim.'],
+four:['Four-point','Three-point na may dagdag na background light para hindi lumubog ang subject sa backdrop. Ito ang setup sa una mong reference na litrato.','Itago ang background light sa likod ng subject at itutok sa backdrop.'],
+rembrandt:['Rembrandt','Mataas ang key light at mga 45° sa gilid. Hanapin ang maliit na tatsulok ng liwanag sa pisnging nasa anino.','Walang tatsulok? Ilayo pa sa gilid o itaas ang key. Masyadong malaki? Ilapit ito sa camera.'],
+loop:['Loop','Key light na 30–40° sa gilid at bahagyang mas mataas sa mata. Gumagawa ng maliit na loop na anino ang ilong papunta sa bibig. Bagay sa halos lahat ng mukha.','Hindi dapat dumikit ang loop sa anino ng pisngi; kung dumikit, Rembrandt na iyon.'],
+butterfly:['Butterfly','Key light sa harap, nakataas sa ibabaw ng camera at nakatutok pababa. May hugis-paru-parong anino sa ilalim ng ilong. Lumilitaw ang cheekbones.','Itaas ang ilaw hanggang nasa gitna ng ilong at labi ang anino.'],
+clamshell:['Clamshell','Butterfly light na may reflector sa ilalim ng mukha, parang nakabukang kabibe. Pinapailaw ang paligid ng mata at ilalim ng baba. Pang-beauty at headshot.','Walang stand? Ipahawak sa subject ang reflector sa tapat ng dibdib.'],
+split:['Split','Key light sa 90°, walang fill. Kalahati ng mukha ang may ilaw, kalahati ang nasa anino. Madilim at dramatic.','Gumamit ng itim na backdrop at patayin ang fill; nawawala ang drama kapag may tumatalbog na ilaw.'],
+highkey:['High-key sa puti','Malambot, maliwanag at kaunting contrast, na may puting backdrop na mas maliwanag kaysa mukha para pumuti nang husto. Ito ang setup sa pangalawa mong reference.','Pailawan nang hiwalay ang backdrop; magiging abo ito kung ilaw lang ng subject ang tatama.'],
+lowkey:['Low-key','Madilim na backdrop, strip light mula sa gilid at rim light na gumuguhit sa hugis ng subject. Halos buong frame ay madilim.','Ilayo ang subject sa backdrop para walang ilaw na tumapon dito.'],
+backlit:['Araw sa likod + reflector','Ang araw sa likod ng subject ang nagpapakinang sa buhok; ang mga reflector sa harap ang nagbabalik ng sinag sa mukha. Ito ang setup sa pangatlo mong reference.','Itutok ang bawat reflector sa pagitan ng araw at ng mukha. Pinapainit ng gold ang balat; mas malambot ang puti.'],
+midday:['Tanghaling araw + diffuser','Ang matinding araw mula sa itaas ay nagpapadilim sa paligid ng mata. Ang diffuser sa pagitan ng araw at subject ay nagpapalambot ng ilaw, at ang reflector sa ibaba ay nagpapaliwanag sa mata.','Ilapit ang diffuser sa subject para pinakamalambot ang ilaw.'],
+golden:['Golden hour mula sa gilid','Mababa at mainit na araw mula sa gilid. Ang puting reflector sa bahaging may anino ang nagpapanatili ng detalye sa mukha.','Mag-shoot sa huling oras bago lumubog ang araw; mabilis magbago ang liwanag.'],
+shade:['Lilim + reflector','Nasa lilim ang subject para pantay ang ilaw; ang silver reflector na nasa araw ang nagbabalik ng liwanag sa mukha.','Mas maliwanag ang naaarawang background kaysa mukha. Pumili ng background na nasa lilim din kung gusto mong magkapareho.'],
+flash:['Flash + araw','Ang araw ang rim light at ang off-camera flash ang key. Kapag nilakasan ang flash, mas madidilim mo ang background.','I-set muna ang exposure para sa background, saka dagdagan ang flash hanggang tama ang mukha.'],
+overcast:['Makulimlim','Ang ulap ay parang higanteng softbox sa itaas. Malambot, pero dumidilim ang paligid ng mata; inaayos ito ng puting reflector sa ilalim ng mukha.','Maghanap ng gilid ng gusali o hanay ng puno para may direksyon pa rin ang ilaw.']}}
+};
+Object.assign(DICT.en, LTX.en); Object.assign(DICT.fil, LTX.fil);
+
+const LT_TYPES = {
+  softbox:{w:.9,h:.9,cs:1,kind:'box'}, octa:{w:1.2,h:1.2,cs:2,kind:'box'}, umbS:{w:1,h:1,cs:2,kind:'umbS'}, umbR:{w:1,h:1,cs:2,kind:'umbR'},
+  dish:{w:.55,h:.55,cs:3,kind:'dish'}, strip:{w:.3,h:1.2,cs:1,kind:'box'}, bare:{w:.12,h:.08,cs:2,kind:'bare'}, led:{w:.3,h:.3,cs:1,kind:'led'},
+  reflW:{w:1,h:1,cs:2,kind:'refl',refl:.25,col:[1,1,1],fill:'#ffffff'}, reflS:{w:1,h:1,cs:2,kind:'refl',refl:.5,col:[1,1,1],hard:.6,fill:'#c3c8cf'}, reflG:{w:1,h:1,cs:2,kind:'refl',refl:.45,col:[1.15,.95,.6],fill:'#e0ae3a'},
+  diff:{w:1.2,h:1.2,cs:1,kind:'diff'}
+};
+const LT_TYPE_ORDER = ['softbox','octa','umbS','umbR','dish','strip','bare','led','reflW','reflS','reflG','diff'];
+const LT_ROLES = ['key','fill','rim','hair','kicker','bg'];
+const RCOL = {key:'var(--acc)',fill:'var(--cfill)',rim:'var(--crim)',hair:'var(--crim)',kicker:'var(--crim)',bg:'var(--cbg)',ref:'var(--cref)',sun:'var(--csun)'};
+const rk = r => r === 'hair' || r === 'kicker' ? 'rim' : r;
+const LP = (role, type, ang, dist, elev, pow = 0) => ({role, type, ang, dist, elev, pow, on: true});
+const LT_PRESETS = {
+  three:{mode:'studio',bd:'grey',bdD:2,lights:[LP('key','softbox',-45,1.5,35),LP('fill','umbS',45,2,10,-1.5),LP('rim','strip',140,1.8,35,-.5)]},
+  four:{mode:'studio',bd:'grey',bdD:2,lights:[LP('key','softbox',45,1.6,30),LP('fill','softbox',-45,1.8,15,-1.5),LP('rim','softbox',-140,1.8,40,-.5),LP('bg','softbox',150,1,20,-.5)]},
+  rembrandt:{mode:'studio',bd:'grey',bdD:1.8,lights:[LP('key','softbox',-50,1.3,45),LP('fill','reflW',40,1,0)]},
+  loop:{mode:'studio',bd:'grey',bdD:2,lights:[LP('key','octa',-30,1.5,30),LP('fill','umbR',15,2.5,5,-2)]},
+  butterfly:{mode:'studio',bd:'grey',bdD:2,lights:[LP('key','dish',0,1.2,45),LP('bg','bare',180,1,0,-1)]},
+  clamshell:{mode:'studio',bd:'white',bdD:2,lights:[LP('key','octa',0,1.2,40),LP('fill','reflW',0,.8,-35)]},
+  split:{mode:'studio',bd:'black',bdD:2.5,lights:[LP('key','strip',-90,1.2,10)]},
+  highkey:{mode:'studio',bd:'white',bdD:1.5,lights:[LP('key','octa',-35,1.6,30),LP('fill','umbS',40,2.2,10,-1.5),LP('hair','umbR',170,1,70,-1),LP('bg','softbox',140,1.2,10,1)]},
+  lowkey:{mode:'studio',bd:'black',bdD:3,lights:[LP('key','strip',-60,1.2,35),LP('rim','strip',130,1.5,20,-.5)]},
+  backlit:{mode:'outdoor',sun:{ang:160,elev:25},weather:'sun',shade:false,lights:[LP('fill','reflG',-40,1.2,0),LP('fill','reflW',45,1.5,10)]},
+  midday:{mode:'outdoor',sun:{ang:20,elev:75},weather:'sun',shade:false,lights:[LP('key','diff',20,1,75),LP('fill','reflW',0,.8,-30)]},
+  golden:{mode:'outdoor',sun:{ang:-75,elev:8},weather:'sun',shade:false,lights:[LP('fill','reflW',60,1.2,0)]},
+  shade:{mode:'outdoor',sun:{ang:120,elev:45},weather:'sun',shade:true,lights:[LP('key','reflS',-45,1.5,10)]},
+  flash:{mode:'outdoor',sun:{ang:170,elev:30},weather:'sun',shade:false,lights:[LP('key','umbS',-45,1.3,30,1)]},
+  overcast:{mode:'outdoor',sun:{ang:0,elev:60},weather:'over',shade:false,lights:[LP('fill','reflW',0,.8,-30)]}
+};
+const LT_ORDER = {studio:['three','four','rembrandt','loop','butterfly','clamshell','split','highkey','lowkey'], outdoor:['backlit','midday','golden','shade','flash','overcast']};
+function ltFromPreset(id) {
+  const p = JSON.parse(JSON.stringify(LT_PRESETS[id]));
+  return {preset: id, mode: p.mode, lights: p.lights, bd: p.bd || 'grey', bdD: p.bdD || 2, sun: p.sun || {ang: 150, elev: 30}, weather: p.weather || 'sun', shade: !!p.shade, sel: 0};
+}
+let LT = (S.lt && Array.isArray(S.lt.lights) && S.lt.sun) ? S.lt : ltFromPreset('four');
+S.lt = LT;
+
+/* ---------- 3D head model (y up, z toward camera, ~1 unit = 25 cm) ---------- */
+const LX0 = -.62, LX1 = .62, LY0 = -.80, LY1 = .82;
+function ltFace(x, y) {
+  let d = 0;
+  for (let s = -1; s <= 1; s += 2) {
+    const ex = x - s * .11, ey = y - .325; d -= .05 * Math.exp(-(ex * ex / .0045 + ey * ey / .0022));
+    const cx = x - s * .165, cy = y - .245; d += .03 * Math.exp(-(cx * cx / .006 + cy * cy / .005));
+    const ax = x - s * .043, ay = y - .158; d += .016 * Math.exp(-(ax * ax / .0005 + ay * ay / .0005));
+  }
+  d += .022 * Math.exp(-((y - .405) ** 2) / .0009) * Math.exp(-((x / .2) ** 4));
+  if (y > .1 && y < .47) {
+    let nh, w;
+    if (y >= .38) { nh = .02 * Math.exp(-(((y - .38) / .03) ** 2)); w = .028; }
+    else if (y >= .17) { const t = (.38 - y) / .21; nh = .02 + .068 * Math.pow(t, 1.3); w = .028 + .022 * t; }
+    else { nh = .088 * Math.exp(-(((.17 - y) / .04) ** 2)); w = .05; }
+    d += nh * Math.exp(-((x / w) ** 2));
+  }
+  d += .014 * Math.exp(-(x * x / .0016 + (y - .178) ** 2 / .0012));
+  d += .022 * Math.exp(-(x * x / .0045 + (y - .075) ** 2 / .0003));
+  d += .026 * Math.exp(-(x * x / .004 + (y - .035) ** 2 / .00035));
+  d -= .008 * Math.exp(-(x * x / .004 + (y - .055) ** 2 / .00004));
+  d += .025 * Math.exp(-(x * x / .006 + (y + .035) ** 2 / .003));
+  return d;
+}
+function ltHW(y) { const yy = (y - .30) / .40, a = Math.abs(yy); if (a >= 1) return 0; return yy >= 0 ? .30 * Math.pow(1 - Math.pow(a, 2.6), 1 / 2.6) : .30 * Math.pow(1 - Math.pow(a, 2.2), 1 / 2.2) * (1 - .12 * yy * yy); }
+function ltHead(x, y) { const hw = ltHW(y), q = hw > 0 ? 1 - Math.pow(Math.abs(x) / hw, 2.5) : -1; return [q > 0 ? hw * Math.pow(q, .4) + ltFace(x, y) : 0, q > 0]; }
+function ltHairMask(x, y) { const ax = Math.abs(x); return y > .505 - .07 * (ax / .25) ** 2 + .012 * Math.sin(x * 47) || (ax > .262 && y > .33); }
+function ltHair(x, y) { const b0 = ltHW(y - .012), hw = b0 > 0 ? b0 * 1.045 + .004 * Math.sin(x * 60 + y * 9) : 0, q = hw > 0 ? 1 - Math.pow(Math.abs(x) / hw, 2.5) : -1; return [q > 0 ? hw * Math.pow(q, .4) + .012 : 0, q > 0 && y > .3 && ltHairMask(x, y)]; }
+function ltEar(x, y) { const ax = Math.abs(x), q = 1 - ((ax - .292) / .042) ** 2 - ((y - .27) / .085) ** 2; return [q > 0 ? .035 + .05 * Math.sqrt(q) : .035, q > 0]; }
+const ltNeck = x => Math.sqrt(Math.max(0, .036 - x * x)) - .085;
+function ltTorso(x, y) { const yt = -.25 - .2 * Math.pow(Math.abs(x) / .75, 2), e = Math.min(1, Math.max(0, (yt - y) / .28)); return [.22 * Math.sqrt(Math.max(0, 1 - (x / .9) ** 2)) * Math.sqrt(1 - (1 - e) ** 2) - .1, y < yt && Math.abs(x) < .9]; }
+function ltPartZ(p, x, y) { return p === 1 ? ltHead(x, y)[0] : p === 2 ? ltHair(x, y)[0] : p === 3 ? ltNeck(x) : p === 5 ? ltEar(x, y)[0] : ltTorso(x, y)[0]; }
+function ltSurf(x, y) {
+  let z = -9, p = 0;
+  const h = ltHead(x, y); if (h[1]) { z = h[0]; p = 1; }
+  const r = ltHair(x, y); if (r[1] && r[0] > z) { z = r[0]; p = 2; }
+  if (y < .1 && y > -.5 && Math.abs(x) < .19) { const n = ltNeck(x); if (n > z) { z = n; p = 3; } }
+  const er = ltEar(x, y); if (er[1] && er[0] > z) { z = er[0]; p = 5; }
+  const t = ltTorso(x, y); if (t[1] && t[0] > z) { z = t[0]; p = 4; }
+  return [z, p];
+}
+// materials: 0 bg, 1 skin, 2 hair, 3 shirt, 4 lips, 5 brow, 6 sclera, 7 iris, 8 pupil
+const ALB = [0,0,0, .50,.31,.22, .035,.025,.018, .10,.11,.13, .40,.17,.14, .05,.035,.025, .36,.33,.30, .07,.04,.025, .01,.01,.01];
+const SPK = [[0,1],[.05,24],[.035,18],[.01,8],[.08,40],[.02,10],[.12,60],[.12,60],[.12,60]];
+const ltModels = {};
+function ltHash(i, j) { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function ltNoise(x, y) { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); const a = ltHash(i, j), b = ltHash(i + 1, j), c = ltHash(i, j + 1), d = ltHash(i + 1, j + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+const ltFbm = (x, y) => .55 * ltNoise(x, y) + .3 * ltNoise(x * 2.1, y * 2.1) + .15 * ltNoise(x * 4.3, y * 4.3);
+function ltBuild(W) {
+  if (ltModels[W]) return ltModels[W];
+  const H = Math.round(W * (LY1 - LY0) / (LX1 - LX0)), ppu = W / (LX1 - LX0), N = W * H, h = .5 / ppu;
+  const Z = new Float32Array(N), NX = new Float32Array(N), NY = new Float32Array(N), NZ = new Float32Array(N), M = new Uint8Array(N), EX = new Float32Array(N), EY = new Float32Array(N);
+  const BGT = new Float32Array(N * 3), SKY = new Uint8Array(N), MK = new Float32Array(N), AV = new Float32Array(N);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const p = j * W + i, x = LX0 + (i + .5) / ppu, y = LY1 - (j + .5) / ppu;
+    const [z0, part] = ltSurf(x, y);
+    if (!part) {
+      Z[p] = -9;
+      const tl = .42 + .22 * ltFbm(x * 2.2 + 3, 1.7), o = p * 3;
+      if (y > tl) { SKY[p] = 1; const g = (y - tl) / .5; BGT[o] = .55 + .1 * g; BGT[o + 1] = .68 + .08 * g; BGT[o + 2] = .92; }
+      else if (y > -.12 + .06 * ltFbm(x * 3, 5)) { const n = ltFbm(x * 3.4 + 10, y * 3.4), k = .6 + .8 * n; BGT[o] = .05 * k; BGT[o + 1] = .095 * k; BGT[o + 2] = .035 * k; }
+      else { const n = ltFbm(x * 2 + 20, y * 6), k = .7 + .6 * n; BGT[o] = .13 * k; BGT[o + 1] = .2 * k; BGT[o + 2] = .06 * k; }
+      continue;
+    }
+    MK[p] = 1;
+    let z = z0, m = part === 2 ? 2 : part === 4 ? 3 : 1;
+    AV[p] = part === 2 ? .55 + .9 * ltNoise(x * 95 + Math.sin(y * 18) * 3, y * 12) : 1;
+    const gx = (ltPartZ(part, x + h, y) - ltPartZ(part, x - h, y)) / (2 * h), gy = (ltPartZ(part, x, y + h) - ltPartZ(part, x, y - h)) / (2 * h);
+    let nx = -gx, ny = -gy, nz = 1;
+    if (part === 1) {
+      for (let s = -1; s <= 1; s += 2) {
+        const dx = x - s * .11, dy = y - .322;
+        if (Math.abs(dx) < .05) {
+          const hh = .023 * Math.pow(1 - (dx / .05) ** 2, .7);
+          if (Math.abs(dy) < hh) {
+            z += .014 * Math.sqrt(Math.max(0, 1 - (dx / .05) ** 2 - (dy / .03) ** 2));
+            const r = Math.hypot(dx, dy); m = r < .009 ? 8 : r < .022 ? 7 : 6;
+            nx = dx / .05; ny = dy / .05; nz = Math.sqrt(Math.max(.05, 1 - nx * nx - ny * ny)); EX[p] = dx; EY[p] = dy;
+          } else if (dy > hh && dy < hh + .008) m = 5;
+        }
+        const bx = x - s * .115;
+        if (Math.abs(bx) < .075) { const f = 1 - (bx / .075) ** 2, yb = .395 + .012 * f; if (Math.abs(y - yb) < .0095 * Math.sqrt(f) + .002) m = 5; }
+      }
+      if ((x / .062) ** 2 + ((y - .055) / .032) ** 2 < 1 && m === 1) m = 4;
+    }
+    let l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    if (m < 6) { nz -= .55 * (1 - nz) ** 3; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; }
+    NX[p] = nx; NY[p] = ny; NZ[p] = nz; Z[p] = z; M[p] = m;
+  }
+  // blurred silhouette for shadows on the backdrop
+  const MB = new Float32Array(MK), tmp = new Float32Array(N), R = Math.max(2, Math.round(W / 50));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < H; j++) { let s = 0; for (let i = -R; i <= R; i++) s += MB[j * W + Math.min(W - 1, Math.max(0, i))]; for (let i = 0; i < W; i++) { tmp[j * W + i] = s / (2 * R + 1); s += MB[j * W + Math.min(W - 1, i + R + 1)] - MB[j * W + Math.max(0, i - R)]; } }
+    for (let i = 0; i < W; i++) { let s = 0; for (let j = -R; j <= R; j++) s += tmp[Math.min(H - 1, Math.max(0, j)) * W + i]; for (let j = 0; j < H; j++) { MB[j * W + i] = s / (2 * R + 1); s += tmp[Math.min(H - 1, j + R + 1) * W + i] - tmp[Math.max(0, j - R) * W + i]; } }
+  }
+  const md = {W, H, ppu, Z, NX, NY, NZ, M, EX, EY, BGT, SKY, MB, AV, F: new Float32Array(N * 3)};
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; md.cv = cv; md.ctx = cv.getContext('2d'); md.img = md.ctx.createImageData(W, H);
+  return (ltModels[W] = md);
+}
+const SRGB = new Uint8ClampedArray(1024);
+for (let i = 0; i < 1024; i++) { const c = i / 1023; SRGB[i] = Math.round(255 * (c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - .055)); }
+
+/* ---------- physical setup ---------- */
+const D2R = Math.PI / 180;
+const ltDir = (a, e) => [Math.sin(a * D2R) * Math.cos(e * D2R), Math.sin(e * D2R), Math.cos(a * D2R) * Math.cos(e * D2R)];
+const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+function ltEff(l) { return LT_TYPES[l.type].kind === 'diff' ? Object.assign({}, l, {ang: LT.sun.ang, elev: LT.sun.elev}) : l; }
+function ltEnv() {
+  const out = LT.mode === 'outdoor', lights = [], info = LT.lights.map(() => ({E: 0, ok: true}));
+  const add = (dir, E, col, al, cs, cw, ch, tag, dist, li) => {
+    const L = nrm(dir), cl = lum(col), c = col.map(v => v / cl), hv = nrm([L[0], L[1], L[2] + 1]);
+    lights.push({x: L[0], y: L[1], z: L[2], E, r: E * c[0], g: E * c[1], b: E * c[2], al, wrap: Math.min(.45, al * .9), k: 1 / Math.max(al, .004),
+      sharp: al < .1 ? 3 : al < .3 ? 1.5 : 1, hx: hv[0], hy: hv[1], hz: hv[2], cs: L[2] > .1 ? cs : 0, cw, ch, tag, dist: dist || 50, li: li ?? -1});
+  };
+  const sunDir = ltDir(LT.sun.ang, LT.sun.elev), sunCol = LT.sun.elev < 15 ? [1.2, .9, .62] : [1.02, 1, .97];
+  let a0 = [.012, .012, .012], a1 = [0, 0, 0], sceneLum = 0, skyLum = 0, src = null;
+  if (out) {
+    if (LT.weather === 'sun') {
+      const dfi = LT.lights.findIndex(l => l.on && l.type === 'diff');
+      if (!LT.shade) {
+        if (dfi >= 0) { const df = LT.lights[dfi], al = Math.atan(.6 / df.dist), b = .8 * Math.atan(.6 / df.dist); add(sunDir, .45, sunCol, al, 1, b, b, 'diff', df.dist, dfi); info[dfi].E = .45; }
+        else add(sunDir, 1, sunCol, .005, 2, .08, .08, 'sun');
+      } else if (dfi >= 0) info[dfi].ok = false;
+      const sky = LT.shade ? .2 : .16, tint = [.9, .96, 1.1];
+      a0 = tint.map(v => v * sky * .55); a1 = tint.map(v => v * sky * .45);
+      if (LT.shade) add([0, .3, .95], .22, [.93, .97, 1.08], .9, 2, .5, .3, 'sky');
+      if (!LT.shade) { a0 = [a0[0] + .04, a0[1] + .05, a0[2] + .03]; a1 = [a1[0] - .04, a1[1] - .05, a1[2] - .03]; }
+      sceneLum = .45 + .55 * Math.sin(Math.max(5, LT.sun.elev) * D2R) + .16; skyLum = .5;
+      src = {dir: sunDir, E: 1, name: 'srcSun'};
+    } else {
+      add([0, .8, .6], .55, [.97, .99, 1.03], 1, 2, .55, .35, 'sky');
+      a0 = [.066, .066, .07]; a1 = [.054, .054, .056]; sceneLum = .62; skyLum = .7;
+      src = {dir: nrm([0, .8, .6]), E: .5, name: 'srcSky'};
+    }
+  }
+  const pos = LT.lights.map(l => { const e = ltEff(l); return ltDir(e.ang, e.elev).map(v => v * l.dist); });
+  LT.lights.forEach((l, i) => {
+    const T = LT_TYPES[l.type];
+    if (!l.on || T.kind === 'refl' || T.kind === 'diff' || l.role === 'bg') return;
+    const E = Math.pow(2, l.pow) / (l.dist * l.dist), al = Math.atan(Math.max(T.w, T.h) / 2 / l.dist);
+    add(ltDir(l.ang, l.elev), E, T.kind === 'led' ? [1.03, .99, .93] : [1, 1, 1], al, T.cs, Math.max(.08, 1.1 * Math.atan(T.w / 2 / l.dist)), Math.max(.08, 1.1 * Math.atan(T.h / 2 / l.dist)), l.type, l.dist, i);
+    info[i].E = E;
+  });
+  if (!out) {
+    let k = LT.lights.findIndex(l => l.on && l.role === 'key' && LT_TYPES[l.type].kind !== 'refl' && LT_TYPES[l.type].kind !== 'diff');
+    if (k < 0) { let best = 0; LT.lights.forEach((l, i) => { if (info[i].E > best && l.role !== 'bg') { best = info[i].E; k = i; } }); }
+    if (k >= 0) src = {pos: pos[k], E0: Math.pow(2, LT.lights[k].pow), idx: k, name: 'srcKey'};
+  }
+  LT.lights.forEach((l, i) => {
+    const T = LT_TYPES[l.type]; if (!l.on || T.kind !== 'refl') return;
+    info[i].src = src;
+    if (!src) { info[i].ok = false; return; }
+    const P = pos[i], toS = nrm(P.map(v => -v));
+    let toSrc, Es;
+    if (src.dir) { toSrc = src.dir; Es = src.E; } else { const v = [src.pos[0] - P[0], src.pos[1] - P[1], src.pos[2] - P[2]]; toSrc = nrm(v); Es = src.E0 / Math.max(.25, dot(v, v)); }
+    const c = dot(nrm([toS[0] + toSrc[0], toS[1] + toSrc[1], toS[2] + toSrc[2]]), toSrc);
+    info[i].ok = c > .35; info[i].n = nrm([toS[0] + toSrc[0], toS[1] + toSrc[1], toS[2] + toSrc[2]]);
+    if (!info[i].ok) return;
+    const E = Es * T.refl * c / Math.max(.36, l.dist * l.dist), al = Math.atan(.5 / l.dist) * (T.hard || 1);
+    info[i].E = E;
+    add(P, E, T.col, al, 2, Math.max(.08, 1.1 * al), Math.max(.08, 1.1 * al), l.type, l.dist, i);
+  });
+  if (!out) { const bd = {white: .82, grey: .18, black: .025}[LT.bd] || .18; let sum = 0; LT.lights.forEach((l, i) => { if (l.on) sum += l.role === 'bg' ? Math.pow(2, l.pow) * .3 : info[i].E; }); const b = .045 * sum * (.3 + bd); a0 = [a0[0] + b, a0[1] + b, a0[2] + b]; }
+  // backdrop
+  const env = {out, lights, a0, a1, info, src, sceneLum, skyLum, pos};
+  if (!out) {
+    const D = LT.bdD, Du = D / .25;
+    env.bdAlb = {white: .82, grey: .18, black: .025}[LT.bd] || .18;
+    let spill = .004, main = null, mainE = 0;
+    for (const L of lights) { const f = Math.max(0, Math.min(1, L.z * 1.1 + .2)) * (L.dist / (L.dist + D)) ** 2, e = L.E * f; if (L.z > .25 && e > mainE) { if (main) spill += mainE; main = L; mainE = e; } else spill += e; }
+    env.bgSpill = spill;
+    env.bgMain = main ? {E: mainE, u: main.x / main.z * Du, v: main.y / main.z * Du} : null;
+    env.spots = [];
+    LT.lights.forEach(l => { if (!l.on || l.role !== 'bg') return; const px = Math.sin(l.ang * D2R) * l.dist * Math.cos(l.elev * D2R), pz = Math.cos(l.ang * D2R) * l.dist * Math.cos(l.elev * D2R), dB = Math.max(.3, D + pz);
+      env.spots.push({E: Math.pow(2, l.pow) / (dB * dB), cx: clamp(px * .8, -.45, .45), cy: .12 + (l.elev - 10) / 90 * .4, s2: 2 * (.22 + .3 * dB) ** 2}); });
+  }
+  return env;
+}
+
+/* ---------- portrait renderer ---------- */
+function ltRenderModel(md, env) {
+  const {W, H, ppu, Z, NX, NY, NZ, M, EX, EY, BGT, SKY, MB, AV, F} = md, ls = env.lights, nL = ls.length, ZMAX = .47;
+  const shadow = (i, j, z, lx, ly, lz, k) => {
+    let t = .012, res = 1;
+    for (let s = 0; s < 40; s++) {
+      const qz = z + lz * t + .004; if (qz > ZMAX) break;
+      const qx = i + .5 + lx * t * ppu, qy = j + .5 - ly * t * ppu;
+      if (qx < 0 || qy < 0 || qx >= W || qy >= H) break;
+      const r = k * (qz - Z[(qy | 0) * W + (qx | 0)]) / t;
+      if (r < res) { res = r; if (res <= -1) { res = -1; break; } }
+      t += Math.max(.006, t * .15);
+    }
+    const u = (res + 1) / 2; return u * u * (3 - 2 * u);
+  };
+  const sk = []; let bgSum = 0, bgN = 0;
+  for (let j = 0; j < H; j++) {
+    const y = LY1 - (j + .5) / ppu;
+    for (let i = 0; i < W; i++) {
+      const p = j * W + i, m = M[p], o = p * 3;
+      if (!m) {
+        const x = LX0 + (i + .5) / ppu;
+        if (env.out) { const f = SKY[p] ? env.skyLum : env.sceneLum; F[o] = BGT[o] * f; F[o + 1] = BGT[o + 1] * f; F[o + 2] = BGT[o + 2] * f; }
+        else {
+          let irr = env.bgSpill;
+          if (env.bgMain) { const sx = x + env.bgMain.u, sy = y + env.bgMain.v, mi = Math.floor((sx - LX0) * ppu), mj = Math.floor((LY1 - sy) * ppu); const mk = mi >= 0 && mj >= 0 && mi < W && mj < H ? MB[mj * W + mi] : 0; irr += env.bgMain.E * (1 - .92 * mk); }
+          for (const s of env.spots) { const dx = x - s.cx, dy = y - s.cy; irr += s.E * Math.exp(-(dx * dx + dy * dy) / s.s2); }
+          const v = env.bdAlb * irr * (.9 + .1 * (y - LY0) / (LY1 - LY0)); F[o] = v; F[o + 1] = v; F[o + 2] = v * 1.01;
+        }
+        if ((i & 1) === 0) { bgSum += .2126 * F[o] + .7152 * F[o + 1] + .0722 * F[o + 2]; bgN++; }
+        continue;
+      }
+      const nx = NX[p], ny = NY[p], nz = NZ[p], z = Z[p], sp = SPK[m];
+      let ir = env.a0[0] + env.a1[0] * ny, ig = env.a0[1] + env.a1[1] * ny, ib = env.a0[2] + env.a1[2] * ny, sr = 0, sg = 0, sb = 0;
+      for (let q = 0; q < nL; q++) {
+        const L = ls[q], d = nx * L.x + ny * L.y + nz * L.z;
+        if (d <= -L.wrap) continue;
+        const sh = shadow(i, j, z, L.x, L.y, L.z, L.k); if (sh <= .001) continue;
+        const df = (d + L.wrap) / (1 + L.wrap) * sh;
+        ir += L.r * df; ig += L.g * df; ib += L.b * df;
+        if (d > 0) { const nh = nx * L.hx + ny * L.hy + nz * L.hz; if (nh > 0) { const s = Math.pow(nh, sp[1] * L.sharp) * sp[0] * sh; sr += L.r * s; sg += L.g * s; sb += L.b * s; } }
+      }
+      const a = m * 3, av = AV[p];
+      let r = ALB[a] * av * ir + sr, g = ALB[a + 1] * av * ig + sg, b = ALB[a + 2] * av * ib + sb;
+      if (m >= 6) {
+        const ex = EX[p] / .03, ey = EY[p] / .03;
+        if (ex * ex + ey * ey < 1) for (let q = 0; q < nL; q++) {
+          const L = ls[q]; if (!L.cs) continue;
+          const ax = (ex - L.hx) / L.cw, ay = (ey - L.hy) / L.ch, rr = ax * ax + ay * ay;
+          const hit = L.cs === 1 ? Math.abs(ax) < 1 && Math.abs(ay) < 1 : L.cs === 3 ? rr < 1 && rr > .12 : rr < 1;
+          if (hit) { r += L.r * 4; g += L.g * 4; b += L.b * 4; }
+        }
+      }
+      F[o] = r; F[o + 1] = g; F[o + 2] = b;
+      if (m === 1 && ((i + j) & 1) === 0) sk.push(.2126 * r + .7152 * g + .0722 * b);
+    }
+  }
+  sk.sort((u, v) => u - v);
+  const p85 = sk.length ? sk[Math.floor(sk.length * .85)] : 0, lit = p85 > 1e-4, sc = .55 / Math.max(p85, .02);
+  const tm = v => { v *= sc; return SRGB[Math.min(1023, Math.max(0, v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14)) * 1023 | 0)]; };
+  const d = md.img.data;
+  for (let p = 0, n = W * H; p < n; p++) {
+    const o = p * 3, q = p * 4;
+    d[q] = tm(F[o]); d[q + 1] = tm(F[o + 1]); d[q + 2] = tm(F[o + 2]);
+    d[q + 3] = 255;
+  }
+  md.ctx.putImageData(md.img, 0, 0);
+  return {lit, bgEv: Math.log2(Math.max(1e-6, bgSum / Math.max(1, bgN)) / Math.max(p85, 1e-6))};
+}
+
+/* ---------- reading the light ---------- */
+function ltIrr(env, n) { let s = env.a0[1] + env.a1[1] * n[1]; for (const L of env.lights) { const d = n[0] * L.x + n[1] * L.y + n[2] * L.z; if (d > -L.wrap) s += L.g * (d + L.wrap) / (1 + L.wrap); } return s; }
+function ltMain(env) { let best = null, bw = 0; for (const L of env.lights) { const l = LT.lights[L.li]; if (l && l.role === 'key' && L.E > bw) { bw = L.E; best = L; } } if (best) return best; for (const L of env.lights) { const w = L.E * Math.max(.05, L.z + .3); if (w > bw) { bw = w; best = L; } } return best; }
+function ltPattern(L) {
+  if (!L) return 'none';
+  const a = Math.abs(Math.atan2(L.x, L.z) / D2R), e = Math.asin(L.y) / D2R;
+  if (e < -10) return 'under';
+  if (e > 62 && a < 100) return 'top';
+  if (a > 150) return 'back'; if (a > 105) return 'rim'; if (a >= 70) return 'split'; if (a >= 38) return 'rembrandt'; if (a >= 14) return 'loop';
+  return e >= 22 ? 'butterfly' : 'flat';
+}
+const angWords = a => { const n = Math.abs(Math.round(a)), side = T.side[a < 0 ? 'l' : 'r']; const k = n <= 12 ? 'front' : n <= 60 ? 'fs' : n <= 110 ? 'side' : n <= 160 ? 'bs' : 'back'; return fill(T.where[k], {n, side}); };
+const hgtWords = e => fill(T.hgt[e < -10 ? 'below' : e <= 10 ? 'eye' : e <= 30 ? 'above' : e <= 60 ? 'high' : 'over'], {e: Math.round(e)});
+const mDist = m => fd(m * 1000);
+
+/* ---------- top view ---------- */
+let ltDrag = null;
+function ltPlan(env) {
+  const svg = $('lpsvg'), W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const out = LT.mode === 'outdoor', D = out ? 2.6 : LT.bdD, nar = W < 520, pad = 20;
+  $('lpfig').classList.toggle('out', out);
+  const sc = Math.min((W - 2 * pad) / 7.4, (H - 2 * pad - 24) / (D + .45 + 2.75));
+  const cx = W / 2, cy = pad + 6 + (D + .4) * sc, X = x => cx + x * sc, Y = z => cy + z * sc;
+  const camZ = Math.max(1.4, Math.min(2.5, (H - pad - 26 - cy) / sc));
+  let o = `<defs>${Object.keys(RCOL).map(k => `<marker id="am-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${RCOL[k]}"/></marker>`).join('')}</defs>`;
+  // surroundings
+  if (!out) {
+    const bf = {white: '#ffffff', grey: '#9b9b97', black: '#1a1a1a'}[LT.bd];
+    o += `<rect x="${X(-2.7)}" y="${Y(-D) - 5}" width="${5.4 * sc}" height="10" rx="5" fill="${bf}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    o += `<text x="${cx}" y="${Y(-D) - 12}" text-anchor="middle" fill="var(--mute)">${esc(T.lBackdrop + ' · ' + T['l' + LT.bd[0].toUpperCase() + LT.bd.slice(1)])}</text>`;
+  } else {
+    for (let i = 0; i < 9; i++) { const x = -3.6 + i * .9 + (i % 2) * .2, r = (.38 + (i % 3) * .12) * sc; o += `<circle cx="${X(x)}" cy="${Y(-D - .1) + (i % 2) * 6}" r="${r}" fill="#5f8f4e" opacity=".16"/>`; }
+    if (LT.shade && LT.weather === 'sun') o += `<ellipse cx="${cx}" cy="${cy - .2 * sc}" rx="${1.35 * sc}" ry="${1.05 * sc}" fill="#3d4a3f" opacity=".14"/><text x="${cx - 1.05 * sc}" y="${cy - 1.0 * sc}" fill="var(--mute)">${esc(T.lShadeLbl)}</text>`;
+  }
+  // rings and angle guides
+  for (const r of [1, 2, 3]) o += `<circle cx="${cx}" cy="${cy}" r="${r * sc}" fill="none" stroke="var(--line)" stroke-dasharray="4 5"/>` + (r < camZ - .2 ? `<text x="${cx - 6}" y="${Y(r) - 5}" text-anchor="end" fill="var(--mute)">${S.units === 'imperial' ? Math.round(r * 3.28) + ' ft' : r + ' m'}</text>` : '');
+  for (const a of [-135, -90, -45, 45, 90, 135]) { const d = ltDir(a, 0); o += `<path d="M${X(d[0] * .35)} ${Y(d[2] * .35)}L${X(d[0] * 3.15)} ${Y(d[2] * 3.15)}" stroke="var(--line)"/>`; if (!nar) o += `<text x="${X(d[0] * 3.32)}" y="${Y(d[2] * 3.32) + 4}" text-anchor="middle" fill="var(--mute)">${Math.abs(a)}°</text>`; }
+  o += `<path d="M${cx} ${Y(.35)}V${Y(camZ - .3)}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+  // sun
+  let sunPx = null;
+  if (out) {
+    if (LT.weather === 'sun') {
+      const v = ltDir(LT.sun.ang, 0), tx = v[0] > 1e-6 ? (W - 28 - cx) / v[0] : v[0] < -1e-6 ? (28 - cx) / v[0] : 1e9, tz = v[2] > 1e-6 ? (H - 28 - cy) / v[2] : v[2] < -1e-6 ? (28 - cy) / v[2] : 1e9, t = Math.min(tx, tz);
+      sunPx = [cx + v[0] * t, cy + v[2] * t];
+      const dfi = LT.lights.findIndex(l => l.on && l.type === 'diff');
+      if (!LT.shade) for (const off of [-.25, 0, .25]) { const px = -v[2] * off * sc, pz = v[0] * off * sc, endR = dfi >= 0 ? LT.lights[dfi].dist * Math.cos(LT.sun.elev * D2R) : .2; o += `<path d="M${sunPx[0] + px} ${sunPx[1] + pz}L${X(v[0] * endR) + px} ${Y(v[2] * endR) + pz}" stroke="var(--csun)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8"/>`; }
+      o += `<g data-sun="1"><circle cx="${sunPx[0]}" cy="${sunPx[1]}" r="24" fill="transparent"/><g stroke="var(--csun)" stroke-width="2">${[0,45,90,135,180,225,270,315].map(a => `<path d="M${sunPx[0] + Math.cos(a * D2R) * 15} ${sunPx[1] + Math.sin(a * D2R) * 15}l${Math.cos(a * D2R) * 6} ${Math.sin(a * D2R) * 6}"/>`).join('')}</g><circle cx="${sunPx[0]}" cy="${sunPx[1]}" r="11" fill="var(--csun)"/></g>`;
+      const sl = T.lSun + ' · ' + fill(T.lHigh, {e: LT.sun.elev}), sw = sl.length * 7.4, right0 = sunPx[0] >= cx, right = right0 ? sunPx[0] + 20 + sw <= W - 6 : sunPx[0] - 20 - sw < 6, lx = right ? Math.min(sunPx[0] + 20, W - 6 - sw) : Math.max(sunPx[0] - 20, sw + 6), ly = clamp(sunPx[1] + (sunPx[1] > H - 40 ? -18 : 5), 16, H - 8);
+      o += `<text x="${lx}" y="${ly}" text-anchor="${right ? 'start' : 'end'}" font-weight="600" fill="var(--csun)">${esc(T.lSun + ' · ' + fill(T.lHigh, {e: LT.sun.elev}))}</text>`;
+    } else {
+      o += `<g fill="var(--sil)"><circle cx="${cx - 18}" cy="34" r="13"/><circle cx="${cx + 2}" cy="28" r="17"/><circle cx="${cx + 22}" cy="36" r="12"/><rect x="${cx - 31}" y="34" width="66" height="14" rx="7"/></g><text x="${cx}" y="64" text-anchor="middle" fill="var(--mute)">${esc(T.lSky)}</text>`;
+    }
+  }
+  // camera
+  o += `<g transform="translate(${cx} ${Y(camZ)})"><path d="M-14 26L0 8L14 26M0 8V28" stroke="var(--ink)" stroke-width="1.5" fill="none"/><rect x="-17" y="-6" width="34" height="18" rx="3" fill="var(--ink)"/><rect x="-7" y="-15" width="14" height="10" rx="2" fill="var(--ink)"/></g><text x="${cx + 26}" y="${Y(camZ) + 8}" fill="var(--mute)">${esc(T.lCamera)}</text>`;
+  // beams and bounce paths
+  const items = [];
+  LT.lights.forEach((l0, i) => {
+    const l = ltEff(l0), T0 = LT_TYPES[l.type], inf = env.info[i], hr = l.dist * Math.cos(l.elev * D2R), dv = ltDir(l.ang, 0);
+    const px = X(dv[0] * hr), pz = Y(dv[2] * hr), col = RCOL[rk(l.role)], op = l.on ? 1 : .35;
+    let tx = 0, tz = 0;
+    if (l.role === 'bg' && T0.kind !== 'refl' && T0.kind !== 'diff') { tx = dv[0] * hr * .3; tz = -D; }
+    let rot = Math.atan2(Y(tz) - pz, X(tx) - px) / D2R;
+    if (T0.kind === 'refl' && inf.n) rot = Math.atan2(-inf.n[2], -inf.n[0]) / D2R + 180;
+    if (T0.kind === 'diff') rot = Math.atan2(-dv[2], -dv[0]) / D2R;
+    if (l.on && T0.kind !== 'diff') {
+      if (T0.kind === 'refl') {
+        const rc = inf.ok ? RCOL.ref : 'var(--warn)';
+        if (inf.src) {
+          let sx, sz;
+          if (inf.src.dir) { const sd = sunPx ? [sunPx[0] - px, sunPx[1] - pz] : [inf.src.dir[0] * 999, inf.src.dir[2] * 999], sl = Math.hypot(sd[0], sd[1]) || 1; const len = sunPx ? Math.max(0, sl - 22) : Math.min(90, 1.6 * sc); sx = px + sd[0] / sl * len; sz = pz + sd[1] / sl * len; }
+          else { sx = X(inf.src.pos[0]); sz = Y(inf.src.pos[2]); }
+          const dl = Math.hypot(px - sx, pz - sz) || 1; o += `<path d="M${sx + (px - sx) / dl * 14} ${sz + (pz - sz) / dl * 14}L${px - (px - sx) / dl * 12} ${pz - (pz - sz) / dl * 12}" stroke="${rc}" stroke-width="1.5" stroke-dasharray="3 4" marker-end="url(#am-ref)" opacity="${inf.ok ? .9 : .6}"/>`;
+        }
+        if (inf.ok) { const dl = Math.hypot(cx - px, cy - pz) || 1; o += `<path d="M${px + (cx - px) / dl * 12} ${pz + (cy - pz) / dl * 12}L${cx - (cx - px) / dl * (.18 * sc + 4)} ${cy - (cy - pz) / dl * (.18 * sc + 4)}" stroke="${rc}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#am-ref)"/>`; }
+      } else {
+        const ex = X(tx), ez = Y(tz), dl = Math.hypot(ex - px, ez - pz) || 1, stop = l.role === 'bg' ? 8 : .18 * sc + 4;
+        o += `<path d="M${px + (ex - px) / dl * 16} ${pz + (ez - pz) / dl * 16}L${ex - (ex - px) / dl * stop} ${ez - (ez - pz) / dl * stop}" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#am-${rk(l.role)})"/>`;
+      }
+    }
+    items.push({i, l, T0, px, pz, rot, col, op, dv});
+  });
+  // subject
+  o += `<g transform="translate(${cx} ${cy})"><ellipse rx="${.25 * sc}" ry="${.12 * sc}" fill="var(--sil)"/><circle r="${.1 * sc}" fill="var(--ink)"/><path d="M${-.03 * sc} ${.085 * sc}L0 ${.14 * sc}L${.03 * sc} ${.085 * sc}Z" fill="var(--ink)"/></g>`;
+  // selected angle arc
+  const sel = LT.lights[LT.sel];
+  if (sel && LT_TYPES[sel.type].kind !== 'diff') {
+    const a = sel.ang, R = Math.min(.8, Math.max(.45, sel.dist * Math.cos(sel.elev * D2R) * .55)), n = Math.max(2, Math.ceil(Math.abs(a) / 6));
+    let d = ''; for (let k = 0; k <= n; k++) { const v = ltDir(a * k / n, 0); d += (k ? 'L' : 'M') + X(v[0] * R) + ' ' + Y(v[2] * R); }
+    const mv = ltDir(a / 2, 0);
+    o += `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-start="url(#am-bg)" marker-end="url(#am-bg)"/><text x="${X(mv[0] * (R + .3))}" y="${Y(mv[2] * (R + .3)) + 5}" text-anchor="middle" font-weight="700">${Math.abs(Math.round(a))}°</text>`;
+  }
+  // light icons
+  for (const it of items) {
+    const {i, l, T0, px, pz, rot, col, op, dv} = it, k = T0.kind, fw = Math.max(16, Math.max(T0.w, k === 'box' && l.type === 'strip' ? .3 : T0.w) * sc), dp = Math.max(10, .3 * sc);
+    let g = '';
+    if (k === 'box') g = `<path d="M${dp * .4} ${-fw / 2}L${dp * .4} ${fw / 2}L${-dp * .6} ${fw * .18}L${-dp * .6} ${-fw * .18}Z" fill="var(--panel)" stroke="${col}" stroke-width="2"/><path d="M${dp * .4} ${-fw / 2}V${fw / 2}" stroke="${col}" stroke-width="4"/><rect x="${-dp * .6 - 8}" y="-5" width="9" height="10" rx="2" fill="var(--ink)"/>`;
+    else if (k === 'umbS' || k === 'umbR') g = `<path d="M2 ${-fw / 2}Q${-fw * .5} 0 2 ${fw / 2}" fill="${k === 'umbS' ? 'var(--bg)' : 'var(--ink)'}" stroke="${col}" stroke-width="2"/><path d="M${-fw * .24} 0H${k === 'umbS' ? 4 : 14}" stroke="var(--ink)" stroke-width="1.5"/>` + (k === 'umbS' ? `<rect x="${-fw * .24 - 10}" y="-4" width="10" height="8" rx="2" fill="var(--ink)"/>` : `<rect x="6" y="-4" width="10" height="8" rx="2" fill="var(--ink)"/>`);
+    else if (k === 'dish') g = `<path d="M4 ${-fw / 2}A${fw / 2} ${fw / 2} 0 0 0 4 ${fw / 2}Z" fill="var(--panel)" stroke="${col}" stroke-width="2"/><circle cx="-2" cy="0" r="3" fill="${col}"/><rect x="${-fw / 2 - 6}" y="-4" width="9" height="8" rx="2" fill="var(--ink)"/>`;
+    else if (k === 'bare') g = `<rect x="-12" y="-6" width="14" height="12" rx="2" fill="var(--ink)"/><rect x="2" y="-6" width="5" height="12" fill="${col}"/>`;
+    else if (k === 'led') g = `<rect x="-4" y="${-fw / 2}" width="8" height="${fw}" rx="2" fill="${col}" stroke="var(--ink)"/>`;
+    else if (k === 'refl') g = `<ellipse rx="4.5" ry="${fw / 2}" fill="${T0.fill}" stroke="${env.info[i].ok || !l.on ? 'var(--ink)' : 'var(--warn)'}" stroke-width="1.5"/>`;
+    else if (k === 'diff') g = `<rect x="-3" y="${-fw / 2}" width="6" height="${fw}" fill="#ffffff" fill-opacity=".85" stroke="var(--csun)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    o += `<g data-li="${i}" opacity="${op}"><g transform="translate(${px} ${pz}) rotate(${rot})">${g}</g>${i === LT.sel ? `<circle cx="${px}" cy="${pz}" r="${Math.max(26, fw / 2 + 8)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>` : ''}<circle cx="${px}" cy="${pz}" r="${Math.max(24, fw / 2 + 4)}" fill="transparent"/></g>`;
+    let ux = dv[0], uz = dv[2]; if (l.dist * Math.cos(l.elev * D2R) < .25) { ux = 0; uz = -1; }
+    const lab = T.roles[l.role] + (LT_TYPES[l.type].kind === 'diff' ? '' : ' · ' + Math.abs(Math.round(l.ang)) + '°'), tw = (LT_TYPES[l.type].kind === 'diff' ? T.types.diff : lab).length * 7.6;
+    const off = Math.max(34, fw / 2 + 18), an = ux > .35 ? 'start' : ux < -.35 ? 'end' : 'middle', lo = an === 'start' ? 6 : an === 'end' ? 6 + tw : 6 + tw / 2, hi = an === 'start' ? W - 6 - tw : an === 'end' ? W - 6 : W - 6 - tw / 2;
+    const lx = clamp(px + ux * off, lo, Math.max(lo, hi)), ly = clamp(pz + uz * off + 4, 16, H - 6);
+    o += `<text x="${lx}" y="${ly}" text-anchor="${an}" font-weight="600" fill="${LT_TYPES[l.type].kind === 'refl' ? 'var(--cref)' : col}" opacity="${op}">${esc(LT_TYPES[l.type].kind === 'diff' ? T.types.diff : lab)}</text>`;
+  }
+  svg.innerHTML = o;
+  svg._m = {cx, cy, sc, sunPx};
+}
+
+/* ---------- panels ---------- */
+function ltPowText(l) {
+  const key = LT.lights.find(x => x.on && x.role === 'key' && LT_TYPES[x.type].kind !== 'refl' && LT_TYPES[x.type].kind !== 'diff');
+  if (l.role === 'key' || !key) return l.role === 'key' ? T.pw.key : '';
+  const rel = Math.round((l.pow - key.pow + 2 * Math.log2(key.dist / l.dist)) * 2) / 2;
+  return rel < -.2 ? fill(T.pw.weak, {x: -rel, u: rel === -1 ? 'stop' : 'stops', p: Math.round(Math.pow(2, rel) * 100)}) : rel > .2 ? fill(T.pw.strong, {x: rel, u: rel === 1 ? 'stop' : 'stops'}) : T.pw.same;
+}
+function ltUI(env, st) {
+  document.querySelectorAll('#ltMode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === LT.mode));
+  $('ltPre').innerHTML = LT_ORDER[LT.mode].map(id => `<button class="btn" data-lp="${id}" aria-pressed="${id === LT.preset}">${esc(T.pre[id][0])}</button>`).join('');
+  $('ltLeg').innerHTML = [['key', T.roles.key], ['fill', T.roles.fill], ['rim', T.roles.rim], ['ref', T.lReflLeg]].map(([k, n]) => `<span><i style="background:${RCOL[k]}"></i>${esc(n)}</span>`).join('');
+  // chips
+  if (LT.sel >= LT.lights.length) LT.sel = LT.lights.length - 1;
+  const types = LT_TYPE_ORDER.filter(t => LT.mode === 'outdoor' || t !== 'diff');
+  $('ltChips').innerHTML = LT.lights.map((l, i) => `<button class="lchip${l.on ? '' : ' off'}" data-lc="${i}" aria-pressed="${i === LT.sel}"><i style="background:${LT_TYPES[l.type].kind === 'refl' ? 'var(--cref)' : RCOL[rk(l.role)]}"></i>${esc(T.roles[l.role] + ' · ' + T.types[l.type])}</button>`).join('') +
+    (LT.lights.length < 6 ? `<select id="ltAdd" aria-label="${esc(T.lAdd)}"><option value="">${esc(T.lAdd)}</option>${types.filter(t => t !== 'diff' || !LT.lights.some(l => l.type === 'diff')).map(t => opt(t, T.types[t], false)).join('')}</select>` : '');
+  const l = LT.lights[LT.sel];
+  $('ltEd').hidden = !l;
+  if (l) {
+    const T0 = LT_TYPES[l.type], refl = T0.kind === 'refl', dif = T0.kind === 'diff', e = ltEff(l);
+    $('leRole').innerHTML = LT_ROLES.map(r => opt(r, T.roles[r], r === l.role)).join('');
+    $('leType').innerHTML = types.filter(t => t === l.type || t !== 'diff' || !LT.lights.some(x => x.type === 'diff')).map(t => opt(t, T.types[t], t === l.type)).join('');
+    $('leAng').value = e.ang; $('leAng').disabled = dif; setP($('leAng')); $('leAngV').textContent = Math.abs(Math.round(e.ang)) + '° ' + (Math.abs(e.ang) < 3 ? '' : T.side[e.ang < 0 ? 'l' : 'r'].replace(/^sa /, ''));
+    $('leDist').value = l.dist; setP($('leDist')); $('leDistV').textContent = mDist(l.dist);
+    $('leEl').value = e.elev; $('leEl').disabled = dif; setP($('leEl')); $('leElV').textContent = (e.elev > 0 ? '+' : '') + Math.round(e.elev) + '°';
+    $('lePowBox').hidden = refl || dif; $('lePow').value = l.pow; setP($('lePow'));
+    $('lePowV').textContent = (l.pow > 0 ? '+' : '') + l.pow + ' EV';
+    const src = env.info[LT.sel].src;
+    $('leNote').textContent = refl ? fill(T.lReflNote, {src: src ? T[src.name] : T.srcKey}) : dif ? T.lDiffNote : l.role === 'bg' ? T.lBgNote : ltPowText(l);
+    $('leOn').checked = l.on;
+  }
+  // scene
+  $('ltStudioBox').hidden = LT.mode !== 'studio'; $('ltOutBox').hidden = LT.mode !== 'outdoor';
+  document.querySelectorAll('#ltBd button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === LT.bd));
+  $('ltBdD').value = LT.bdD; setP($('ltBdD')); $('ltBdDV').textContent = mDist(LT.bdD);
+  document.querySelectorAll('#ltWx button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === LT.weather));
+  $('ltShade').checked = LT.shade; $('ltShade').disabled = LT.weather !== 'sun';
+  $('ltSunA').value = LT.sun.ang; setP($('ltSunA')); $('ltSunAV').textContent = angWords(LT.sun.ang).replace(/\s*\(.*\)$/, '');
+  $('ltSunE').value = LT.sun.elev; setP($('ltSunE')); $('ltSunEV').textContent = LT.sun.elev + '°';
+  $('ltSunA').disabled = $('ltSunE').disabled = LT.weather !== 'sun';
+  // lesson
+  const pr = T.pre[LT.preset] || T.pre.four;
+  $('ltPName').textContent = pr[0]; $('ltPDesc').textContent = pr[1]; $('ltPTip').innerHTML = '<b>' + esc(T.lTipL) + '</b> ' + esc(pr[2]);
+  const steps = [T.stepCam];
+  if (LT.mode === 'outdoor') steps.push(LT.weather !== 'sun' ? T.stepOver : LT.shade ? T.stepSunShade : fill(T.stepSun, {where: esc(angWords(LT.sun.ang)), e: LT.sun.elev}));
+  const order = ['key', 'fill', 'rim', 'hair', 'kicker', 'bg'];
+  LT.lights.map((l, i) => [l, i]).filter(([l]) => l.on).sort((a, b) => order.indexOf(a[0].role) - order.indexOf(b[0].role)).forEach(([l, i]) => {
+    const T0 = LT_TYPES[l.type], o = {role: esc(T.roles[l.role]), type: esc(T.types[l.type]), where: esc(angWords(l.ang)), d: esc(mDist(l.dist)), h: esc(hgtWords(l.elev))};
+    if (T0.kind === 'diff') steps.push(fill(T.stepDiff, o));
+    else if (T0.kind === 'refl') { const src = env.info[i].src, sn = esc(src ? T[src.name] : T.srcKey); steps.push(fill(T.stepRefl, Object.assign(o, {src: sn})) + (env.info[i].ok ? '' : fill(T.stepReflBad, {src: sn}))); }
+    else if (l.role === 'bg') steps.push(fill(T.stepBg, Object.assign(o, {pw: esc(ltPowText(l))})));
+    else steps.push(fill(T.stepLight, Object.assign(o, {pw: esc(ltPowText(l))})));
+  });
+  steps.push(T.stepMeter);
+  $('ltSteps').innerHTML = steps.map(s => `<li>${s}</li>`).join('');
+  // analysis
+  const main = ltMain(env), pat = ltPattern(main);
+  let ratio = 1;
+  if (main) { let F = env.a0[1] + env.a1[1] * .1; for (const L of env.lights) if (L !== main) F += L.g * Math.max(0, Math.min(1, (L.z + .3) / 1.3)); ratio = (main.g + F) / Math.max(1e-6, F); }
+  const rk2 = ratio < 1.6 ? 'flat' : ratio < 2.6 ? 'soft' : ratio < 5.5 ? 'classic' : ratio < 11 ? 'drama' : 'vdrama';
+  const q = !main ? 'med' : main.al < .12 ? 'hard' : main.al < .3 ? 'med' : 'soft';
+  const ev = st ? st.bgEv : 0, bk = ev > 1.2 ? 'white' : ev > .3 ? 'bright' : ev > -1.2 ? 'same' : ev > -4 ? 'dark' : 'black';
+  const rat = ratio > 30 ? '30:1+' : (Math.round(ratio * 2) / 2) + ':1';
+  $('ltAna').innerHTML = [[T.lPattern, T.pat[pat][0], T.pat[pat][1]], [T.lRatio, rat, T.ratio[rk2] + ' · ' + fill(T.stops, {x: fN(Math.log2(Math.max(1, ratio)))})], [T.lQuality, T.qual[q][0], T.qual[q][1]], [T.lBgLevel, (ev >= 0 ? '+' : '−') + Math.abs(ev).toFixed(1) + ' EV', T.bgl[bk]]]
+    .map(([l1, v, s], k) => `<div class="st${k === 0 ? ' key' : ''}"><div class="l">${esc(l1)}</div><div class="v num">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('');
+  // tips
+  const tips = [];
+  const keyL = LT.lights.find(l => l.on && l.role === 'key');
+  if (!main) tips.push(T.tipNoKey);
+  if (main && Math.abs(Math.atan2(main.x, main.z) / D2R) > 110) tips.push(T.tipKeyBack);
+  LT.lights.forEach((l, i) => { if (l.on && LT_TYPES[l.type].kind === 'refl' && !env.info[i].ok) tips.push(fill(T.tipBadRefl, {name: T.types[l.type], src: env.info[i].src ? T[env.info[i].src.name] : T.srcKey})); });
+  if (main && ratio < 1.35 && LT.lights.filter(l => l.on).length > 1 && LT.mode === 'studio') tips.push(T.tipFlat);
+  if (LT.mode === 'outdoor' && LT.weather === 'sun' && !LT.shade && LT.sun.elev > 55 && !LT.lights.some(l => l.on && l.type === 'diff')) tips.push(T.tipMidday);
+  if (LT.mode === 'studio' && LT.bdD < 1.1 && env.bgMain && LT.bd !== 'black') tips.push(T.tipBackdrop);
+  if (pat === 'rembrandt' && keyL && keyL.elev < 25) tips.push(T.tipRembrandtLow);
+  $('ltTips').innerHTML = tips.length ? tips.map(t => `<div>⚠ ${esc(t)}</div>`).join('') : `<div class="good">✓ ${esc(T.tipGood)}</div>`;
+}
+
+/* ---------- orchestration ---------- */
+let ltRaf = 0, ltDraftQ = false, ltSaveT = 0, ltLastSt = null;
+function ltRenderNow(draft) {
+  const env = ltEnv(), md = ltBuild(draft ? 120 : 300), st = ltRenderModel(md, env);
+  const can = $('ltCan'), ctx = can.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(md.cv, 0, 0, can.width, can.height);
+  const mini = $('ltMini'); mini.getContext('2d').drawImage(md.cv, 0, 0, mini.width, mini.height);
+  ltLastSt = st; ltUI(env, st);
+}
+function ltSchedule(draft) { ltDraftQ = draft; if (!ltRaf) ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltRenderNow(ltDraftQ); }); }
+function ltAll(draft) {
+  if (view !== 'lighting') return;
+  const env = ltEnv(); ltPlan(env); ltUI(env, ltLastSt); ltSchedule(!!draft);
+  clearTimeout(ltSaveT); ltSaveT = setTimeout(() => { try { localStorage.setItem('dof-sim-v1', JSON.stringify(S)); } catch (e) {} }, 400);
+}
+function ltLoad(id) { LT = ltFromPreset(id); S.lt = LT; ltAll(); }
+function ltNewLight(type) {
+  const T0 = LT_TYPES[type], key = LT.lights.find(l => l.role === 'key'), side = key && key.ang < 0 ? 1 : -1;
+  let l;
+  if (T0.kind === 'diff') l = LP('key', 'diff', LT.sun.ang, 1, LT.sun.elev);
+  else if (T0.kind === 'refl') l = LP('fill', type, 45 * side, 1, 0);
+  else if (!LT.lights.some(x => x.role === 'key')) l = LP('key', type, -45, 1.5, 30);
+  else if (!LT.lights.some(x => x.role === 'fill')) l = LP('fill', type, 45 * side, 2, 10, -1.5);
+  else if (!LT.lights.some(x => x.role === 'rim')) l = LP('rim', type, 140 * side, 1.8, 35, -.5);
+  else l = LP('bg', type, 150, 1, 15, -.5);
+  LT.lights.push(l); LT.sel = LT.lights.length - 1; LT.preset = LT.preset;
+}
+const ltSelL = () => LT.lights[LT.sel];
+function ltPtr(e) { const svg = $('lpsvg'), m = svg._m, r = svg.getBoundingClientRect(); return m ? {x: (e.clientX - r.left - m.cx) / m.sc, z: (e.clientY - r.top - m.cy) / m.sc, m} : null; }
+$('lpsvg').addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-li],[data-sun]'); if (!t) return;
+  if (t.dataset.sun) ltDrag = {sun: true}; else { LT.sel = +t.dataset.li; ltDrag = {i: LT.sel}; }
+  try { $('lpsvg').setPointerCapture(e.pointerId); } catch (er) {}
+  e.preventDefault(); ltAll(true);
+});
+$('lpsvg').addEventListener('pointermove', e => {
+  if (!ltDrag) return; const p = ltPtr(e); if (!p) return;
+  const ang = Math.round(Math.atan2(p.x, p.z) / D2R / 5) * 5, r = Math.hypot(p.x, p.z);
+  if (ltDrag.sun) LT.sun.ang = ang;
+  else { const l = LT.lights[ltDrag.i]; const e2 = ltEff(l); if (LT_TYPES[l.type].kind === 'diff') l.dist = clamp(Math.round(r / Math.max(.2, Math.cos(e2.elev * D2R)) * 10) / 10, .5, 3); else { l.ang = ang === -180 ? 180 : ang; l.dist = clamp(Math.round(r / Math.max(.25, Math.cos(l.elev * D2R)) * 10) / 10, .5, 3.5); } }
+  ltAll(true);
+});
+const ltEnd = () => { if (ltDrag) { ltDrag = null; ltAll(false); } };
+$('lpsvg').addEventListener('pointerup', ltEnd); $('lpsvg').addEventListener('pointercancel', ltEnd);
+const roP = new ResizeObserver(() => { if (view === 'lighting') ltPlan(ltEnv()); }); roP.observe($('lpsvg'));
+document.querySelectorAll('#ltMode button').forEach(b => b.addEventListener('click', () => { if (LT.mode !== b.dataset.v) ltLoad(LT_ORDER[b.dataset.v][0]); }));
+on('ltPre', 'click', e => { const b = e.target.closest('[data-lp]'); if (b) ltLoad(b.dataset.lp); });
+on('ltChips', 'click', e => { const b = e.target.closest('[data-lc]'); if (b) { LT.sel = +b.dataset.lc; ltAll(); } });
+on('ltChips', 'change', e => { if (e.target.id === 'ltAdd' && e.target.value) { ltNewLight(e.target.value); ltAll(); } });
+on('leRole', 'change', e => { ltSelL().role = e.target.value; ltAll(); });
+on('leType', 'change', e => { const l = ltSelL(); l.type = e.target.value; if (LT_TYPES[l.type].kind === 'diff') { l.role = 'key'; l.dist = Math.min(l.dist, 2); } ltAll(); });
+const ltIn = (id, fn) => { on(id, 'input', e => { fn(+e.target.value); ltAll(true); }); on(id, 'change', () => ltAll(false)); };
+ltIn('leAng', v => { ltSelL().ang = v; });
+ltIn('leDist', v => { ltSelL().dist = v; });
+ltIn('leEl', v => { ltSelL().elev = v; });
+ltIn('lePow', v => { ltSelL().pow = v; });
+ltIn('ltBdD', v => { LT.bdD = v; });
+ltIn('ltSunA', v => { LT.sun.ang = v; });
+ltIn('ltSunE', v => { LT.sun.elev = v; });
+on('leOn', 'change', e => { ltSelL().on = e.target.checked; ltAll(); });
+on('leDel', 'click', () => { LT.lights.splice(LT.sel, 1); LT.sel = Math.max(0, LT.sel - 1); ltAll(); });
+on('ltShade', 'change', e => { LT.shade = e.target.checked; ltAll(); });
+document.querySelectorAll('#ltBd button').forEach(b => b.addEventListener('click', () => { LT.bd = b.dataset.v; ltAll(); }));
+document.querySelectorAll('#ltWx button').forEach(b => b.addEventListener('click', () => { LT.weather = b.dataset.v; ltAll(); }));
+
+/* ---------- views ---------- */
+let view = 'dof';
+function viewTexts() {
+  const lt = view === 'lighting';
+  $('hTitle').textContent = lt ? T.lTitle : T.title; $('hSub').textContent = lt ? T.lSub : T.sub;
+  document.querySelectorAll('#viewSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === view); b.textContent = b.dataset.v === 'lighting' ? T.lTab : T.dTab; });
+  $('ltFoot').hidden = !lt; $('dofFoot').hidden = lt;
+}
+function setView() {
+  view = location.hash === '#lighting' ? 'lighting' : 'dof';
+  $('ltView').hidden = view !== 'lighting'; document.querySelector('main.wrap').hidden = view === 'lighting';
+  if (view === 'lighting') $('mini').classList.remove('on');
+  viewTexts();
+  if (view === 'lighting') ltAll(); else render();
+}
+document.querySelectorAll('#viewSeg button').forEach(b => b.addEventListener('click', () => { const h = b.dataset.v === 'lighting' ? '#lighting' : '#depth-of-field'; if (location.hash !== h) location.hash = h; else setView(); }));
+window.addEventListener('hashchange', setView);
+
+applyLang();
+setView();
+}
+</script>
+</body>
+</html>

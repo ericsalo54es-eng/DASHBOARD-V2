@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strip Collage Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Courier+Prime&family=Karla:wght@400&family=Cormorant+Garamond:wght@500&family=Mrs+Saint+Delafield&family=Poppins:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;1,400;1,700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creative tool, calm, made for judging colour
+   IDEA a darkroom lightbox: prints laid out under even light, ready for a layout
+   PICTURE the live collage itself, drawn large, edited by dragging
+   COLOUR fixed darkroom charcoal, sage from the film look, peach accent for selection and saving
+   TYPE Instrument Sans for the tool; the templates carry their own lettering
+   LAYOUT laptop: collage left, controls right; phone: title, sticky collage, controls */
+:root{color-scheme:dark;--bg:#131513;--panel:#1c1f1c;--line:#2e332e;--ink:#eceee8;--mute:#9da597;--sage:#a7bb9f;--peach:#f2a57f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.02em}
+button,select,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:22px max(4vw,16px) 6px;max-width:1300px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.top h1{font-size:clamp(26px,3vw,34px);line-height:1.05}
+.top p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<header class="top">
+  <h1>Strip Collage Maker</h1>
+  <p>Pumili ng template, i-load ang best shots mo, palitan ang text, at i-download bilang isang post.</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;padding:14px max(4vw,16px) 40px;max-width:1300px;margin:0 auto;align-items:start}
+.light{background:radial-gradient(120% 90% at 50% 0%,#232723,#171a17);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#stage{position:relative;touch-action:none}
+#cv{display:block;width:100%;height:100%;border-radius:3px;box-shadow:0 18px 40px -18px #000,0 0 0 1px #0006;cursor:grab}
+#cv.drag{cursor:grabbing}
+#cv.over{outline:2px dashed var(--peach);outline-offset:4px}
+.hint{margin:0;color:var(--mute);font-size:13px;text-align:center}
+@media(min-width:821px){.light{position:sticky;top:12px}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.light{position:sticky;top:0;z-index:3;padding:10px;border-radius:0 0 14px 14px}}
+</style>
+<main class="wrap">
+  <section class="light" aria-label="Preview ng collage">
+    <div id="stage"><canvas id="cv" aria-label="Collage preview"></canvas></div>
+    <p class="hint">I-click ang litrato para pumili · i-drag para i-ayos ang frame · scroll o slider para mag-zoom · pwede mag-drop ng litrato</p>
+  </section>
+
+<style>
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.lab b{color:var(--ink);font-weight:600;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tp{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;border-radius:10px;border:1px solid var(--line);background:#252925;cursor:pointer;font-size:13px;font-weight:500}
+.tp canvas{width:100%;aspect-ratio:1;display:block;border-radius:4px;background:#111}
+.tp[aria-pressed=true]{border-color:var(--peach);box-shadow:0 0 0 1px var(--peach)}
+.btn{min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:#252925;cursor:pointer;font-weight:500;font-size:15px}
+.btn:hover,.tp:hover{border-color:var(--sage)}
+.btn:focus-visible,.tp:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--sage);color:#131513;border-color:var(--sage);font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.main{background:var(--peach);color:#1b120d;border-color:var(--peach);font-weight:700}
+.btn.main:hover{filter:brightness(1.06)}
+.grow{flex:1 1 0}
+select,input[type=text],textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#141714}
+textarea{resize:vertical;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--sage);height:28px}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:9px;background:none;padding:3px;cursor:pointer;flex:none}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;min-height:32px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--sage)}
+.sel{font-size:15px;color:var(--mute)}
+.sel b{color:var(--ink)}
+.fname{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;color:var(--mute)}
+.pal{display:flex;gap:8px;flex-wrap:wrap}
+#status{min-height:1.5em;font-size:14px;color:var(--sage);margin:0}
+#status.warn{color:var(--peach)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--peach);box-shadow:0 0 0 2px var(--bg) inset}
+[hidden]{display:none!important}
+</style>
+  <aside class="panel">
+    <div class="card">
+      <h2>Template</h2>
+      <div class="tpls" id="tpls"></div>
+    </div>
+
+    <div class="card">
+      <h2>Mga litrato</h2>
+      <button class="btn main" id="load">Mag-load ng litrato</button>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <div class="row" id="sortRow">
+        <button class="btn grow" id="sortHue">Ayusin ayon sa kulay</button>
+        <button class="btn grow" id="sortLum">Ayon sa liwanag</button>
+      </div>
+      <label class="check"><input type="checkbox" id="bw"> Gawing black &amp; white ang lahat ng litrato</label>
+      <label class="check"><input type="checkbox" id="bwOne"> <span id="bwOneLab">Black &amp; white ang napiling litrato lang</span></label>
+      <div id="nWrap">
+        <div class="lab" style="margin-bottom:8px">Ilang strip<b id="nLab">4</b></div>
+        <div class="seg" id="nSeg">
+          <button class="btn" data-n="3" aria-pressed="false">3</button>
+          <button class="btn" data-n="4" aria-pressed="true">4</button>
+          <button class="btn" data-n="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Napiling litrato</h2>
+      <div class="sel" id="selLab"></div>
+      <div class="fname" id="selName"></div>
+      <div class="lab">Zoom<b id="zLab">100%</b></div>
+      <input type="range" id="zoom" min="100" max="300" value="100" aria-label="Zoom ng napiling litrato">
+      <div class="row">
+        <button class="btn grow" id="up" aria-label="Ilipat sa nauna">← Nauna</button>
+        <button class="btn grow" id="down" aria-label="Ilipat sa kasunod">Kasunod →</button>
+      </div>
+      <div class="row">
+        <button class="btn grow" id="repl">Palitan</button>
+        <button class="btn grow" id="center">I-center</button>
+        <button class="btn grow" id="del">Alisin</button>
+      </div>
+    </div>
+
+    <div class="card" id="textCard">
+      <h2>Mga text</h2>
+      <div id="texts" class="panel" style="gap:12px"></div>
+      <div class="row">
+        <label class="lab" for="tcol" style="flex:1">Kulay ng text</label>
+        <input type="color" id="tcol" value="#1a1a1a">
+      </div>
+      <div class="row" id="accRow">
+        <label class="lab" for="acc" style="flex:1">Accent na kulay</label>
+        <input type="color" id="acc" value="#ff5a00">
+      </div>
+      <button class="btn" id="tReset">Ibalik ang orihinal na text</button>
+    </div>
+
+    <div class="card" id="baCard">
+      <h2>Before / After</h2>
+      <div class="fname">Ang edited na litrato ang "After". I-load ang orihinal (hindi edited) na export ng parehong litrato bilang "Before". Magkasabay silang gumagalaw kapag dina-drag.</div>
+      <div class="lab">Saan ang hati<b id="baLab">70%</b></div>
+      <input type="range" id="baX" min="15" max="95" value="70" aria-label="Posisyon ng hati">
+      <label class="check"><input type="checkbox" id="baLine" checked> Ipakita ang puting linya</label>
+    </div>
+
+    <div class="card" id="dxCard">
+      <h2>Double exposure</h2>
+      <div class="lab">Lakas ng halo<b id="dxSLab">75%</b></div>
+      <input type="range" id="dxS" min="15" max="100" value="75" aria-label="Lakas ng double exposure">
+      <label class="lab" for="dxFade">Saan lalabas ang Litrato 2</label>
+      <select id="dxFade">
+        <option value="bl">Kaliwa sa ibaba (tulad ng sample)</option>
+        <option value="b">Sa ibaba</option>
+        <option value="l">Sa kaliwa</option>
+        <option value="full">Sa buong litrato</option>
+      </select>
+      <label class="lab" for="dxMode">Uri ng halo</label>
+      <select id="dxMode">
+        <option value="screen">Screen (klasikong double exposure)</option>
+        <option value="lighten">Lighten</option>
+        <option value="soft-light">Soft light</option>
+        <option value="source-over">Normal na fade</option>
+      </select>
+      <label class="check"><input type="checkbox" id="dxGlow" checked> Warm na liwanag (golden hour)</label>
+    </div>
+
+    <div class="card" id="palCard">
+      <h2>Color palette</h2>
+      <div class="pal" id="pal"></div>
+      <button class="btn" id="autoPal">Kunin ang kulay sa mga litrato</button>
+    </div>
+
+    <div class="card">
+      <h2>Layout</h2>
+      <div data-for="strips" class="panel" style="gap:12px">
+        <label class="lab" for="size">Laki ng post</label>
+        <select id="size">
+          <option value="fb">4:5 · 1638 × 2048 (Facebook)</option>
+          <option value="ig">4:5 · 1080 × 1350 (Instagram)</option>
+          <option value="hi">4:5 · 2160 × 2700 (high-res)</option>
+          <option value="sq">1:1 · 1080 × 1080</option>
+          <option value="st">9:16 · 1080 × 1920 (Story)</option>
+          <option value="p810">4:5 · 2400 × 3000 (print 8×10 in)</option>
+          <option value="p1620">4:5 · 4800 × 6000 (print 16×20 in)</option>
+          <option value="pb8">1:1 · 2400 × 2400 (photo book 8×8 in)</option>
+          <option value="pb12">1:1 · 3600 × 3600 (photo book 12×12 in)</option>
+        </select>
+        <div class="fname" id="printInfoS"></div>
+        <div class="lab">Pagitan ng strips<b id="gLab">0 px</b></div>
+        <input type="range" id="gap" min="0" max="40" value="0" aria-label="Pagitan ng strips">
+        <div class="row" aria-label="Kulay ng pagitan">
+          <span class="lab" style="margin-right:4px">Kulay</span>
+          <button class="sw" data-c="#ffffff" style="background:#fff" aria-pressed="true" aria-label="Puti"></button>
+          <button class="sw" data-c="#000000" style="background:#000" aria-pressed="false" aria-label="Itim"></button>
+          <button class="sw" data-c="#ece6dc" style="background:#ece6dc" aria-pressed="false" aria-label="Cream"></button>
+          <input type="color" id="gapCustom" value="#a7bb9f" aria-label="Ibang kulay">
+        </div>
+        <label class="check"><input type="checkbox" id="outer"> May border din sa paligid</label>
+      </div>
+      <div data-for="fixed" class="panel" style="gap:12px">
+        <label class="lab" for="res">Laki (pinakamahabang gilid)</label>
+        <select id="res">
+          <option value="1080">1080 px (Instagram)</option>
+          <option value="2048">2048 px (Facebook HD)</option>
+          <option value="3072">3072 px (high-res)</option>
+          <option value="3300">3300 px · print 11 in</option>
+          <option value="3600">3600 px · print 12 in</option>
+          <option value="4200">4200 px · print 14 in</option>
+          <option value="4800">4800 px · print 16 in</option>
+          <option value="6000">6000 px · print 20 in</option>
+          <option value="7200">7200 px · photo book spread 24 in</option>
+        </select>
+        <div class="fname" id="printInfoF"></div>
+        <div class="row">
+          <label class="lab" for="bgc" style="flex:1">Kulay ng background</label>
+          <input type="color" id="bgc" value="#ffffff">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Logo</h2>
+      <div class="row">
+        <button class="btn main grow" id="logoLoad">Mag-load ng logo (PNG)</button>
+        <button class="btn" id="logoDel" aria-label="Alisin ang logo">Alisin</button>
+      </div>
+      <input type="file" id="logoFile" accept="image/png,image/webp,image/svg+xml" hidden>
+      <div class="fname" id="logoInfo">Gumamit ng PNG na transparent ang background. Awtomatiko itong ilalagay sa pinakabagay na puwesto ng bawat template, at pwede mo itong i-drag.</div>
+      <div id="logoCtl" class="panel" style="gap:12px">
+        <label class="check"><input type="checkbox" id="logoOn" checked> Ipakita ang logo</label>
+        <label class="lab" for="logoCol">Kulay ng logo</label>
+        <select id="logoCol">
+          <option value="auto">Auto (bagay sa template)</option>
+          <option value="orig">Orihinal na kulay</option>
+          <option value="#ffffff">Puti</option>
+          <option value="#111111">Itim</option>
+        </select>
+        <div class="lab">Laki<b id="lsLab">100%</b></div>
+        <input type="range" id="logoSize" min="40" max="220" value="100" aria-label="Laki ng logo">
+        <div class="lab">Linaw<b id="loLab">100%</b></div>
+        <input type="range" id="logoOp" min="20" max="100" value="100" aria-label="Linaw ng logo">
+        <button class="btn" id="logoReset">Ibalik sa auto na puwesto</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>Watermark</h2>
+        <div class="row" id="wmCols" aria-label="Kulay ng watermark">
+          <button class="sw" data-c="#ffffff" style="background:#fff" aria-pressed="true" aria-label="Puti" title="Puti"></button>
+          <button class="sw" data-c="#8a8a8a" style="background:#8a8a8a" aria-pressed="false" aria-label="Gray" title="Gray"></button>
+          <button class="sw" data-c="#111111" style="background:#111" aria-pressed="false" aria-label="Itim" title="Itim"></button>
+        </div>
+      </div>
+      <input type="text" id="wm" placeholder="hal. JVS FOTO" aria-label="Watermark text" maxlength="40">
+      <select id="wmPos" aria-label="Posisyon ng watermark">
+        <option value="br">Kanan sa ibaba</option>
+        <option value="bc">Gitna sa ibaba</option>
+        <option value="bl">Kaliwa sa ibaba</option>
+      </select>
+      <div class="lab">Linaw<b id="oLab">70%</b></div>
+      <input type="range" id="wmOp" min="20" max="100" value="70" aria-label="Linaw ng watermark">
+    </div>
+
+    <div class="card">
+      <h2>I-download</h2>
+      <button class="btn main" id="exAll">I-download ang collage (JPG)</button>
+      <button class="btn" id="exEach">I-download bawat litrato</button>
+      <p id="status" role="status">Handa na.</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const SIZES={fb:[1638,2048],ig:[1080,1350],hi:[2160,2700],sq:[1080,1080],st:[1080,1920],p810:[2400,3000],p1620:[4800,6000],pb8:[2400,2400],pb12:[3600,3600]};
+const DPI=300;
+const PH=['#54634f','#6d6a58','#465257','#7a6656','#5b6650','#5d5a63'];
+const FONT={mono:'400 Spx "JetBrains Mono",monospace',monob:'700 Spx "JetBrains Mono",monospace',
+  script:'400 Spx "Mrs Saint Delafield",cursive',sans:'400 Spx Karla,sans-serif',
+  serif:'500 Spx "Cormorant Garamond",serif',typew:'400 Spx "Courier Prime",monospace',
+  pop:'400 Spx Poppins,sans-serif',popb:'700 Spx Poppins,sans-serif',popi:'italic 400 Spx Poppins,sans-serif',
+  play:'italic 700 Spx "Playfair Display",serif'};
+const font=(f,s)=>FONT[f].replace('S',s);
+
+const TPL={
+  strips:{name:'Strips',texts:[]},
+  dark:{name:'Dark film',W:2048,H:1536,bg:'#000000',tc:'#f2f2f2',
+    slots:[[220,153,1608,388],[945,573,883,388],[220,994,1608,388]],
+    logo:{x:585,y:880,w:300,h:90,a:'center'},
+    texts:[{id:'t',label:'Tagline',def:'always better together.',f:'mono',s:27,x:585,y:776,a:'center',ls:.14}]},
+  mood:{name:'Moodboard',W:2048,H:1536,bg:'#ffffff',tc:'#1a1a1a',
+    slots:[[390,286,407,472],[821,286,406,472],[604,778,406,471],[1278,778,406,471]],
+    logo:{x:400,y:1150,w:300,h:110,a:'center'},
+    pal:{r:62,at:[[1337,432],[1609,432],[1473,568],[1337,704],[1609,704]],def:['#5f6136','#b0a59c','#aec06a','#b0843a','#e7b18a']},
+    texts:[{id:'n1',label:'Pangalan 1',def:'ADRIAN',f:'monob',s:30,x:763,y:207,a:'left',ls:.45},
+      {id:'n2',label:'Pangalan 2',def:'& JANINE',f:'monob',s:30,x:805,y:243,a:'left',ls:.45},
+      {id:'s1',label:'Script sa kaliwa',def:"I'm yours",f:'script',s:84,x:212,y:824,a:'left'},
+      {id:'s2',label:'Script sa kanan',def:'in every lifetime',f:'script',s:74,x:1892,y:1302,a:'right'}]},
+  bride:{name:'Bride triptych',W:2048,H:1536,bg:'#f4f4f4',tc:'#2a2a2a',bgPhoto:true,
+    slots:[[260,457,472,619],[788,457,472,619],[1316,457,472,619]],
+    logo:{x:1895,y:1362,w:320,h:90,a:'right',hide:'b'},
+    texts:[{id:'p',label:'Caption',multi:true,def:'A beautiful bride in white, glowing softly\nin a moment she had dreamed\nof all her life',f:'sans',s:27,x:732,y:178,a:'right',ls:.05,lh:43},
+      {id:'b',label:'Brand',def:'JVS FOTO',f:'serif',s:27,x:1895,y:1378,a:'right',ls:.38}]},
+  civil:{name:'Civil 2×2',W:2048,H:2048,bg:'#f2f0ee',tc:'#222222',
+    slots:[[1024,0,1024,1024],[0,1024,1024,1024],[1024,1024,1024,1024]],
+    logo:{x:512,y:100,w:300,h:90,a:'center',hide:'b'},
+    texts:[{id:'b',label:'Brand',def:'jvs foto',f:'typew',s:37,x:512,y:103,a:'center',ls:.02},
+      {id:'q',label:'Quote',multi:true,def:"here's to love,\nlaughter,\nand happily\never after.",f:'typew',s:37,x:512,y:355,a:'center',ls:.02,lh:37},
+      {id:'e',label:'Event',def:'civil wedding',f:'typew',s:37,x:512,y:668,a:'center',ls:.02},
+      {id:'d',label:'Petsa',def:'09.02.26',f:'typew',s:37,x:512,y:930,a:'center',ls:.02}]}
+  ,
+  portfolio:{name:'Portfolio',W:2048,H:1170,bg:'#07090b',tc:'#ffffff',acc:'#ff5a00',
+    slots:[[0,655,174,355,16],[196,631,233,413,16],[444,603,310,468,16],[769,631,233,420,16],[1025,655,177,355,16],
+      [1249,0,218,252],[1249,264,218,458],[1249,734,218,436],
+      [1479,0,276,252],[1479,264,276,367],[1479,643,276,367],[1479,1022,276,148],
+      [1767,0,281,252],[1767,264,281,556],[1767,832,281,338]],
+    logo:{x:56,y:32,w:240,h:40,a:'left',hide:'nav'},
+    pre(c,t){const g=c.createRadialGradient(620,860,40,620,860,760);g.addColorStop(0,'rgba(40,85,120,.32)');g.addColorStop(1,'rgba(40,85,120,0)');
+      c.fillStyle=g;c.fillRect(0,0,1249,t.H);c.fillStyle='rgba(255,255,255,.07)';c.fillRect(0,64,1249,2)},
+    post(c,t,acc){
+      c.fillStyle=acc;rr(c,1098,20,44,22,11);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(1130,31,8,0,7);c.fill();
+      for(const x of [21,1175]){c.beginPath();c.arc(x,821,20,0,7);c.fillStyle='rgba(18,20,23,.88)';c.fill();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=2;c.stroke();
+        const d=x<600?1:-1;c.beginPath();c.moveTo(x+4*d,813);c.lineTo(x-4*d,821);c.lineTo(x+4*d,829);c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke()}
+      c.beginPath();const cx=552,cy=243,R1=40,r1=9;for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rad=i%2?r1:R1;c.lineTo(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad)}
+      c.closePath();c.fillStyle=acc;c.fill()},
+    texts:[{id:'nav',label:'Brand sa itaas',def:'YOUR PERSONA',f:'popb',s:17,x:56,y:38,a:'left',ls:.04},
+      {id:'m1',label:'Menu 1',def:'Home',f:'pop',s:13,x:548,y:36,a:'center',c:'#d6d9dc'},
+      {id:'m2',label:'Menu 2',def:'About',f:'pop',s:13,x:625,y:36,a:'center',c:'#d6d9dc'},
+      {id:'m3',label:'Menu 3',def:'Contact',f:'pop',s:13,x:702,y:36,a:'center',c:'#d6d9dc'},
+      {id:'p1',label:'Title (unang linya)',def:'Port',f:'popb',s:212,x:92,y:282,a:'left',c:'acc'},
+      {id:'p2',label:'Title (ikalawang linya)',def:'folio',f:'popb',s:212,x:128,y:438,a:'left',c:'acc'},
+      {id:'v',label:'Patayong text',multi:true,def:'Graphic\nDesigner',f:'pop',s:14,x:104,y:440,a:'left',ls:.14,lh:19,rot:-Math.PI/2,c:'#9aa0a6'},
+      {id:'ver',label:'Version',def:'2026 Version.',f:'pop',s:19,x:592,y:466,a:'right'},
+      {id:'name',label:'Pangalan',def:'Jennie',f:'play',s:96,x:664,y:247,a:'left'},
+      {id:'bio',label:'Bio',multi:true,def:'I am a professional freelance photographer specializing in creative, lifestyle, and commercial work. I bring a versatile approach, a strong artistic vision, and a keen eye for detail to every project. Passionate about storytelling through imagery, I collaborate closely with brands and creatives to craft polished, engaging, and visually compelling content that truly connects with audiences.',
+        f:'pop',s:14,x:664,y:286,a:'left',lh:22.3,wrap:380,c:'#c9ced3'},
+      {id:'ct1',label:'Card title',def:'NEW YORK',f:'popb',s:44,x:391,y:820,a:'left'},
+      {id:'ct2',label:'Card subtitle',def:'- TIME SQUARE',f:'pop',s:29,x:391,y:851,a:'left'},
+      {id:'ct3',label:'Card tagline',def:'Let your dreams come true',f:'popi',s:13.5,x:394,y:877,a:'left',c:'#d0d0d0'}]},
+  diag:{name:'Diagonal 6',W:1536,H:2048,bg:'#ffffff',tc:'#111111',
+    slots:[{p:[[170,224],[763,224],[949,745],[170,745]]},{p:[[773,224],[1366,224],[1366,745],[959,745]]},
+      {p:[[170,755],[407,755],[629,1275],[170,1275]]},{p:[[417,755],[1366,755],[1366,1275],[639,1275]]},
+      {p:[[170,1286],[958,1286],[1124,1821],[170,1821]]},{p:[[968,1286],[1366,1286],[1366,1821],[1134,1821]]}],
+    logo:{x:768,y:1935,w:320,h:80,a:'center'},texts:[]},
+  grid9:{name:'Grid 3×3',W:1316,H:2048,bg:'#ffffff',tc:'#ffffff',
+    slots:[[0.0,0.0,436.0,680.0],[440.0,0.0,436.0,680.0],[880.0,0.0,436.0,680.0],[0.0,684.0,436.0,680.0],[440.0,684.0,436.0,680.0],[880.0,684.0,436.0,680.0],[0.0,1368.0,436.0,680.0],[440.0,1368.0,436.0,680.0],[880.0,1368.0,436.0,680.0]],
+    logo:{x:658.0,y:1978,w:260,h:70,a:'center',col:'#ffffff'},texts:[]},
+  ba:{name:'Before / After',W:2048,H:2560,bg:'#111111',tc:'#ffffff',
+    slots:[[0,0,2048,2560]],split:{slot:0},
+    logo:{x:1024,y:130,w:320,h:80,a:'center',col:'#ffffff'},
+    texts:[{id:'la',label:'Label ng edited (kaliwa)',def:'AFTER',f:'popb',s:46,ls:.25,custom:true},
+      {id:'lb',label:'Label ng orihinal (kanan)',def:'BEFORE',f:'popb',s:46,ls:.25,custom:true}]},
+  feed:{name:'Feed + Before/After',W:2400,H:1500,bg:'#ffffff',tc:'#ffffff',
+    slots:[[200.0,112.0,316.0,421.3],[522.0,112.0,316.0,421.3],[844.0,112.0,316.0,421.3],[200.0,539.3,316.0,421.3],[522.0,539.3,316.0,421.3],[844.0,539.3,316.0,421.3],[200.0,966.6,316.0,421.3],[522.0,966.6,316.0,421.3],[844.0,966.6,316.0,421.3],[1240,112,960,1275.9]],split:{slot:9},
+    pre(c,t){for(const r of [[200,112,960,1275.9],[1240,112,960,1275.9]]){c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=46;c.shadowOffsetX=14;c.shadowOffsetY=20;c.fillStyle='#fff';c.fillRect(...r);c.restore()}},
+    logo:{x:1200,y:1445,w:260,h:56,a:'center',col:'#111111'},
+    texts:[{id:'la',label:'Label ng edited (iwanang blangko kung ayaw)',def:'',f:'popb',s:30,ls:.25,custom:true},
+      {id:'lb',label:'Label ng orihinal (iwanang blangko kung ayaw)',def:'',f:'popb',s:30,ls:.25,custom:true}]},
+  hero3:{name:'Hero + 3',W:2048,H:3072,bg:'#ffffff',tc:'#ffffff',
+    slots:[[0,0,2048,1286],[0,1318,1008,1754],[1040,1318,1008,876],[1040,2226,1008,846]],
+    logo:{x:1990,y:3000,w:300,h:70,a:'right',col:'#ffffff'},texts:[]},
+  album6:{name:'Album 6',W:2048,H:2666,bg:'#ffffff',tc:'#222222',
+    slots:[[444,170,694,1118],[1170,340,458,458],[1170,831,458,458],[264,1326,642,944],[939,1326,864,453],[939,1812,689,689]],
+    logo:{x:1024,y:2586,w:280,h:60,a:'center',col:'#111111'},
+    texts:[{id:'d',label:'Petsa',def:'08.24.26',f:'script',s:96,x:897,y:2416,a:'right',ls:.16}]},
+  grid10:{name:'Grid 10',W:2048,H:2650,bg:'#ffffff',tc:'#ffffff',
+    slots:[[0,0,1360,906],[1376,0,672,445],[1376,461,672,445],
+      [0,922,672,438],[688,922,672,438],[1376,922,672,892],
+      [0,1376,672,438],[688,1376,672,438],
+      [0,1830,672,820],[688,1830,1360,820]],
+    logo:{x:2000,y:2595,w:300,h:60,a:'right',col:'#ffffff'},texts:[]},
+  double:{name:'Double exposure',W:2048,H:2560,bg:'#1a1510',tc:'#ffffff',overlay:true,
+    slots:[[0,0,2048,2560]],
+    logo:{x:1024,y:2450,w:340,h:90,a:'center',col:'#ffffff'},
+    texts:[{id:'q',label:'Quote (gamitin ang *salita* para sa script, _salita_ para sa italic)',multi:true,rich:true,
+      def:'Some *love stories*\ndeserve _more than a_\nsingle *frame.*',s:84,x:1565,y:1752,a:'center',lh:92,maxw:780,shadow:true}]}
+};
+for(const k in TPL)TPL[k].id=k;
+
+const S={tpl:'strips',n:4,size:'fb',gap:0,gapColor:'#ffffff',outer:false,res:2048,wm:'',wmPos:'br',wmOp:70,wmCol:'#ffffff',sel:0,
+  txt:{},bgc:{},tc:{},pal:[...TPL.mood.pal.def],
+  logo:null,logoOn:true,logoCol:'auto',logoSize:100,logoOp:100,logoOff:{},
+  bw:false,acc:{},dx:{s:75,mode:'screen',fade:'bl',glow:true},ba:{x:70,line:true},
+  strips:Array.from({length:16},()=>({img:null,url:'',name:'',zoom:1,px:0,py:0,gray:null,bwc:null}))};
+const KEEP=['wm','wmPos','wmOp','wmCol','txt','bgc','tc','pal','bw','acc','dx','ba','res','size','logoOn','logoCol','logoSize','logoOp','logoOff'];
+try{const m=JSON.parse(localStorage.getItem('scm-v2')||'{}');for(const k of KEEP)if(m[k]!=null)S[k]=m[k]}catch(e){}
+const persist=()=>{try{const o={};for(const k of KEEP)o[k]=S[k];localStorage.setItem('scm-v2',JSON.stringify(o))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),stage=$('stage'),light=stage.parentElement,ctx=cv.getContext('2d'),fileIn=$('file');
+let target=null,dl=null,drag=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const R=a=>{if(Array.isArray(a))return {x:a[0],y:a[1],w:a[2],h:a[3],rad:a[4]||0};
+  const xs=a.p.map(q=>q[0]),ys=a.p.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys);
+  return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,poly:a.p}};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function shapePath(c,r){if(r.poly){c.beginPath();r.poly.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}else if(r.rad)rr(c,r.x,r.y,r.w,r.h,r.rad);else{c.beginPath();c.rect(r.x,r.y,r.w,r.h)}}
+function inShape(r,x,y){
+  if(!r.poly)return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
+  let a=false;for(let i=0,j=r.poly.length-1;i<r.poly.length;j=i++){const [xi,yi]=r.poly[i],[xj,yj]=r.poly[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)a=!a}return a;
+}
+function status(t,warn){const s=$('status');s.textContent=t;s.classList.toggle('warn',!!warn)}
+
+function stripDef(n){
+  const [W,H]=SIZES[S.size],g=S.gap*W/1080,pad=S.outer?g:0;
+  const h=(H-2*pad-g*(n-1))/n,w=W-2*pad;
+  return {...TPL.strips,W,H,bg:S.gapColor,logo:{x:W/2,y:H-H*0.055,w:W*0.24,h:H*0.055,a:'center',col:'#ffffff'},slots:Array.from({length:n},(_,i)=>[pad,pad+i*(h+g),w,h])};
+}
+const def=(id=S.tpl)=>id==='strips'?stripDef(S.n):TPL[id];
+const bgOf=t=>t.id==='strips'?S.gapColor:(S.bgc[t.id]||t.bg);
+const tcOf=t=>S.tc[t.id]||t.tc;
+const accOf=t=>S.acc[t.id]||t.acc;
+const photo=st=>(S.bw||st.bw)?{img:grayOf(st,8000,'bwc'),zoom:st.zoom,px:st.px,py:st.py}:st;
+const txtOf=(t,d)=>(S.txt[t.id]&&S.txt[t.id][d.id]!=null)?S.txt[t.id][d.id]:d.def;
+const extra=t=>!!(t.bgPhoto||t.overlay||t.split);
+const count=t=>t.slots.length+(extra(t)?1:0);
+const own=(t,i)=>t.split&&i>=t.slots.length?t.split.slot:i;
+function baRegion(t){const r=R(t.slots[t.split.slot]),sx=r.x+r.w*S.ba.x/100;return {x:sx,y:r.y,w:r.x+r.w-sx,h:r.h}}
+
+function geom(st,r){
+  const iw=st.img.naturalWidth||st.img.width,ih=st.img.naturalHeight||st.img.height;
+  const s=Math.max(r.w/iw,r.h/ih)*st.zoom,dw=iw*s,dh=ih*s;
+  return {dw,dh,ox:dw-r.w,oy:dh-r.h};
+}
+function drawImg(c,st,r){
+  const g=geom(st,r);
+  c.save();shapePath(c,r);c.clip();c.imageSmoothingQuality='high';
+  c.drawImage(st.img,r.x-g.ox*(st.px+1)/2,r.y-g.oy*(st.py+1)/2,g.dw,g.dh);c.restore();
+}
+function grayOf(st,max=1400,key='gray'){
+  if(st[key])return st[key];
+  const im=st.img,k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const l=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=l}
+  x.putImageData(d,0,0);return st[key]=c;
+}
+function spaced(c,str,x,y,a,ls){
+  if(!ls){c.textAlign=a;c.fillText(str,x,y);return}
+  c.textAlign='left';const ch=[...str],ws=ch.map(q=>c.measureText(q).width);
+  const tw=ws.reduce((p,q)=>p+q,0)+ls*(ch.length-1);
+  let cx=a==='center'?x-tw/2:a==='right'?x-tw:x;
+  ch.forEach((q,i)=>{c.fillText(q,cx,y);cx+=ws[i]+ls});
+}
+function watermark(c,W,H){
+  if(!S.wm.trim())return;
+  const fs=Math.round(W*0.022),m=W*0.035;
+  c.save();c.font=`600 ${fs}px "Instrument Sans",system-ui,sans-serif`;
+  const hx=S.wmCol.replace('#',''),rgb=[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)),lum=(.299*rgb[0]+.587*rgb[1]+.114*rgb[2])/255;
+  if(lum>.6){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=fs*0.4}else if(lum<.25){c.shadowColor='rgba(255,255,255,.25)';c.shadowBlur=fs*0.3}
+  c.fillStyle=`rgba(${rgb.join(',')},${S.wmOp/100})`;
+  spaced(c,S.wm.trim(),S.wmPos==='bc'?W/2:S.wmPos==='bl'?m:W-m,H-m,S.wmPos==='bc'?'center':S.wmPos==='bl'?'left':'right',fs*0.28);
+  c.restore();
+}
+const tint={};
+function logoRect(t){
+  if(!S.logo||!S.logoOn||!t.logo)return null;
+  const L=t.logo,ar=S.logo.width/S.logo.height,k=S.logoSize/100;
+  const w=Math.min(L.w,L.h*ar)*k,h=w/ar,o=S.logoOff[t.id]||{dx:0,dy:0};
+  return {x:(L.a==='right'?L.x-w:L.a==='left'?L.x:L.x-w/2)+o.dx,y:L.y-h/2+o.dy,w,h};
+}
+function logoImg(t){
+  const col=S.logoCol==='auto'?(t.logo.col||tcOf(t)):S.logoCol;
+  if(col==='orig')return S.logo;
+  if(tint[col])return tint[col];
+  const c=document.createElement('canvas');c.width=S.logo.width;c.height=S.logo.height;
+  const x=c.getContext('2d');x.drawImage(S.logo,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+  return tint[col]=c;
+}
+function ovRegion(t){const W=t.W,H=t.H,f=S.dx.fade;
+  return f==='b'?{x:0,y:H*.55,w:W,h:H*.45}:f==='l'?{x:0,y:0,w:W*.45,h:H}:{x:0,y:H*.45,w:W*.55,h:H*.55}}
+function overlay(c,t,Wpx,Hpx,k){
+  const ov=S.strips[t.slots.length];if(!ov.img)return;
+  const o=document.createElement('canvas');o.width=Wpx;o.height=Hpx;const x=o.getContext('2d');
+  x.setTransform(k,0,0,k,0,0);drawImg(x,photo(ov),{x:0,y:0,w:t.W,h:t.H});
+  const f=S.dx.fade,W=t.W,H=t.H;let g=null;
+  if(f==='bl'){g=x.createRadialGradient(W*.25,H*.78,W*.12,W*.25,H*.78,W*.8)}
+  else if(f==='b'){g=x.createLinearGradient(0,H*.72,0,H*.32)}
+  else if(f==='l'){g=x.createLinearGradient(W*.22,0,W*.68,0)}
+  if(g){g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.globalCompositeOperation='destination-in';x.fillStyle=g;x.fillRect(0,0,W,H)}
+  const a=S.dx.s/100;
+  c.save();c.setTransform(1,0,0,1,0,0);
+  if(S.dx.mode!=='source-over'){c.globalAlpha=a*.5;c.drawImage(o,0,0)}
+  c.globalAlpha=a;c.globalCompositeOperation=S.dx.mode;c.drawImage(o,0,0);c.restore();
+}
+function richLine(c,d,ln,y,base){
+  const segs=ln.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean).map(q=>q[0]==='*'?{t:q.slice(1,-1),f:`400 ${base*1.35}px "Pinyon Script",cursive`,k:-.04}:q[0]==='_'?{t:q.slice(1,-1),f:`italic 400 ${base*.9}px "Playfair Display",serif`,k:0}:{t:q,f:`400 ${base}px "Playfair Display",serif`,k:0});
+  let tw=0;for(const g of segs){c.font=g.f;g.w=c.measureText(g.t).width;tw+=g.w+g.k*base}
+  if(d.maxw&&tw>d.maxw&&base>12)return richLine(c,d,ln,y,base*d.maxw/tw);
+  let x=d.a==='center'?-tw/2:d.a==='right'?-tw:0;c.textAlign='left';
+  for(const g of segs){c.font=g.f;c.fillText(g.t,x,y);x+=g.w+g.k*base}
+}
+function render(c,Wpx,preview,t=def(),thumb=false){
+  const k=Wpx/t.W;c.setTransform(k,0,0,k,0,0);
+  c.fillStyle=bgOf(t);c.fillRect(0,0,t.W,t.H);
+  const rs=t.slots.map(R),full={x:0,y:0,w:t.W,h:t.H};
+  if(t.bgPhoto&&!thumb){
+    const own=S.strips[rs.length],src=own.img?own:S.strips[1].img?S.strips[1]:S.strips[0].img?S.strips[0]:null;
+    if(src){drawImg(c,{img:grayOf(src),zoom:src===own?own.zoom:1.1,px:src===own?own.px:0,py:src===own?own.py:0},full);
+      c.fillStyle='rgba(255,255,255,.74)';c.fillRect(0,0,t.W,t.H)}
+  }
+  if(t.pre)t.pre(c,t);
+  rs.forEach((r,i)=>{
+    const st=S.strips[i];
+    if(st.img&&!thumb){drawImg(c,photo(st),r);return}
+    if(!preview)return;
+    const gr=c.createLinearGradient(r.x,r.y,r.x+r.w,r.y+r.h);
+    gr.addColorStop(0,PH[i%PH.length]);gr.addColorStop(1,'#1c201c');c.fillStyle=gr;shapePath(c,r);c.fill();
+    if(thumb)return;
+    const label=t.id==='strips'?`Strip ${i+1} · i-click o i-drop ang litrato`:`Litrato ${i+1}`;
+    let fs=Math.min(r.h*0.12,r.w*0.09,46);c.font=`500 ${fs}px "Instrument Sans",system-ui,sans-serif`;
+    const mw=c.measureText(label).width;if(mw>r.w*.86){fs*=r.w*.86/mw;c.font=`500 ${fs}px "Instrument Sans",system-ui,sans-serif`}
+    c.fillStyle='rgba(255,255,255,.8)';c.textAlign='center';c.textBaseline='middle';c.fillText(label,r.x+r.w/2,r.y+r.h*(t.overlay?.25:.5));
+  });
+  if(t.split){
+    const hi=t.split.slot,r=rs[hi],hero=S.strips[hi],bf=S.strips[rs.length],reg=baRegion(t),lw=Math.max(2,t.W*0.0022);
+    if(bf.img&&!thumb){c.save();shapePath(c,r);c.clip();c.beginPath();c.rect(reg.x,reg.y,reg.w,reg.h);c.clip();
+      const src=hero.img?hero:bf;drawImg(c,{img:photo(bf).img,zoom:src.zoom,px:src.px,py:src.py},r);c.restore()}
+    else if(preview&&!thumb){c.save();c.fillStyle='rgba(255,255,255,.14)';c.fillRect(reg.x,reg.y,reg.w,reg.h);
+      c.font=`500 ${Math.min(reg.w*.14,r.h*.04)}px "Instrument Sans",system-ui,sans-serif`;c.fillStyle='rgba(255,255,255,.9)';c.textAlign='center';c.textBaseline='middle';
+      c.fillText('Before',reg.x+reg.w/2,reg.y+reg.h/2);c.restore()}
+    if(S.ba.line){c.fillStyle='rgba(255,255,255,.92)';c.fillRect(reg.x-lw/2,r.y,lw,r.h)}
+    if(!thumb)for(const d of t.texts.filter(q=>q.custom)){
+      const v=txtOf(t,d).trim();if(!v)continue;
+      const pad=r.w*.035,isA=d.id==='la';c.save();c.font=font(d.f,d.s);c.fillStyle=tcOf(t);c.textBaseline='alphabetic';
+      c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=d.s*.5;
+      spaced(c,v,isA?reg.x-pad:reg.x+pad,r.y+r.h-pad,isA?'right':'left',(d.ls||0)*d.s);c.restore();
+    }
+  }
+  if(t.overlay){
+    if(!thumb)overlay(c,t,Wpx,Math.round(t.H*k),k);
+    if(t.id===S.tpl&&S.dx.glow){const g=c.createRadialGradient(t.W*.68,t.H*.55,10,t.W*.68,t.H*.55,t.W*.75);
+      g.addColorStop(0,'rgba(255,196,120,.42)');g.addColorStop(1,'rgba(255,170,90,0)');c.save();c.globalCompositeOperation='screen';c.fillStyle=g;c.fillRect(0,0,t.W,t.H);c.restore()}
+    if(preview&&!S.strips[rs.length].img){const r=ovRegion(t);c.save();c.fillStyle='rgba(255,255,255,.08)';c.fillRect(r.x,r.y,r.w,r.h);
+      c.font=`500 ${t.W*.028}px "Instrument Sans",system-ui,sans-serif`;c.fillStyle='rgba(255,255,255,.85)';c.textAlign='center';c.textBaseline='middle';
+      c.fillText(thumb?'':'Litrato 2 · double exposure',r.x+r.w/2,r.y+r.h/2);c.restore()}
+  }
+  if(t.post)t.post(c,t,accOf(t));
+  if(t.pal){const p=t.id===S.tpl||!thumb?S.pal:t.pal.def;t.pal.at.forEach((q,i)=>{c.beginPath();c.arc(q[0],q[1],t.pal.r,0,Math.PI*2);c.fillStyle=p[i]||'#ccc';c.fill()})}
+  c.textBaseline='alphabetic';
+  const lr=thumb?null:logoRect(t);
+  for(const d of t.texts){
+    if(d.custom||(lr&&t.logo.hide===d.id))continue;
+    if(d.f)c.font=font(d.f,d.s);c.fillStyle=d.c==='acc'?accOf(t):d.c||tcOf(t);
+    const ls=(d.ls||0)*d.s,lines=[];
+    for(const para of txtOf(t,d).split('\n')){
+      if(!d.wrap){lines.push(para);continue}
+      let ln='';for(const w of para.split(' ')){const tr=ln?ln+' '+w:w;if(ln&&c.measureText(tr).width>d.wrap){lines.push(ln);ln=w}else ln=tr}lines.push(ln);
+    }
+    c.save();c.translate(d.x,d.y);if(d.rot)c.rotate(d.rot);
+    if(d.shadow){c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=d.s*.35;c.shadowOffsetY=d.s*.04}
+    lines.forEach((ln,i)=>d.rich?richLine(c,d,ln,i*(d.lh||d.s*1.4),d.s):spaced(c,ln,0,i*(d.lh||d.s*1.4),d.a,ls));
+    c.restore();
+  }
+  if(lr){c.save();c.globalAlpha=S.logoOp/100;c.imageSmoothingQuality='high';c.drawImage(logoImg(t),lr.x,lr.y,lr.w,lr.h);c.restore();
+    if(preview&&drag&&drag.logo){c.save();c.setLineDash([12,8]);c.strokeStyle='#f2a57f';c.lineWidth=Math.max(2,t.W*0.002);c.strokeRect(lr.x,lr.y,lr.w,lr.h);c.restore()}}
+  if(!thumb)watermark(c,t.W,t.H);
+  if(preview&&!thumb){
+    const r=S.sel<rs.length?rs[S.sel]:t.overlay?ovRegion(t):t.split?baRegion(t):full,lw=Math.max(3,t.W*0.004);
+    c.strokeStyle='#f2a57f';c.lineWidth=lw;if((t.overlay||t.split)&&S.sel>=rs.length)c.setLineDash([lw*5,lw*3]);
+    if(r.poly||r.rad){c.save();shapePath(c,r);c.clip();c.lineWidth=lw*2;c.stroke();c.restore()}else c.strokeRect(r.x+lw/2,r.y+lw/2,r.w-lw,r.h-lw);
+  }
+  c.setTransform(1,0,0,1,0,0);
+}
+function paint(){render(ctx,cv.width,true)}
+
+function fit(){
+  const t=def(),phone=matchMedia('(max-width:820px)').matches;
+  const maxH=innerHeight*(phone?0.46:0.82),avail=light.clientWidth-(phone?20:36);
+  const w=Math.max(160,Math.min(avail,maxH*t.W/t.H)),d=devicePixelRatio||1;
+  stage.style.width=w+'px';stage.style.height=(w*t.H/t.W)+'px';
+  cv.width=Math.round(w*d);cv.height=Math.round(w*t.H/t.W*d);paint();
+}
+const ro=new ResizeObserver(fit);ro.observe(light);
+
+function thumbs(){
+  $('tpls').innerHTML='';
+  for(const id in TPL){
+    const b=document.createElement('button');b.className='tp';b.setAttribute('aria-pressed',id===S.tpl);
+    const c=document.createElement('canvas'),t=def(id),d=devicePixelRatio||1,box=86*d;
+    const sc=Math.min(box/t.W,box/t.H);c.width=box;c.height=box;
+    const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,box,box);
+    const tc=document.createElement('canvas');tc.width=Math.round(t.W*sc);tc.height=Math.round(t.H*sc);
+    render(tc.getContext('2d'),tc.width,true,t,true);x.drawImage(tc,(box-tc.width)/2,(box-tc.height)/2);
+    const s=document.createElement('span');s.textContent=TPL[id].name;
+    b.append(c,s);b.addEventListener('click',()=>setTpl(id));$('tpls').append(b);
+  }
+}
+function setTpl(id){S.tpl=id;setTimeout(printInfo);S.sel=0;document.querySelectorAll('.tp').forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(TPL)[i]===id));buildTexts();update();fit()}
+
+function buildTexts(){
+  const t=def(),box=$('texts');box.innerHTML='';
+  $('textCard').hidden=!t.texts.length;$('palCard').hidden=!t.pal;
+  $('nWrap').hidden=t.id!=='strips';
+  document.querySelector('[data-for=strips]').hidden=t.id!=='strips';
+  document.querySelector('[data-for=fixed]').hidden=t.id==='strips';
+  if(t.id!=='strips'){$('bgc').value=bgOf(t);$('tcol').value=tcOf(t)}
+  $('accRow').hidden=!t.acc;if(t.acc)$('acc').value=accOf(t);
+  $('baCard').hidden=!t.split;$('baX').value=S.ba.x;$('baLab').textContent=S.ba.x+'%';$('baLine').checked=S.ba.line;
+  $('sortRow').hidden=t.slots.length<3;
+  $('dxCard').hidden=!t.overlay;$('dxS').value=S.dx.s;$('dxSLab').textContent=S.dx.s+'%';$('dxFade').value=S.dx.fade;$('dxMode').value=S.dx.mode;$('dxGlow').checked=S.dx.glow;
+  $('bw').checked=S.bw;
+  for(const d of t.texts){
+    const f=document.createElement('div');f.className='field';
+    const l=document.createElement('label');l.textContent=d.label+(t.logo&&t.logo.hide===d.id?' (napapalitan ng logo kapag may logo)':'');l.htmlFor='tx-'+d.id;
+    const inp=document.createElement(d.multi?'textarea':'input');if(!d.multi)inp.type='text';else inp.rows=4;
+    inp.id='tx-'+d.id;inp.value=txtOf(t,d);
+    inp.addEventListener('input',()=>{(S.txt[t.id]=S.txt[t.id]||{})[d.id]=inp.value;persist();paint()});
+    f.append(l,inp);box.append(f);
+  }
+  if(t.pal){$('pal').innerHTML='';S.pal.forEach((col,i)=>{const p=document.createElement('input');p.type='color';p.value=col;p.setAttribute('aria-label','Kulay '+(i+1));
+    p.addEventListener('input',()=>{S.pal[i]=p.value;persist();paint()});$('pal').append(p)})}
+}
+
+function panel(){
+  const t=def(),n=count(t);if(S.sel>=n)S.sel=n-1;
+  const st=S.strips[S.sel],isBg=S.sel>=t.slots.length,cs=S.strips[own(t,S.sel)];
+  const ov=isBg&&t.overlay,bf=isBg&&t.split,hero=t.split&&S.sel===t.split.slot;
+  const b=document.createElement('b');b.textContent=bf?'Before':ov?'Litrato 2':isBg?'Background':`${t.id==='strips'?'Strip':'Litrato'} ${S.sel+1}`;
+  $('selLab').innerHTML='';$('selLab').append(b,bf?' (orihinal, hindi edited)':ov?' (double exposure)':isBg?' (malabo at faded)':hero?' (After, ang edited)':t.overlay?' (base na litrato)':` ng ${t.slots.length}`);
+  $('selName').textContent=st.img?st.name:bf?'Wala pa. I-click ang Palitan at piliin ang orihinal na export ng parehong litrato.':ov?'Wala pa. I-click ang Palitan para pumili ng litrato na ihahalo.':isBg?'Wala pa, kaya Litrato 2 ang ginagamit. I-click ang Palitan para pumili ng iba.':'Wala pang litrato';
+  $('zoom').value=Math.round(cs.zoom*100);$('zLab').textContent=Math.round(cs.zoom*100)+'%';
+  for(const id of ['zoom','center'])$(id).disabled=!cs.img;$('del').disabled=!st.img;
+  $('bwOneLab').textContent=`Black & white ang ${bf?'Before':isBg&&!ov?'background':(t.id==='strips'?'Strip':'Litrato')+' '+(S.sel+1)} lang`;
+  $('bwOne').checked=S.bw||!!st.bw;$('bwOne').disabled=S.bw||!st.img||(isBg&&!ov&&!bf);
+  $('up').disabled=S.sel===0;$('down').disabled=S.sel===n-1;
+  $('nLab').textContent=S.n;
+  document.querySelectorAll('#nSeg .btn').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===S.n));
+}
+function update(){panel();paint()}
+
+function loadOne(f,i){
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const st=S.strips[i];if(st.url)URL.revokeObjectURL(st.url);
+    Object.assign(st,{img:im,url,name:f.name,zoom:1,px:0,py:0,gray:null,bwc:null,bw:false,avg:null});update();status(`Na-load ang ${f.name}.`)};
+  im.onerror=()=>{URL.revokeObjectURL(url);status(`Hindi mabasa ang ${f.name}. Gumamit ng JPG o PNG.`,true)};
+  im.src=url;
+}
+function loadMany(files,start){
+  const t=def(),list=[...files].filter(f=>f.type.startsWith('image/'));if(!list.length)return;
+  const n=t.slots.length+(t.overlay||t.split?1:0);let idx=[];
+  if(start!=null){idx.push(start);for(let i=0;i<n&&idx.length<list.length;i++)if(i!==start&&!S.strips[i].img)idx.push(i)}
+  else{for(let i=0;i<n;i++)if(!S.strips[i].img)idx.push(i);if(!idx.length)idx=[...Array(n).keys()]}
+  list.slice(0,idx.length).forEach((f,k)=>loadOne(f,idx[k]));
+  if(list.length>idx.length)status(`${list.length-idx.length} litrato ang hindi nagkasya. Palitan isa-isa o pumili ng ibang template.`,true);
+  S.sel=idx[0];update();
+}
+function pick(i,multi=true){target=i;fileIn.multiple=multi;fileIn.value='';fileIn.click()}
+fileIn.addEventListener('change',()=>{loadMany(fileIn.files,target);target=null;fileIn.multiple=true});
+$('load').addEventListener('click',()=>pick(null));
+$('repl').addEventListener('click',()=>pick(S.sel,false));
+
+function toBase(e){const t=def(),b=cv.getBoundingClientRect();return {t,b,x:(e.clientX-b.left)*t.W/b.width,y:(e.clientY-b.top)*t.H/b.height}}
+function hit(e){
+  const {t,x,y}=toBase(e);
+  if(t.overlay){const r=ovRegion(t);if(inShape(r,x,y))return t.slots.length}
+  if(t.split){const r=baRegion(t);if(inShape(r,x,y))return t.slots.length}
+  let i=t.slots.map(R).findIndex(r=>inShape(r,x,y));
+  if(i<0&&t.bgPhoto)i=t.slots.length;return i;
+}
+cv.addEventListener('pointerdown',e=>{
+  const {t,x,y}=toBase(e),lr=logoRect(t);
+  if(lr&&x>=lr.x-10&&x<=lr.x+lr.w+10&&y>=lr.y-10&&y<=lr.y+lr.h+10){
+    drag={logo:true,x:e.clientX,y:e.clientY,moved:true};cv.setPointerCapture(e.pointerId);cv.classList.add('drag');paint();return}
+  const i=hit(e);if(i<0)return;S.sel=i;update();
+  drag={i,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};
+  cv.setPointerCapture(e.pointerId);cv.classList.add('drag');
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(drag.logo){const t=def(),k=t.W/cv.getBoundingClientRect().width,o=S.logoOff[t.id]||(S.logoOff[t.id]={dx:0,dy:0});
+    o.dx+=(e.clientX-drag.x)*k;o.dy+=(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY;paint();return}
+  const t=def(),oi=own(t,drag.i),st=S.strips[oi];
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;
+  if(st.img){
+    const k=t.W/cv.getBoundingClientRect().width;
+    const r=oi<t.slots.length?R(t.slots[oi]):{x:0,y:0,w:t.W,h:t.H},g=geom(st,r);
+    if(g.ox>0)st.px=clamp(st.px-2*(e.clientX-drag.x)*k/g.ox,-1,1);
+    if(g.oy>0)st.py=clamp(st.py-2*(e.clientY-drag.y)*k/g.oy,-1,1);
+    paint();
+  }
+  drag.x=e.clientX;drag.y=e.clientY;
+});
+cv.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;cv.classList.remove('drag');if(d.logo){persist();paint();return}if(!d.moved&&!S.strips[d.i].img)pick(d.i,d.i<def().slots.length)});
+cv.addEventListener('pointercancel',()=>{drag=null;cv.classList.remove('drag')});
+cv.addEventListener('wheel',e=>{
+  const i=hit(e),t=def();if(i<0)return;const st=S.strips[own(t,i)];if(!st.img)return;e.preventDefault();
+  st.zoom=clamp(st.zoom*(1-e.deltaY*0.0015),1,3);S.sel=i;update();
+},{passive:false});
+cv.addEventListener('dragover',e=>{e.preventDefault();cv.classList.add('over')});
+cv.addEventListener('dragleave',()=>cv.classList.remove('over'));
+cv.addEventListener('drop',e=>{e.preventDefault();cv.classList.remove('over');const i=hit(e);loadMany(e.dataTransfer.files,i<0?null:i)});
+
+$('zoom').addEventListener('input',e=>{const st=S.strips[own(def(),S.sel)];if(!st.img)return;st.zoom=e.target.value/100;$('zLab').textContent=e.target.value+'%';paint()});
+$('center').addEventListener('click',()=>{Object.assign(S.strips[own(def(),S.sel)],{zoom:1,px:0,py:0});update()});
+$('del').addEventListener('click',()=>{const st=S.strips[S.sel];if(st.url)URL.revokeObjectURL(st.url);Object.assign(st,{img:null,url:'',name:'',zoom:1,px:0,py:0,gray:null,bwc:null,bw:false});update()});
+function swap(a,b){[S.strips[a],S.strips[b]]=[S.strips[b],S.strips[a]];S.sel=b;update()}
+$('up').addEventListener('click',()=>{if(S.sel>0)swap(S.sel,S.sel-1)});
+$('down').addEventListener('click',()=>{if(S.sel<count(def())-1)swap(S.sel,S.sel+1)});
+
+document.querySelectorAll('#nSeg .btn').forEach(b=>b.addEventListener('click',()=>{S.n=+b.dataset.n;update();printInfo()}));
+$('size').addEventListener('change',e=>{S.size=e.target.value;persist();fit();printInfo()});
+$('gap').addEventListener('input',e=>{S.gap=+e.target.value;$('gLab').textContent=S.gap+' px';paint()});
+function setGapColor(c,btn){S.gapColor=c;document.querySelectorAll('[data-for=strips] .sw').forEach(x=>x.setAttribute('aria-pressed',x===btn));paint()}
+document.querySelectorAll('[data-for=strips] .sw').forEach(b=>b.addEventListener('click',()=>setGapColor(b.dataset.c,b)));
+$('gapCustom').addEventListener('input',e=>setGapColor(e.target.value,null));
+$('outer').addEventListener('change',e=>{S.outer=e.target.checked;paint()});
+$('res').addEventListener('change',e=>{S.res=+e.target.value;persist();printInfo()});
+$('bgc').addEventListener('input',e=>{S.bgc[S.tpl]=e.target.value;persist();paint()});
+$('tcol').addEventListener('input',e=>{S.tc[S.tpl]=e.target.value;persist();paint()});
+$('acc').addEventListener('input',e=>{S.acc[S.tpl]=e.target.value;persist();paint()});
+$('bw').addEventListener('change',e=>{S.bw=e.target.checked;persist();update()});
+$('baX').addEventListener('input',e=>{S.ba.x=+e.target.value;$('baLab').textContent=S.ba.x+'%';persist();paint()});
+$('baLine').addEventListener('change',e=>{S.ba.line=e.target.checked;persist();paint()});
+function avgOf(st){
+  if(st.avg)return st.avg;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(st.img,0,0,16,16);
+  const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+  r/=256*255;g/=256*255;b/=256*255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;
+  let h=0;if(dd){h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360}
+  const sat=dd?dd/(1-Math.abs(2*l-1)):0;return st.avg={h,s:sat,l};
+}
+function sortPhotos(mode){
+  const t=def(),idx=[];for(let i=0;i<t.slots.length;i++)if(!(t.split&&i===t.split.slot)&&S.strips[i].img)idx.push(i);
+  if(idx.length<2){status('Mag-load muna ng ilang litrato bago ayusin.',true);return}
+  const items=idx.map(i=>S.strips[i]),key=st=>{const a=avgOf(st);return a};
+  if(mode==='lum')items.sort((p,q)=>key(q).l-key(p).l);
+  else{const col=items.filter(st=>{const a=key(st);return a.s>.12&&a.l>.08&&a.l<.92}),neu=items.filter(st=>!col.includes(st));
+    col.sort((p,q)=>((key(p).h+30)%360)-((key(q).h+30)%360));neu.sort((p,q)=>key(q).l-key(p).l);items.splice(0,items.length,...col,...neu)}
+  idx.forEach((i,k)=>S.strips[i]=items[k]);update();
+  status(mode==='lum'?'Inayos mula maliwanag hanggang madilim.':'Inayos ayon sa kulay: warm, tapos green at blue, tapos neutral at B&W.');
+}
+$('sortHue').addEventListener('click',()=>sortPhotos('hue'));
+$('sortLum').addEventListener('click',()=>sortPhotos('lum'));
+$('dxS').addEventListener('input',e=>{S.dx.s=+e.target.value;$('dxSLab').textContent=S.dx.s+'%';persist();paint()});
+$('dxFade').addEventListener('change',e=>{S.dx.fade=e.target.value;persist();paint()});
+$('dxMode').addEventListener('change',e=>{S.dx.mode=e.target.value;persist();paint()});
+$('dxGlow').addEventListener('change',e=>{S.dx.glow=e.target.checked;persist();paint()});
+$('bwOne').addEventListener('change',e=>{const st=S.strips[S.sel];if(!st.img)return;st.bw=e.target.checked;update()});
+$('tReset').addEventListener('click',()=>{delete S.txt[S.tpl];delete S.tc[S.tpl];delete S.bgc[S.tpl];delete S.acc[S.tpl];persist();buildTexts();paint()});
+function setLogo(src,name,store){
+  const im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    S.logo=c;for(const k2 in tint)delete tint[k2];logoUI();paint();
+    if(store){try{localStorage.setItem('scm-logo',c.toDataURL('image/png'))}catch(e){status('Na-load ang logo, pero hindi ito matandaan pagka-reload (masyadong malaki).',true);return}
+      status(`Na-load ang logo: ${name}`)}
+  };
+  im.onerror=()=>status('Hindi mabasa ang logo. Gumamit ng PNG.',true);
+  im.src=src;
+}
+function logoUI(){
+  $('logoCtl').hidden=!S.logo;$('logoDel').hidden=!S.logo;
+  $('logoOn').checked=S.logoOn;$('logoCol').value=S.logoCol;
+  $('logoSize').value=S.logoSize;$('lsLab').textContent=S.logoSize+'%';
+  $('logoOp').value=S.logoOp;$('loLab').textContent=S.logoOp+'%';
+}
+const logoFile=$('logoFile');
+$('logoLoad').addEventListener('click',()=>{logoFile.value='';logoFile.click()});
+logoFile.addEventListener('change',()=>{const f=logoFile.files[0];if(!f)return;const u=URL.createObjectURL(f);setLogo(u,f.name,true)});
+$('logoDel').addEventListener('click',()=>{S.logo=null;try{localStorage.removeItem('scm-logo')}catch(e){}logoUI();paint();status('Inalis ang logo.')});
+$('logoOn').addEventListener('change',e=>{S.logoOn=e.target.checked;persist();paint()});
+$('logoCol').addEventListener('change',e=>{S.logoCol=e.target.value;persist();paint()});
+$('logoSize').addEventListener('input',e=>{S.logoSize=+e.target.value;$('lsLab').textContent=S.logoSize+'%';persist();paint()});
+$('logoOp').addEventListener('input',e=>{S.logoOp=+e.target.value;$('loLab').textContent=S.logoOp+'%';persist();paint()});
+$('logoReset').addEventListener('click',()=>{delete S.logoOff[S.tpl];persist();paint()});
+try{const saved=localStorage.getItem('scm-logo');if(saved)setLogo(saved,'',false)}catch(e){}
+logoUI();
+function wmColUI(){document.querySelectorAll('#wmCols .sw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===S.wmCol))}
+document.querySelectorAll('#wmCols .sw').forEach(b=>b.addEventListener('click',()=>{S.wmCol=b.dataset.c;wmColUI();persist();paint()}));
+$('wm').value=S.wm;$('wmPos').value=S.wmPos;$('wmOp').value=S.wmOp;$('oLab').textContent=S.wmOp+'%';wmColUI();
+$('wm').addEventListener('input',e=>{S.wm=e.target.value;persist();paint()});
+$('wmPos').addEventListener('change',e=>{S.wmPos=e.target.value;persist();paint()});
+$('wmOp').addEventListener('input',e=>{S.wmOp=+e.target.value;$('oLab').textContent=S.wmOp+'%';persist();paint()});
+
+$('autoPal').addEventListener('click',()=>{
+  const t=def(),px=[];
+  for(let i=0;i<t.slots.length;i++){const im=S.strips[i].img;if(!im)continue;
+    const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);
+    const p=x.getImageData(0,0,48,48).data;
+    for(let j=0;j<p.length;j+=4){const mx=Math.max(p[j],p[j+1],p[j+2]),mn=Math.min(p[j],p[j+1],p[j+2]);if(mx>245||mx<25||mx-mn<12)continue;px.push([p[j],p[j+1],p[j+2]])}}
+  if(px.length<50){status('Mag-load muna ng mga litrato para makuha ang kulay.',true);return}
+  const lum=q=>.299*q[0]+.587*q[1]+.114*q[2];px.sort((a,b)=>lum(a)-lum(b));
+  let cs=[.1,.3,.5,.7,.9].map(f=>[...px[Math.floor(f*(px.length-1))]]);
+  for(let it=0;it<10;it++){
+    const sum=cs.map(()=>[0,0,0,0]);
+    for(const q of px){let bi=0,bd=1e9;cs.forEach((c,i)=>{const d=(c[0]-q[0])**2+(c[1]-q[1])**2+(c[2]-q[2])**2;if(d<bd){bd=d;bi=i}});const s=sum[bi];s[0]+=q[0];s[1]+=q[1];s[2]+=q[2];s[3]++}
+    cs=cs.map((c,i)=>sum[i][3]?[sum[i][0]/sum[i][3],sum[i][1]/sum[i][3],sum[i][2]/sum[i][3]]:c);
+  }
+  S.pal=cs.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''));
+  persist();buildTexts();paint();status('Nakuha ang palette mula sa mga litrato.');
+});
+
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+async function withDpi(blob,dpi=DPI){
+  if(!blob)return blob;
+  const b=new Uint8Array(await blob.arrayBuffer());
+  const hi=dpi>>8,lo=dpi&255;
+  if(b[2]===0xFF&&b[3]===0xE0&&b[6]===0x4A&&b[7]===0x46&&b[8]===0x49&&b[9]===0x46){
+    b[13]=1;b[14]=hi;b[15]=lo;b[16]=hi;b[17]=lo;return new Blob([b],{type:'image/jpeg'});
+  }
+  const app0=new Uint8Array([0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0x01,0x01,hi,lo,hi,lo,0x00,0x00]);
+  return new Blob([b.subarray(0,2),app0,b.subarray(2)],{type:'image/jpeg'});
+}
+const jpg=async c=>withDpi(await toBlob(c));
+const inch=px=>(px/DPI).toFixed(px%DPI?1:0);
+function printInfo(){
+  const t=def(),[W,H]=outSize(t);
+  const txt=`${W} × ${H} px · sa ${DPI} DPI: ${inch(W)} × ${inch(H)} in (${(W/DPI*2.54).toFixed(1)} × ${(H/DPI*2.54).toFixed(1)} cm)`;
+  $('printInfoS').textContent=txt;$('printInfoF').textContent=txt;
+}
+function lowRes(t,W){
+  const k=W/t.W,out=[],n=t.slots.length+(t.overlay||t.bgPhoto?1:0);
+  for(let i=0;i<n;i++){const st=S.strips[i];if(!st.img)continue;
+    const oi=own(t,i),r=oi<t.slots.length?R(t.slots[oi]):{x:0,y:0,w:t.W,h:t.H},g=geom(st,r);
+    const dpi=DPI*st.img.naturalWidth/(g.dw*k);if(dpi<200)out.push(`${i+1} (~${Math.round(dpi)} DPI)`)}
+  return out;
+}
+function lowNote(t,W){const l=lowRes(t,W);return l.length?` Paalala: mababa ang resolution ng Litrato ${l.join(', ')} para sa ganitong laki ng print. I-export ito mula sa Lightroom nang mas malaki.`:''}
+function plainDownload(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;a.style.display='none';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),8000);
+}
+async function save(blob,name){
+  if(!blob){status('Hindi nagawa ang file. Subukang mas maliit na laki.',true);return false}
+  if(!dl){plainDownload(blob,name);status(`Na-download: ${name} (tingnan sa Downloads folder)`);return true}
+  try{await dl.save({filename:name,data:blob});status(`Na-save: ${name}`);return true}
+  catch(err){const c=err&&err.code;
+    const msg={declined:'Kinansela ang download.',rate_limited:'May bukas pang download. Sandali lang at subukan ulit.',
+      host_unavailable:'Hindi makakapag-save ang app na ito. Buksan ang page sa browser o computer.'}[c];
+    status(msg||`Hindi na-save (${c||'error'}).`,true);return false}
+}
+function outSize(t){if(t.id==='strips')return [t.W,t.H];const k=S.res/Math.max(t.W,t.H);return [Math.round(t.W*k),Math.round(t.H*k)]}
+function missing(t){const m=[],n=t.slots.length+(t.overlay?1:0);for(let i=0;i<n;i++)if(!S.strips[i].img)m.push(i+1);return m}
+$('exAll').addEventListener('click',async()=>{
+  const t=def(),m=missing(t);if(m.length){status(`Wala pang litrato sa ${m.join(', ')}.`,true);return}
+  const [W,H]=outSize(t),c=document.createElement('canvas');c.width=W;c.height=H;
+  status('Ginagawa ang file…');await new Promise(r=>setTimeout(r,30));
+  render(c.getContext('2d'),W,false,t);
+  const note=lowNote(t,W);
+  if(await save(await jpg(c),`${t.id}-collage-${W}x${H}-${DPI}dpi.jpg`)&&note)status(`Na-save (${inch(W)} × ${inch(H)} in sa ${DPI} DPI).${note}`,true);
+});
+$('exEach').addEventListener('click',async()=>{
+  const t=def(),m=missing(t);if(m.length){status(`Wala pang litrato sa ${m.join(', ')}.`,true);return}
+  const [W]=outSize(t),k=W/t.W;
+  for(let i=0;i<t.slots.length;i++){
+    const r=R(t.slots[i]),c=document.createElement('canvas');c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);
+    const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,c.width,c.height);
+    x.setTransform(k,0,0,k,-r.x*k,-r.y*k);drawImg(x,photo(S.strips[i]),r);
+    if(!await save(await jpg(c),`${t.id}-${i+1}-of-${t.slots.length}-${DPI}dpi.jpg`))return;
+    if(!dl)await new Promise(r=>setTimeout(r,500));
+  }
+  status(`Na-save ang ${t.slots.length} litrato.`);
+});
+
+const p=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
+$('exAll').disabled=$('exEach').disabled=false;
+status('Handa na. Pumili ng template at i-load ang mga litrato mo.');
+p.then(d=>{dl=d}).catch(()=>{dl=null});
+
+const FL=['400 20px "Playfair Display"','italic 400 20px "Playfair Display"','20px "Pinyon Script"','400 20px Poppins','700 20px Poppins','italic 400 20px Poppins','italic 700 20px "Playfair Display"','400 20px "JetBrains Mono"','700 20px "JetBrains Mono"','20px "Courier Prime"','20px Karla','500 20px "Cormorant Garamond"','20px "Mrs Saint Delafield"','500 20px "Instrument Sans"'];
+if(document.fonts)Promise.all(FL.map(f=>document.fonts.load(f).catch(()=>null))).then(()=>{paint();thumbs()});
+if(!SIZES[S.size])S.size='fb';$('size').value=S.size;$('res').value=String(S.res);
+thumbs();buildTexts();update();fit();printInfo();
+}
+</script>
+</body>
+</html>
